@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function QuoteBar({links, locale, className}: {links: {whatsapp: string; email: string}; locale: string; className?: string}) {
   const tr = locale !== "en";
   return <aside aria-label={tr ? "Teklif al" : "Get a quote"} className={cn("sticky bottom-0 z-30 -mx-6 mt-12 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-xl sm:border-x sm:px-5", className)}>
-    <p className="hidden flex-1 text-sm font-medium text-slate-700 sm:block">{tr ? "Aradığınız parçayı yazın, teklif verelim." : "Tell us the part you need and we'll quote it."}</p>
+    <p className="hidden flex-1 text-sm font-medium text-slate-700 sm:block">{tr ? "Özel trafo, bobin veya katalog parçası: ihtiyacınızı yazın, teklif verelim." : "Custom transformer, inductor or catalog part: tell us what you need and we'll quote it."}</p>
     <a href={links.whatsapp} data-cta="sticky" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground sm:flex-none">
       <MessageCircle className="size-5" aria-hidden /> {tr ? "WhatsApp'tan teklif al" : "Quote via WhatsApp"}
     </a>
