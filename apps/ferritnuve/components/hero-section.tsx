@@ -33,6 +33,9 @@ const quickLinks = [
   { key: "custom", href: "/ozel-uretim", icon: Sparkles },
 ] as const;
 
+// The product photo has a light grey studio background; fading its edges lets it sit on the panel gradient.
+const fadeEdges = "radial-gradient(ellipse 50% 42% at 50% 40%, #000 70%, transparent 100%)";
+
 export default function HeroSection() {
   const t = useTranslations("hero");
 
@@ -125,13 +128,14 @@ export default function HeroSection() {
             <div className="absolute -right-20 -top-20 size-64 rounded-full border border-artek-sky/60" />
             <div className="absolute -bottom-24 -left-12 size-72 rounded-full border border-slate-300" />
             <Image
-              src="/products/core.png"
+              src="/products/ferrit-nuve-ailesi.jpg"
               alt={t("featureImageAlt")}
               fill
               loading="eager"
               preload
               sizes="(max-width: 1024px) 100vw, 45vw"
-              className="object-contain p-12 drop-shadow-[0_28px_30px_rgba(15,35,50,0.28)] sm:p-16 lg:p-20"
+              className="object-contain px-4 pb-20"
+              style={{ maskImage: fadeEdges, WebkitMaskImage: fadeEdges }}
             />
             <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl border border-white/70 bg-white/80 p-4 shadow-lg backdrop-blur">
               <div>
