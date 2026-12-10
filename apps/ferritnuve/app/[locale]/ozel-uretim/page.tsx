@@ -24,7 +24,7 @@ export default async function CustomProductionPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "ozelUretim" });
-  const what = t.raw("what") as string[];
+  const whatGroups = t.raw("whatGroups") as {title: string; items: string[]}[];
   const terms = t.raw("terms") as {title: string; text: string}[];
   const steps = [1, 2, 3, 4].map(n => ({ title: t(`step${n}Title`), text: t(`step${n}Text`) }));
 
@@ -49,11 +49,21 @@ export default async function CustomProductionPage({ params }: Props) {
       <section className="px-6 py-16 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-950">{t("whatTitle")}</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {what.map(item => (
-              <li key={item} className="rounded-2xl border border-slate-200 bg-white p-6 text-lg font-medium text-slate-900 shadow-sm sm:last:col-span-2 lg:last:col-span-3">{item}</li>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {whatGroups.map(group => (
+              <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+                <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-artek-violet">{group.title}</h3>
+                <ul className="mt-5 divide-y divide-slate-100">
+                  {group.items.map(item => (
+                    <li key={item} className="flex items-start gap-3 py-3.5 text-base font-medium text-slate-900">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-artek-electric" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 

@@ -545,15 +545,6 @@
     "guideLink": "What to include in an enquiry: custom transformer RFQ guide",
     "blogTitle": "Need a transformer or inductor built on the core in this guide?",
     "blogText": "Artek Elektronik produces custom transformers and inductors to your technical specification. Share your operating conditions and our technical team will get back to you.",
-    "what": [
-      "SMPS and high-frequency ferrite transformers",
-      "Laminated (50/60 Hz) power transformers",
-      "Isolation transformers",
-      "Current transformers",
-      "Common-mode chokes",
-      "Toroid and rod-core power inductors",
-      "Air-core coils"
-    ],
     "termsTitle": "Terms at a glance",
     "terms": [
       {
@@ -578,6 +569,25 @@
       }
     ],
     "sectorsTitle": "Who we work with",
-    "sectorsText": "We produce custom transformers and inductors for defence projects, universities and large R&D projects in fields such as robotics."
+    "sectorsText": "We produce custom transformers and inductors for defence projects, universities and large R&D projects in fields such as robotics.",
+    "whatGroups": [
+      {
+        "title": "Transformers",
+        "items": [
+          "SMPS and high-frequency ferrite transformers",
+          "Laminated (50/60 Hz) power transformers",
+          "Isolation transformers",
+          "Current transformers"
+        ]
+      },
+      {
+        "title": "Coils and inductors",
+        "items": [
+          "Common-mode chokes",
+          "Toroid and rod-core power inductors",
+          "Air-core coils"
+        ]
+      }
+    ]
   }
 }

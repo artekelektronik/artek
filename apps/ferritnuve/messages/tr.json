@@ -545,15 +545,6 @@
     "guideLink": "Teklif için hangi bilgiler gerekir? Özel trafo teklif rehberi",
     "blogTitle": "Bu rehberdeki nüveyle çalışan bir transformatör veya bobin mi ihtiyacınız var?",
     "blogText": "Artek Elektronik, teknik şartnamenize göre özel transformatör ve bobin üretir. Çalışma koşullarınızı paylaşın, teknik ekibimiz size dönüş yapsın.",
-    "what": [
-      "SMPS ve yüksek frekans ferrit transformatörler",
-      "Sac nüveli (50/60 Hz) güç transformatörleri",
-      "İzolasyon transformatörleri",
-      "Akım transformatörleri",
-      "Ortak mod şok bobinleri",
-      "Toroid ve çubuk nüveli güç indüktörleri",
-      "Hava nüveli bobinler"
-    ],
     "termsTitle": "Çalışma koşulları",
     "terms": [
       {
@@ -578,6 +569,25 @@
       }
     ],
     "sectorsTitle": "Kimlerle çalışıyoruz",
-    "sectorsText": "Savunma sanayii projeleri, üniversiteler ve robotik gibi alanlardaki büyük Ar-Ge projeleri için özel transformatör ve bobin üretiyoruz."
+    "sectorsText": "Savunma sanayii projeleri, üniversiteler ve robotik gibi alanlardaki büyük Ar-Ge projeleri için özel transformatör ve bobin üretiyoruz.",
+    "whatGroups": [
+      {
+        "title": "Transformatörler",
+        "items": [
+          "SMPS ve yüksek frekans ferrit transformatörler",
+          "Sac nüveli (50/60 Hz) güç transformatörleri",
+          "İzolasyon transformatörleri",
+          "Akım transformatörleri"
+        ]
+      },
+      {
+        "title": "Bobinler ve indüktörler",
+        "items": [
+          "Ortak mod şok bobinleri",
+          "Toroid ve çubuk nüveli güç indüktörleri",
+          "Hava nüveli bobinler"
+        ]
+      }
+    ]
   }
 }
