@@ -8,7 +8,7 @@ type Section = {title: string; paragraphs?: string[]; items?: string[]};
 
 const updated = "2026-11-23";
 
-// Describes what the site actually does today: the Tally contact form, WhatsApp/email/phone links and the visit statistics.
+// Describes what the site actually does today: the quote form, WhatsApp/email/phone links and the visit statistics.
 // Update this page whenever a new form or tool starts collecting data.
 const content: Record<"tr" | "en", {title: string; description: string; intro: string; sections: Section[]}> = {
   tr: {
@@ -18,7 +18,7 @@ const content: Record<"tr" | "en", {title: string; description: string; intro: s
     sections: [
       {title: "Veri sorumlusu", paragraphs: [`Veri sorumlusu ${company.legalName}'dir.`], items: [`Adres: ${company.address}`, `E-posta: ${company.email}`, `Telefon: ${company.phones[0].label}`]},
       {title: "Hangi verileri işliyoruz", items: [
-        "İletişim formu: ad soyad, e-posta adresi, telefon numarası, seçtiğiniz kategori ve yazdığınız mesaj.",
+        "Teklif formu: adınız veya firmanız, e-posta adresiniz veya telefon numaranız, yazdığınız mesaj, eklerseniz fotoğraf ve formu gönderdiğiniz sayfanın adresi.",
         "WhatsApp, e-posta veya telefonla bize ulaştığınızda: adınız, telefon numaranız veya e-posta adresiniz ve bize ilettiğiniz bilgiler.",
         "Site kullanım verileri: ziyaret ettiğiniz sayfalar, tıkladığınız iletişim bağlantıları, tarayıcı ve cihaz bilgisi, yaklaşık konum (ülke, şehir) ve IP adresi.",
         "Sık sorulan sorular sayfasındaki aramalar: telefon numarası ve e-posta adresi gibi ifadeler silinerek, kimliğinizle ilişkilendirilmeden kaydedilir.",
@@ -34,8 +34,8 @@ const content: Record<"tr" | "en", {title: string; description: string; intro: s
         "Talep ve teklif süreçlerine ilişkin veriler, KVKK'nın 5. maddesinin 2. fıkrasının (c) bendi (bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması) ve (f) bendi (veri sorumlusunun meşru menfaati) kapsamında işlenir. Yasal yükümlülüklerimiz için işlenen veriler (ç) bendine dayanır.",
       ]},
       {title: "Verilerin aktarıldığı taraflar", paragraphs: ["Verileriniz yalnızca yukarıdaki amaçlar için, hizmet aldığımız şu sağlayıcılarla paylaşılır. Bu sağlayıcıların sunucuları yurt dışında bulunabilir:"], items: [
-        "Tally (iletişim formu altyapısı)",
-        "Vercel (sitenin barındırılması ve ziyaret istatistikleri)",
+        "Vercel (sitenin barındırılması, form kayıtları ve fotoğrafların saklanması, ziyaret istatistikleri)",
+        "Resend (form taleplerinin şirket e-postamıza iletilmesi)",
         "Google Analytics ve PostHog (site kullanım istatistikleri)",
         "WhatsApp (yalnızca siz WhatsApp üzerinden yazmayı seçtiğinizde)",
       ]},
@@ -60,7 +60,7 @@ const content: Record<"tr" | "en", {title: string; description: string; intro: s
     sections: [
       {title: "Data controller", paragraphs: [`The data controller is ${company.legalName}.`], items: [`Address: ${company.address}`, `Email: ${company.email}`, `Phone: ${company.phones[0].label}`]},
       {title: "Data we process", items: [
-        "Contact form: full name, email address, phone number, the category you choose and your message.",
+        "Quote form: your name or company, your email address or phone number, your message, a photo if you add one, and the address of the page you sent the form from.",
         "When you reach us by WhatsApp, email or phone: your name, phone number or email address and the information you send us.",
         "Site usage data: pages visited, contact links clicked, browser and device information, approximate location (country, city) and IP address.",
         "Searches on the FAQ page: recorded without being linked to you, with phone numbers and email addresses removed.",
@@ -76,8 +76,8 @@ const content: Record<"tr" | "en", {title: string; description: string; intro: s
         "Data about enquiries and quotes is processed under Article 5(2)(c) of the KVKK (directly related to concluding or performing a contract) and Article 5(2)(f) (legitimate interest of the data controller). Data processed for legal obligations relies on Article 5(2)(ç).",
       ]},
       {title: "Who receives the data", paragraphs: ["Your data is shared only for the purposes above with the following service providers. Their servers may be located outside Türkiye:"], items: [
-        "Tally (contact form)",
-        "Vercel (site hosting and visit statistics)",
+        "Vercel (site hosting, storage of form records and photos, visit statistics)",
+        "Resend (delivery of form requests to our company inbox)",
         "Google Analytics and PostHog (site usage statistics)",
         "WhatsApp (only when you choose to write to us on WhatsApp)",
       ]},
