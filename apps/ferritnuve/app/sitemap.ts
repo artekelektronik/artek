@@ -122,6 +122,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     },
+    {
+      url: `${siteUrl}/ozel-uretim`,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+      alternates: {
+        languages: {
+          tr: `${siteUrl}/ozel-uretim`,
+          en: `${siteUrl}/en/ozel-uretim`,
+        },
+      },
+    },
   ];
 
   const products = await getProducts();

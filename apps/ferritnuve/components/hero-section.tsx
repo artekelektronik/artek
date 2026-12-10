@@ -30,7 +30,7 @@ const quickLinks = [
   { key: "cores", href: productGroup.ferrite.href, icon: Boxes },
   { key: "bobbins", href: productGroup.bobbins.href, icon: Cable },
   { key: "transformers", href: productGroup.transformers.href, icon: Zap },
-  { key: "custom", href: "/contact", icon: Sparkles },
+  { key: "custom", href: "/ozel-uretim", icon: Sparkles },
 ] as const;
 
 export default function HeroSection() {
@@ -106,17 +106,17 @@ export default function HeroSection() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href={productCatalogPaths.all}
+                href="/ozel-uretim"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-artek-electric px-6 text-sm font-semibold text-white transition hover:bg-artek-violet"
               >
-                {t("viewDetails")}
+                {t("requestQuote")}
                 <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/contact"
+                href={productCatalogPaths.all}
                 className="inline-flex h-12 items-center rounded-full border border-slate-300 px-6 text-sm font-semibold text-slate-800 transition hover:border-slate-800"
               >
-                {t("requestQuote")}
+                {t("viewDetails")}
               </Link>
             </div>
           </div>

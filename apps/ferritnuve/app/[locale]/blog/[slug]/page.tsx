@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CustomProductionCta from "@/components/custom-production-cta";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
@@ -45,6 +46,7 @@ export default async function BlogPostPage({params}: Props) {
     <div className="mt-10 grid gap-10 lg:grid-cols-[230px_minmax(0,1fr)]">
       <aside className="self-start rounded-xl bg-slate-100 p-5 lg:sticky lg:top-24"><h2 className="mb-4 text-xs font-bold uppercase tracking-wider">{tr ? "Bu yazıda" : "In this guide"}</h2><nav aria-label={tr ? "Yazı içindekiler" : "Table of contents"}><ol className="space-y-3 text-sm leading-6 text-slate-600">{post.headings.map(heading => <li key={heading.id}><a href={`#${heading.id}`} className="hover:text-artek-violet">{heading.title}</a></li>)}</ol></nav></aside>
       <div className="min-w-0"><article className={styles.prose} dangerouslySetInnerHTML={{__html: post.html}} />
+        <CustomProductionCta />
         {related.products.length > 0 && <section className="mt-12 border-t border-slate-200 pt-9" aria-labelledby="related-products"><h2 id="related-products" className="text-2xl font-semibold">{tr ? "İlgili ürünler" : "Related products"}</h2><div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">{related.products.map(product => <ProductCard key={product.id} product={product} />)}</div><Link href={related.catalogHref} className="mt-5 inline-block py-2 font-medium underline underline-offset-4">{tr ? "Tüm ilgili ürünleri katalogda görün" : "See all related products in the catalog"} →</Link></section>}
         <nav aria-label={tr ? "Okuma sırası" : "Reading order"} className="mt-12 grid gap-4 border-t border-slate-200 pt-9 sm:grid-cols-2">
           {previous ? <Link href={`/blog/${previous.slug}`} className="rounded-xl border border-slate-200 p-5 hover:border-artek-violet"><span className="text-xs font-bold uppercase tracking-wider text-slate-600">← {tr ? "Önceki" : "Previous"}</span><span className="mt-2 block font-medium leading-6">{previous.title}</span></Link> : <span />}
