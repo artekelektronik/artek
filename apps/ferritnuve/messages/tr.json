@@ -35,6 +35,10 @@
     "faq": {
       "title": "Sık Sorulan Sorular | Ferrit Nüve ve EMI Filtre | Artek Elektronik",
       "description": "Ferrit nüve, AL değeri, hava aralığı, EMI filtre ve teklif süreci hakkında kısa cevaplar. Sorunuzu arayın veya Artek'e doğrudan sorun."
+    },
+    "ozelUretim": {
+      "title": "Özel Transformatör ve Bobin Üretimi | Artek Elektronik",
+      "description": "Teknik şartnamenize göre SMPS ferrit transformatör, sac nüveli trafo, şok bobini ve indüktör üretimi. Nüve ve karkas seçiminden numune ve seri üretime kadar tek muhatap."
     }
   },
   "homeKeywords": {
@@ -68,13 +72,13 @@
     "subtitle": "Ürün koduna, seriye veya kategoriye göre arayın; ihtiyacınız olan bileşen için bizimle iletişime geçin.",
     "searchPlaceholder": "Ürün, seri veya ürün kodu ile arayın…",
     "announcement": "Mühendislik odağı",
-    "featureTitle": "Standart ferrit nüvelerden projenize özel çözümlere",
-    "featureDescription": "Ferrit nüve ve güç / EMI filtrelerini katalogda inceleyin. Bobin ve transformatör taleplerinizi bizimle paylaşın.",
+    "featureTitle": "Projenize özel transformatör ve bobin üretimi",
+    "featureDescription": "SMPS ferrit trafolar, sac nüveli trafolar, şok bobinleri ve indüktörler; teknik şartnamenize göre tasarlanır ve üretilir. Ferrit nüve ve karkas seçiminden numune ve seri üretime kadar tek muhatapla çalışın.",
     "featureImageAlt": "Artek ferrit nüve ürünü",
     "madeIn": "Manyetik bileşenler",
     "since": "Ürünler ve teknik iletişim",
     "viewDetails": "Ürünleri Keşfet",
-    "requestQuote": "Özel Teklif Al",
+    "requestQuote": "Özel üretim teklifi alın",
     "quickLinks": {
       "cores": "Ferrit Nüveler",
       "bobbins": "Bobin Karkasları",
@@ -521,5 +525,29 @@
     "previous": "Önceki",
     "next": "Sonraki",
     "more": "Diğer sayfalar"
+  },
+  "ozelUretim": {
+    "eyebrow": "Özel üretim",
+    "title": "Projenize özel transformatör ve bobin üretimi",
+    "intro": "Artek Elektronik, 2008'den bu yana müşterilerinin teknik şartnamesine göre transformatör, bobin ve indüktör üretmektedir. Ferrit nüve ve karkas tedariğini üretimle aynı çatı altında yürütmemiz, malzeme seçiminden teslimata kadar süreci tek noktadan yönetmenizi sağlar.",
+    "cta": "Özel üretim teklifi alın",
+    "catalog": "Kataloğu inceleyin",
+    "whatTitle": "Neler üretiyoruz",
+    "what1": "SMPS ve yüksek frekans ferrit transformatörler",
+    "what2": "Sac nüveli güç transformatörleri",
+    "what3": "Ortak mod ve diferansiyel mod şok bobinleri",
+    "what4": "Toroid ve çubuk nüveli güç indüktörleri",
+    "processTitle": "Süreç nasıl işler",
+    "step1Title": "Talep",
+    "step1Text": "Çalışma frekansı, giriş ve çıkış gerilimleri, akım, endüktans, yalıtım ve ölçü sınırlarınızı paylaşırsınız.",
+    "step2Title": "Değerlendirme",
+    "step2Text": "Teknik ekibimiz nüve, karkas ve sargı yapısını belirler; eksik bilgi varsa sorar.",
+    "step3Title": "Numune",
+    "step3Text": "Onayınız için numune hazırlanır.",
+    "step4Title": "Seri üretim",
+    "step4Text": "Onaylanan numuneye göre üretim yapılır.",
+    "guideLink": "Teklif için hangi bilgiler gerekir? Özel trafo teklif rehberi",
+    "blogTitle": "Bu rehberdeki nüveyle çalışan bir transformatör veya bobin mi ihtiyacınız var?",
+    "blogText": "Artek Elektronik, teknik şartnamenize göre özel transformatör ve bobin üretir. Çalışma koşullarınızı paylaşın, teknik ekibimiz size dönüş yapsın."
   }
 }

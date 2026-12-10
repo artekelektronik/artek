@@ -35,6 +35,10 @@
     "faq": {
       "title": "FAQ | Ferrite Cores and EMI Filters | Artek Elektronik",
       "description": "Short answers about ferrite cores, AL value, air gaps, EMI filters and the quote process. Search your question or ask Artek directly."
+    },
+    "ozelUretim": {
+      "title": "Custom Transformers and Inductors | Artek Elektronik",
+      "description": "SMPS ferrite transformers, laminated transformers, chokes and inductors built to your specification, from core and bobbin selection to samples and series production."
     }
   },
   "homeKeywords": {
@@ -68,13 +72,13 @@
     "subtitle": "Search by product code, series or category; contact us about the component you need.",
     "searchPlaceholder": "Search by product, series or product code…",
     "announcement": "Engineering spotlight",
-    "featureTitle": "From standard ferrite cores to project-specific solutions",
-    "featureDescription": "Explore ferrite cores and power / EMI filters in the catalog. Share your bobbin and transformer requirements with us.",
+    "featureTitle": "Custom transformers and inductors, built to your specification",
+    "featureDescription": "SMPS ferrite transformers, laminated transformers, chokes and inductors, designed and produced to your technical specification. Work with one partner from core and bobbin selection to samples and series production.",
     "featureImageAlt": "Artek ferrite core product",
     "madeIn": "Magnetic components",
     "since": "Products and technical enquiries",
     "viewDetails": "Explore Products",
-    "requestQuote": "Request a Custom Quote",
+    "requestQuote": "Request a custom quote",
     "quickLinks": {
       "cores": "Ferrite Cores",
       "bobbins": "Bobbins",
@@ -521,5 +525,29 @@
     "previous": "Previous",
     "next": "Next",
     "more": "More pages"
+  },
+  "ozelUretim": {
+    "eyebrow": "Custom production",
+    "title": "Custom transformers and inductors for your project",
+    "intro": "Since 2008, Artek Elektronik has produced transformers, coils and inductors to its customers' technical specifications. Because we source ferrite cores and bobbins under the same roof as production, you can manage the whole process, from material selection to delivery, with one partner.",
+    "cta": "Request a custom quote",
+    "catalog": "Browse the catalog",
+    "whatTitle": "What we produce",
+    "what1": "SMPS and high-frequency ferrite transformers",
+    "what2": "Laminated power transformers",
+    "what3": "Common-mode and differential-mode chokes",
+    "what4": "Toroid and rod-core power inductors",
+    "processTitle": "How the process works",
+    "step1Title": "Enquiry",
+    "step1Text": "You share the operating frequency, input and output voltages, current, inductance, insulation and size limits.",
+    "step2Title": "Assessment",
+    "step2Text": "Our technical team defines the core, bobbin and winding structure, and asks if anything is missing.",
+    "step3Title": "Sample",
+    "step3Text": "A sample is prepared for your approval.",
+    "step4Title": "Series production",
+    "step4Text": "Production follows the approved sample.",
+    "guideLink": "What to include in an enquiry: custom transformer RFQ guide",
+    "blogTitle": "Need a transformer or inductor built on the core in this guide?",
+    "blogText": "Artek Elektronik produces custom transformers and inductors to your technical specification. Share your operating conditions and our technical team will get back to you."
   }
 }
