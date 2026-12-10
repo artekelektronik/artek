@@ -26,7 +26,7 @@
     },
     "bobin": {
       "title": "Bobin Karkas Üreticisi | EE ETD EFD PQ | Artek Elektronik",
-      "description": "Bobinler — ürün grubu tanıtımı ve iletişim."
+      "description": "Bobin karkasları — ürün grubu tanıtımı ve iletişim."
     },
     "transformator": {
       "title": "Transformatör Üreticisi | SMPS Ferrit Sac Trafo | Artek",
@@ -441,7 +441,7 @@
     "app6": "UPS ve Şarj Cihazları",
     "ctaTitle": "Karkas Teklifi İçin Bizimle İletişime Geçin",
     "ctaText": "Standart katalogdan seçin veya özel boyut ve sarım konfigürasyonu için teknik ekibimizle görüşün.",
-    "ctaProducts": "Bobinler hakkında bilgi alın",
+    "ctaProducts": "Karkaslar hakkında bilgi alın",
     "ctaContact": "Teklif Al"
   },
   "transformator": {

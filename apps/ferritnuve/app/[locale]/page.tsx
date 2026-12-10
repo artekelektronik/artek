@@ -68,7 +68,7 @@ function HomeContent() {
 
   const products = [
     { group: productGroup.ferrite, key: "hero1", image: "/products/ferrit-nuve-ailesi.jpg", href: productCatalogPaths.ferrit },
-    { group: productGroup.bobbins, key: "hero2", image: "/products/bobbins.png", href: "/bobin" },
+    { group: productGroup.bobbins, key: "hero2", image: "/products/karkaslar.jpg", href: "/bobin" },
     { group: productGroup.transformers, key: "hero3", image: "/products/feritte-transformers.png", href: "/transformator" },
     { group: productGroup.transformers, key: "hero4", image: "/products/laminated-transformers.png", href: "/transformator" },
   ] as const;
@@ -128,7 +128,7 @@ function HomeContent() {
                     fill
                     sizes="(max-width: 768px) 75vw, 35vw"
                     className="object-contain p-8 transition duration-500 group-hover:scale-105"
-                    style={product.key === "hero1" ? { maskImage: fadeEdges, WebkitMaskImage: fadeEdges } : undefined}
+                    style={product.key === "hero1" || product.key === "hero2" ? { maskImage: fadeEdges, WebkitMaskImage: fadeEdges } : undefined}
                   />
                 </div>
               </Link>

@@ -11,7 +11,7 @@ export const productCatalogPaths = {
 // Catalog values remain unchanged in URLs. Empty product groups use existing introductions.
 export const productGroups = [
   {key: "ferrite", href: productCatalogPaths.ferrit, tr: "Ferrit Nüveler", en: "Ferrite Cores"},
-  {key: "bobbins", href: "/bobin", tr: "Bobinler", en: "Bobbins"},
+  {key: "bobbins", href: "/bobin", tr: "Karkaslar", en: "Bobbins"},
   {key: "transformers", href: "/transformator", tr: "Transformatörler", en: "Transformers"},
   {key: "inductors", href: "/bobin#applications", tr: "İndüktörler", en: "Inductors"},
   {key: "emi", href: productCatalogPaths.pem, tr: "Güç / EMI Filtreleri", en: "Power / EMI Filters"},
