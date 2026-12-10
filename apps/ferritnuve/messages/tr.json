@@ -38,7 +38,7 @@
     },
     "ozelUretim": {
       "title": "Özel Transformatör ve Bobin Üretimi | Artek Elektronik",
-      "description": "Teknik şartnamenize göre SMPS ferrit transformatör, sac nüveli trafo, şok bobini ve indüktör üretimi. Nüve ve karkas seçiminden numune ve seri üretime kadar tek muhatap."
+      "description": "Teknik şartnamenize göre SMPS ferrit trafo, sac nüveli trafo, izolasyon trafosu, şok bobini ve indüktör üretimi. En geç 2 günde teklif, numune ve seri üretim."
     }
   },
   "homeKeywords": {
@@ -533,21 +533,51 @@
     "cta": "Özel üretim teklifi alın",
     "catalog": "Kataloğu inceleyin",
     "whatTitle": "Neler üretiyoruz",
-    "what1": "SMPS ve yüksek frekans ferrit transformatörler",
-    "what2": "Sac nüveli güç transformatörleri",
-    "what3": "Ortak mod ve diferansiyel mod şok bobinleri",
-    "what4": "Toroid ve çubuk nüveli güç indüktörleri",
     "processTitle": "Süreç nasıl işler",
     "step1Title": "Talep",
     "step1Text": "Çalışma frekansı, giriş ve çıkış gerilimleri, akım, endüktans, yalıtım ve ölçü sınırlarınızı paylaşırsınız.",
     "step2Title": "Değerlendirme",
     "step2Text": "Teknik ekibimiz nüve, karkas ve sargı yapısını belirler; eksik bilgi varsa sorar.",
     "step3Title": "Numune",
-    "step3Text": "Onayınız için numune hazırlanır.",
+    "step3Text": "Onayınız için ücretli numune hazırlanır.",
     "step4Title": "Seri üretim",
-    "step4Text": "Onaylanan numuneye göre üretim yapılır.",
+    "step4Text": "Numune onaylandıktan sonra seri üretime geçilir.",
     "guideLink": "Teklif için hangi bilgiler gerekir? Özel trafo teklif rehberi",
     "blogTitle": "Bu rehberdeki nüveyle çalışan bir transformatör veya bobin mi ihtiyacınız var?",
-    "blogText": "Artek Elektronik, teknik şartnamenize göre özel transformatör ve bobin üretir. Çalışma koşullarınızı paylaşın, teknik ekibimiz size dönüş yapsın."
+    "blogText": "Artek Elektronik, teknik şartnamenize göre özel transformatör ve bobin üretir. Çalışma koşullarınızı paylaşın, teknik ekibimiz size dönüş yapsın.",
+    "what": [
+      "SMPS ve yüksek frekans ferrit transformatörler",
+      "Sac nüveli (50/60 Hz) güç transformatörleri",
+      "İzolasyon transformatörleri",
+      "Akım transformatörleri",
+      "Ortak mod şok bobinleri",
+      "Toroid ve çubuk nüveli güç indüktörleri",
+      "Hava nüveli bobinler"
+    ],
+    "termsTitle": "Çalışma koşulları",
+    "terms": [
+      {
+        "title": "En geç 2 gün",
+        "text": "Talebinize en geç 2 gün içinde teklif veririz."
+      },
+      {
+        "title": "Adet sınırı yok",
+        "text": "Sipariş adedi işe göre belirlenir; küçük adetler de değerlendirilir."
+      },
+      {
+        "title": "1 W – 10 kVA",
+        "text": "Çalışılan güç aralığı. Daha yüksek güçler için talebinizi iletin."
+      },
+      {
+        "title": "Yurt içi ve yurt dışı",
+        "text": "Türkiye'deki ve yurt dışındaki müşterilere üretim yapıyoruz."
+      },
+      {
+        "title": "Teslim süresi",
+        "text": "İstenen malzemeye göre belirlenir ve teklifte bildirilir."
+      }
+    ],
+    "sectorsTitle": "Kimlerle çalışıyoruz",
+    "sectorsText": "Savunma sanayii projeleri, üniversiteler ve robotik gibi alanlardaki büyük Ar-Ge projeleri için özel transformatör ve bobin üretiyoruz."
   }
 }

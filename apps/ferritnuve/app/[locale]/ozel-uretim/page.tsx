@@ -24,7 +24,8 @@ export default async function CustomProductionPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "ozelUretim" });
-  const what = [t("what1"), t("what2"), t("what3"), t("what4")];
+  const what = t.raw("what") as string[];
+  const terms = t.raw("terms") as {title: string; text: string}[];
   const steps = [1, 2, 3, 4].map(n => ({ title: t(`step${n}Title`), text: t(`step${n}Text`) }));
 
   return (
@@ -48,9 +49,9 @@ export default async function CustomProductionPage({ params }: Props) {
       <section className="px-6 py-16 sm:py-20">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-950">{t("whatTitle")}</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {what.map(item => (
-              <li key={item} className="rounded-2xl border border-slate-200 bg-white p-6 text-lg font-medium text-slate-900 shadow-sm">{item}</li>
+              <li key={item} className="rounded-2xl border border-slate-200 bg-white p-6 text-lg font-medium text-slate-900 shadow-sm sm:last:col-span-2 lg:last:col-span-3">{item}</li>
             ))}
           </ul>
         </div>
@@ -71,6 +72,27 @@ export default async function CustomProductionPage({ params }: Props) {
           <Link href="/blog/ozel-trafo-teklif-rehberi" className="mt-8 inline-block py-2 font-medium text-artek-navy underline underline-offset-4">
             {t("guideLink")} →
           </Link>
+        </div>
+      </section>
+
+      <section className="bg-artek-navy px-6 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-semibold tracking-tight">{t("termsTitle")}</h2>
+          <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-2 lg:grid-cols-5">
+            {terms.map(term => (
+              <div key={term.title} className="bg-artek-blue p-6 sm:last:col-span-2 lg:last:col-span-1">
+                <dt className="text-lg font-semibold">{term.title}</dt>
+                <dd className="mt-3 text-sm leading-6 text-slate-300">{term.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-slate-950">{t("sectorsTitle")}</h2>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">{t("sectorsText")}</p>
         </div>
       </section>
 
