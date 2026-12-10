@@ -44,7 +44,7 @@ For a wound part, include in your request:
 - Any constraint on wire type (litz, foil, solid) and the insulation requirement.
 - Quantity.
 
-The Artek catalog includes EE cores (for example EE 42 / 21 / 15 - CF139) and ferrite toroids (for example T 25 / 15 / 10 - CF199). The catalog does not state wire choice or winding loss; these must be written in the request. You can [browse the ferrite cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrite) or [send Artek a request](https://www.ferritnuve.com/en/contact) with your requirements. For a wound part, see also the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
+The Artek catalog includes EE cores (for example EE 42 / 21 / 15 - CF139) and ferrite toroids (for example T 25 / 15 / 10 - CF199). The catalog does not state wire choice or winding loss; these must be written in the request. You can [browse the ferrite cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit) or [send Artek a request](https://www.ferritnuve.com/en/contact) with your requirements. For a wound part, see also the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
 
 ## Frequently asked questions
 

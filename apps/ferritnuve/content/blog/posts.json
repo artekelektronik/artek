@@ -457,5 +457,141 @@
       "alt": "ETD ferrite core from the catalog",
       "description": "Selecting the core and air gap of a flyback transformer: continuous and discontinuous mode, turns, AL value, a worked gap calculation and fringing flux."
     }
+  },
+  {
+    "file": "28-trafo-karkasi-secimi.md",
+    "slug": "trafo-karkasi-secimi",
+    "category": "Nüve biçimleri / Trafo karkası",
+    "image": "/products-images/screenshot-2025-10-31-at-2.13.53-pm.png",
+    "alt": "Katalogdaki ETD ferrit nüve",
+    "description": "Trafo karkası nedir, nasıl seçilir? Ferrit nüve karkasında nüve uyumu, yatay ve dikey montaj, pin aralığı, sarım alanı, yalıtım mesafesi ve malzeme sınıfı.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/transformer-bobbin-selection.md",
+      "slug": "transformer-bobbin-selection",
+      "category": "Core shapes / Transformer bobbins",
+      "alt": "ETD ferrite core from the catalog",
+      "description": "What is a transformer bobbin (coil former)? Core fit, horizontal or vertical mounting, pin pitch, winding area, creepage and material class explained."
+    }
+  },
+  {
+    "file": "29-ferrit-halka-nedir.md",
+    "slug": "ferrit-halka-nedir",
+    "category": "EMI / Kablo ferritleri",
+    "image": "/products-images/screenshot-2025-10-31-at-10.33.11-am.png",
+    "alt": "Katalogdaki klipsli kablo ferriti",
+    "description": "Ferrit halka nedir, kablodaki parazit önleyici manyetik halka ne işe yarar? Klipsli ferrit filtrenin çalışması, takılması, tur sayısı ve sınırları.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-a-ferrite-ring.md",
+      "slug": "what-is-a-ferrite-ring",
+      "category": "EMI / Cable ferrites",
+      "alt": "Clip-on cable ferrite from the catalog",
+      "description": "What is a ferrite ring on a cable? How a clip-on ferrite works, where to fit it, what extra turns do, how to size it and what it cannot fix."
+    }
+  },
+  {
+    "file": "30-toroid-bobin-sarimi.md",
+    "slug": "toroid-bobin-sarimi",
+    "category": "Nüve biçimleri / Toroid sarımı",
+    "image": "/products-images/ferrite_toroid_green_coated.jpg",
+    "alt": "Katalogdaki kaplamalı ferrit toroid nüve",
+    "description": "Toroid bobin nedir, nasıl sarılır? Sarım sayısı nasıl sayılır, tek kat mı çok kat mı, iç delik ne kadar dolar? Toroid bobin sarımı için kontrol listesi.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/toroidal-inductor-winding.md",
+      "slug": "toroidal-inductor-winding",
+      "category": "Core shapes / Toroid winding",
+      "alt": "Coated ferrite toroid core from the catalog",
+      "description": "What is a toroidal inductor and how is it wound? How to count turns on a toroid, single vs multi-layer winding, hole fill and what to measure."
+    }
+  },
+  {
+    "file": "31-mnzn-nizn-ferrit-farki.md",
+    "slug": "mnzn-nizn-ferrit-farki",
+    "category": "Malzemeler / Ferrit malzemeler",
+    "image": "/products-images/uu-cores.jpg",
+    "alt": "Katalogdaki UU ferrit nüve grubu",
+    "description": "MnZn ve NiZn ferrit farkı nedir? Geçirgenlik, özdirenç, doyma ve Curie sıcaklığı farkları; hangi frekansta hangi ferrit malzeme kullanılır?",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/mnzn-vs-nizn-ferrite.md",
+      "slug": "mnzn-vs-nizn-ferrite",
+      "category": "Materials / Ferrite materials",
+      "alt": "UU ferrite core group from the catalog",
+      "description": "MnZn vs NiZn ferrite: differences in permeability, resistivity, saturation and Curie temperature, and which family suits which frequency."
+    }
+  },
+  {
+    "file": "32-histerezis-cekirdek-kaybi-bakir-kaybi.md",
+    "slug": "histerezis-cekirdek-kaybi-bakir-kaybi",
+    "category": "Temel bilgiler / Kayıplar",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Histerezis eğrisi nedir? B-H eğrisi, çekirdek kaybı ve bakır kaybı nasıl oluşur; kayıp frekansa, akı yoğunluğuna ve sıcaklığa nasıl bağlıdır?",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/hysteresis-core-loss-and-copper-loss.md",
+      "slug": "hysteresis-core-loss-and-copper-loss",
+      "category": "Basics / Losses",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "What is a hysteresis loop? The B-H loop, the parts of core loss, its dependence on frequency, flux density and temperature, copper loss and temperature rise."
+    }
+  },
+  {
+    "file": "33-ortak-mod-diferansiyel-mod-gurultu.md",
+    "slug": "ortak-mod-diferansiyel-mod-gurultu",
+    "category": "EMI / Temel bilgiler",
+    "image": "/products-images/ferrite_toroid_green_coated.jpg",
+    "alt": "Katalogdaki kaplamalı ferrit toroid nüve",
+    "description": "Ortak mod gürültü ve diferansiyel mod gürültü nedir? Akım yolu, SMPS'teki kaynağı, ölçümde ayrımı ve her modu bastıran filtre elemanları.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/common-mode-vs-differential-mode-noise.md",
+      "slug": "common-mode-vs-differential-mode-noise",
+      "category": "EMI / Basics",
+      "alt": "Coated ferrite toroid core from the catalog",
+      "description": "Common-mode vs differential-mode noise: the current paths, the sources in an SMPS, how the two are separated in a measurement and what suppresses each."
+    }
+  },
+  {
+    "file": "34-emi-filtre-devresi.md",
+    "slug": "emi-filtre-devresi",
+    "category": "EMI ve filtreler / Filtre devresi",
+    "image": "/products-images/screenshot-2025-10-31-at-12.35.05-pm.png",
+    "alt": "Katalogdaki 6 A EMI filtre",
+    "description": "EMI filtre devresi nasıl çalışır? X ve Y kondansatörü farkı, ortak mod şok bobini, boşaltma direnci, tek ve iki kademeli filtre ve 50 Ω ekleme kaybı.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/how-an-emi-filter-circuit-works.md",
+      "slug": "how-an-emi-filter-circuit-works",
+      "category": "EMI and filters / Filter circuit",
+      "alt": "6 A EMI filter from the catalog",
+      "description": "How an EMI filter circuit works: X capacitor vs Y capacitor, common-mode choke, discharge resistor, single- and two-stage filters, 50 Ω insertion loss."
+    }
+  },
+  {
+    "file": "35-manyetik-gecirgenlik-nedir.md",
+    "slug": "manyetik-gecirgenlik-nedir",
+    "category": "Temel bilgiler / Manyetik geçirgenlik",
+    "image": "/products-images/f2906219-02.webp",
+    "alt": "Katalogdaki ferrit toroid nüve",
+    "description": "Manyetik geçirgenlik nedir? Bağıl, başlangıç ve etkin geçirgenlik, frekans ve sıcaklık etkisi, Curie sıcaklığı ve yüksek geçirgenliğin bedeli.",
+    "publishedAt": "2026-12-10T00:00:00+03:00",
+    "modifiedAt": "2026-12-10T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-magnetic-permeability.md",
+      "slug": "what-is-magnetic-permeability",
+      "category": "Basics / Magnetic permeability",
+      "alt": "Ferrite toroid core from the catalog",
+      "description": "What is magnetic permeability? Relative, initial and effective permeability, how frequency and temperature change it, and the Curie temperature of ferrite."
+    }
   }
 ]
