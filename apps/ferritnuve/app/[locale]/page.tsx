@@ -14,6 +14,9 @@ import {
 } from "@/lib/seo";
 import { productGroup, groupName, productCatalogPaths } from "@/lib/product-taxonomy";
 
+// The ferrite core photo has a light grey studio background; fading its edges lets it sit on the card gradient.
+const fadeEdges = "radial-gradient(ellipse 50% 50% at 50% 50%, #000 65%, transparent 100%)";
+
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -64,7 +67,7 @@ function HomeContent() {
   const locale = useLocale();
 
   const products = [
-    { group: productGroup.ferrite, key: "hero1", image: "/products/core.png", href: productCatalogPaths.ferrit },
+    { group: productGroup.ferrite, key: "hero1", image: "/products/ferrit-nuve-ailesi.jpg", href: productCatalogPaths.ferrit },
     { group: productGroup.bobbins, key: "hero2", image: "/products/bobbins.png", href: "/bobin" },
     { group: productGroup.transformers, key: "hero3", image: "/products/feritte-transformers.png", href: "/transformator" },
     { group: productGroup.transformers, key: "hero4", image: "/products/laminated-transformers.png", href: "/transformator" },
@@ -125,6 +128,7 @@ function HomeContent() {
                     fill
                     sizes="(max-width: 768px) 75vw, 35vw"
                     className="object-contain p-8 transition duration-500 group-hover:scale-105"
+                    style={product.key === "hero1" ? { maskImage: fadeEdges, WebkitMaskImage: fadeEdges } : undefined}
                   />
                 </div>
               </Link>
