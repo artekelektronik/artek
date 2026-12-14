@@ -4,7 +4,7 @@ import { createContext, useContext, useOptimistic, useState, useTransition } fro
 import Link from "next/link";
 import { toast } from "sonner";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Archive, ArchiveRestore, ChevronRight, MoreHorizontal, Pencil } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronRight, MoreHorizontal, Pencil, Tag } from "lucide-react";
 import { Badge } from "@artek/ui/components/badge";
 import { Button } from "@artek/ui/components/button";
 import {
@@ -22,12 +22,27 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { columnHelperFor, option, searchColumn, useClientDataTable } from "@/components/data-table/columns";
 import { ProductImage } from "@/components/product-image";
-import { displayQuantity } from "@/lib/labels";
+import { currencyLabel, displayQuantity } from "@/lib/labels";
 import { unitLabels, type Unit } from "@/lib/quantity";
 import { archiveProductAction, restoreProductAction, setShowOnSiteAction } from "./actions";
+import { PriceSheet } from "./price-sheet";
 import { ProductSheet } from "./product-sheet";
+import { TierBadge, tiers } from "./sale-tiers";
 
 export type ProductStatus = "stokta" | "kritik" | "yok" | "arsiv";
+
+export const priceStates = { yok: "Fiyat yok", alis_eksik: "Alış eksik", satis_eksik: "Satış eksik", tamam: "Tamam" } as const;
+export type PriceState = keyof typeof priceStates;
+// Shown only to the Finans paneli; null for everyone else.
+export type PriceInfo = {
+  state: PriceState;
+  purchasePrice: string;
+  purchaseCurrency: string;
+  salePriceA: string;
+  salePrice: string;
+  salePriceC: string;
+  saleCurrency: string;
+};
 
 export type ProductRow = {
   id: string;
@@ -47,6 +62,7 @@ export type ProductRow = {
   inTransit: string;
   total: string;
   status: ProductStatus;
+  price: PriceInfo | null;
 };
 
 const statusStyle: Record<ProductStatus, { label: string; dot: string; pill: string }> = {
@@ -73,6 +89,55 @@ const column = columnHelperFor<ProductRow>();
 
 // Open rows live in a context: tablecn memoizes rows, so cells wouldn't see a prop change.
 const ExpandedRows = createContext<{ open: Set<string>; toggle: (id: string) => void }>({ open: new Set(), toggle: () => {} });
+// Same for the price sheet: a row's Fiyat button opens it.
+const OpenPrice = createContext<((id: string) => void) | null>(null);
+
+
+// With Finans editing, the cell itself opens the price sheet.
+function PriceCell({ row, price }: { row: ProductRow; price: PriceInfo }) {
+  const open = useContext(OpenPrice);
+  const sale = [price.salePriceA, price.salePrice, price.salePriceC];
+  const body = (
+    <>
+      <span>
+        <span className="text-muted-foreground">Alış </span>
+        {price.purchasePrice ? `${price.purchasePrice} ${currencyLabel(price.purchaseCurrency)}` : "—"}
+      </span>
+      <span className="flex items-center gap-1">
+        {tiers.map((tier, i) => (
+          <span key={tier.key} className="flex items-center gap-0.5">
+            <TierBadge tier={tier} className="size-4 text-[10px]" />
+            {sale[i] || "—"}
+          </span>
+        ))}
+        {sale.some(Boolean) && <span className="text-muted-foreground">{currencyLabel(price.saleCurrency)}</span>}
+      </span>
+      {price.state !== "tamam" && (
+        <Badge variant="outline" className="w-fit border-amber-300 text-amber-700 dark:border-amber-800 dark:text-amber-300">
+          {priceStates[price.state]}
+        </Badge>
+      )}
+    </>
+  );
+  const frame = "flex flex-col items-start gap-1 text-left text-xs tabular-nums";
+  return open ? (
+    <button type="button" onClick={() => open(row.id)} aria-label={`${row.name} fiyatını düzenle`} className={cn(frame, "hover:bg-muted/60 -m-1 rounded-md p-1")}>
+      {body}
+    </button>
+  ) : (
+    <div className={frame}>{body}</div>
+  );
+}
+
+function PriceButton({ row }: { row: ProductRow }) {
+  const open = useContext(OpenPrice);
+  if (!open || !row.price) return null;
+  return (
+    <Button variant="outline" size="sm" onClick={() => open(row.id)}>
+      <Tag /> Fiyat
+    </Button>
+  );
+}
 
 function ExpandButton({ row }: { row: ProductRow }) {
   const { open, toggle } = useContext(ExpandedRows);
@@ -133,6 +198,7 @@ function RowActions({
   const [pending, startTransition] = useTransition();
   return (
     <div className="flex items-center justify-end gap-1">
+      <PriceButton row={row} />
       {canManage ? (
         <ProductSheet
           mode="edit"
@@ -237,6 +303,7 @@ export function ProductsTable({
   canManage,
   comparesMinimum,
   archived,
+  canEditPrices,
 }: {
   rows: ProductRow[];
   categories: string[];
@@ -244,7 +311,10 @@ export function ProductsTable({
   canManage: boolean;
   comparesMinimum: boolean;
   archived: boolean;
+  canEditPrices: boolean;
 }) {
+  const [pricing, setPricing] = useState<string | null>(null);
+  const showPrices = rows.some((r) => r.price);
   const [tab, setTab] = useQueryState("durum", parseAsStringLiteral(tabs).withDefault("tumu"));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const counts = Object.fromEntries(tabs.map((t) => [t, t === "tumu" ? rows.length : rows.filter((r) => r.status === t).length]));
@@ -340,6 +410,19 @@ export function ProductsTable({
       },
       meta: { label: "Stok" },
     }),
+    ...(showPrices
+      ? [
+          column.accessor((p) => p.price?.state ?? "", {
+            id: "fiyat",
+            size: 210,
+            header: ({ column }) => <DataTableColumnHeader column={column} label="Fiyat" />,
+            cell: ({ row }) => (row.original.price ? <PriceCell row={row.original} price={row.original.price} /> : null),
+            enableSorting: false,
+            enableColumnFilter: true,
+            meta: { label: "Fiyat", variant: "multiSelect", options: Object.entries(priceStates).map(([value, label]) => ({ value, label })) },
+          }),
+        ]
+      : []),
     column.accessor((p) => types(p), {
       id: "tur",
       header: ({ column }) => <DataTableColumnHeader column={column} label="Tür" />,
@@ -374,7 +457,7 @@ export function ProductsTable({
     }),
     column.display({
       id: "islemler",
-      size: 150,
+      size: canEditPrices ? 230 : 150,
       header: () => <span className="sr-only">İşlemler</span>,
       cell: ({ row }) => <RowActions row={row.original} canManage={canManage} archived={archived} lokasyon={lokasyon} categories={categories} />,
       enableHiding: false,
@@ -382,8 +465,24 @@ export function ProductsTable({
   ]);
 
   const { table } = useClientDataTable({ data: shown, columns, hidden: ["kategori", "kod"] });
+  // "Kaydet ve sonraki" follows the table as it is filtered and sorted, across pages.
+  const ordered = pricing ? table.getPrePaginatedRowModel().rows.map((r) => r.original) : [];
+  const at = ordered.findIndex((r) => r.id === pricing);
+  const toPrice = (r: ProductRow | undefined) =>
+    r?.price
+      ? {
+          id: r.id,
+          name: r.name,
+          image: r.images[0] ?? null,
+          details: [r.code, r.manufacturerCode, `Stok ${displayQuantity(r.total)} ${unitLabels[r.unit]}`].filter(Boolean).join(" · "),
+          ...r.price,
+        }
+      : null;
+  const priced = toPrice(ordered[at] ?? rows.find((r) => r.id === pricing));
+  const next = at >= 0 ? toPrice(ordered[at + 1]) : null;
 
   return (
+    <OpenPrice.Provider value={canEditPrices ? setPricing : null}>
     <ExpandedRows.Provider value={{ open: expanded, toggle }}>
       <div className="flex min-h-0 flex-1 flex-col gap-3">
         {!archived && (
@@ -414,6 +513,8 @@ export function ProductsTable({
           <DataTableToolbar table={table} />
         </DataTable>
       </div>
+      {priced && <PriceSheet key={priced.id} row={priced} next={next} onOpen={setPricing} onClose={() => setPricing(null)} />}
     </ExpandedRows.Provider>
+    </OpenPrice.Provider>
   );
 }

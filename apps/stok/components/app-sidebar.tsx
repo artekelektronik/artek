@@ -2,64 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Bell, Boxes, Calculator, CalendarCheck, ClipboardCheck, ClipboardList, Contact, Factory, FileText, HandCoins, History, Inbox, LayoutDashboard, LineChart, MapPin, Package, PackageMinus, PackagePlus, Percent, Receipt, ShoppingBag, Sparkles, Tag, Truck, UserPlus, Users, Warehouse, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { Bell, Boxes, ChevronRight, Handshake, History, LayoutDashboard, LineChart, Users, type LucideIcon } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@artek/ui/components/collapsible";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
+  useSidebar,
 } from "@artek/ui/components/sidebar";
 import { NavUser } from "./nav-user";
+import { screens, type Need, type Screen } from "./screens";
 
-// shadcn sidebar-07; `requires` only hides links, the server checks every action.
-type Need = "notifications" | "users" | "finance" | "crm" | "activity";
-const screens: { group: string; label: string; href: string; icon: LucideIcon; requires?: Need }[] = [
-  { group: "Genel", label: "Ana sayfa", href: "/", icon: LayoutDashboard },
-  { group: "Stok", label: "Stok durumu", href: "/stok-durumu", icon: Boxes },
-  { group: "Stok", label: "Stok hareketleri", href: "/hareketler", icon: ArrowLeftRight },
-  { group: "İşlemler", label: "Mal kabul", href: "/mal-kabul", icon: PackagePlus },
-  { group: "İşlemler", label: "Stok çıkışı", href: "/stok-cikisi", icon: PackageMinus },
-  { group: "İşlemler", label: "Transfer", href: "/transfer", icon: Truck },
-  { group: "İşlemler", label: "Stok girişi", href: "/stok-girisi", icon: ClipboardCheck },
-  { group: "İşlemler", label: "Sayım", href: "/sayim", icon: ClipboardList },
-  { group: "Katalog", label: "Ürünler", href: "/urunler", icon: Package },
-  { group: "Satış", label: "Bugün", href: "/bugun", icon: Sparkles, requires: "crm" },
-  { group: "Satış", label: "Takipler", href: "/musteriler/bugun", icon: CalendarCheck, requires: "crm" },
-  { group: "Satış", label: "Müşteriler", href: "/musteriler", icon: Contact, requires: "crm" },
-  { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", icon: UserPlus, requires: "crm" },
-  { group: "Satış", label: "Talepler", href: "/musteriler/talepler", icon: Inbox, requires: "crm" },
-  { group: "Finans", label: "Finansal özet", href: "/finans", icon: LineChart, requires: "finance" },
-  { group: "Finans", label: "Ürün satışları", href: "/finans/urunler", icon: ShoppingBag, requires: "finance" },
-  { group: "Finans", label: "Trafo kârlılığı", href: "/finans/trafo", icon: Factory, requires: "finance" },
-  { group: "Finans", label: "Stok değeri", href: "/finans/stok-degeri", icon: Warehouse, requires: "finance" },
-  { group: "Finans", label: "Fiyatlar", href: "/finans/fiyatlar", icon: Tag, requires: "finance" },
-  { group: "Finans", label: "Fiyat hesapla", href: "/finans/fiyat-hesapla", icon: Calculator, requires: "finance" },
-  { group: "Finans", label: "Faturalar", href: "/faturalar", icon: FileText, requires: "finance" },
-  { group: "Finans", label: "Tahsilat", href: "/finans/tahsilat", icon: HandCoins, requires: "finance" },
-  { group: "Finans", label: "Giderler", href: "/finans/giderler", icon: Receipt, requires: "finance" },
-  { group: "Finans", label: "KDV", href: "/finans/kdv", icon: Percent, requires: "finance" },
-  { group: "Yönetim", label: "İşlem geçmişi", href: "/islem-gecmisi", icon: History, requires: "activity" },
-  { group: "Yönetim", label: "Bildirimler", href: "/bildirimler", icon: Bell, requires: "notifications" },
-  { group: "Yönetim", label: "Kullanıcılar", href: "/kullanicilar", icon: Users, requires: "users" },
-  { group: "Yönetim", label: "Lokasyonlar", href: "/lokasyonlar", icon: MapPin, requires: "users" },
+// shadcn sidebar-07.
+
+const icons: Record<string, LucideIcon> = { Stok: Boxes, Satış: Handshake, Finans: LineChart, "İşlem geçmişi": History, Bildirimler: Bell, Kullanıcılar: Users };
+// Each section's icon in its own colour, found before it is read; Yönetim lives in the user menu.
+const sections = [
+  { title: "Stok", color: "text-blue-600 dark:text-blue-400" },
+  { title: "Satış", color: "text-green-600 dark:text-green-400" },
+  { title: "Finans", color: "text-teal-600 dark:text-teal-400" },
 ];
-
-// Each group's icons in its own colour, as in Apple's sidebars, so a section is found by colour before it is read.
-const groupColors: Record<string, string> = {
-  Genel: "text-slate-500",
-  Stok: "text-blue-600 dark:text-blue-400",
-  İşlemler: "text-orange-600 dark:text-orange-400",
-  Katalog: "text-violet-600 dark:text-violet-400",
-  Satış: "text-green-600 dark:text-green-400",
-  Finans: "text-teal-600 dark:text-teal-400",
-  Yönetim: "text-slate-500",
-};
 
 export function AppSidebar({
   user,
@@ -70,8 +42,10 @@ export function AppSidebar({
   allowed: Record<Need, boolean>;
 }) {
   const pathname = usePathname();
-  const visible = screens.filter((s) => !s.requires || allowed[s.requires]);
-  const groups = [...new Set(visible.map((s) => s.group))];
+  const here = current(pathname);
+  const active = here?.under ? screens.find((s) => s.href === here.under) : here;
+  const visible = screens.filter((s) => !s.under && (!s.requires || allowed[s.requires]));
+  const admin = visible.filter((s) => s.group === "Yönetim").map((s) => ({ ...s, icon: icons[s.label] }));
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -93,43 +67,85 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group}>
-            <SidebarGroupLabel>{group}</SidebarGroupLabel>
-            <SidebarMenu>
-              {visible
-                .filter((s) => s.group === group)
-                .map((s) => (
-                  <SidebarMenuItem key={s.href}>
-                    <SidebarMenuButton asChild tooltip={s.label} isActive={s === current(pathname)}>
-                      <Link href={s.href}>
-                        <s.icon className={groupColors[s.group]} />
-                        <span>{s.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        ))}
+        <SidebarGroup>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Ana sayfa" isActive={active?.href === "/"}>
+                <Link href="/">
+                  <LayoutDashboard className="text-slate-500" />
+                  <span>Ana sayfa</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            {sections.map((section) => {
+              const items = visible.filter((s) => s.group === section.title);
+              return items.length > 0 && <NavSection key={section.title} {...section} items={items} active={active} />;
+            })}
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={user} />
+        <NavUser user={user} admin={admin} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
 }
 
+// Opens on the page's own section; with the sidebar folded to icons, a click unfolds it there.
+function NavSection({ title, color, items, active }: { title: string; color: string; items: Screen[]; active: Screen | undefined }) {
+  const { state, setOpen: setSidebarOpen } = useSidebar();
+  const here = !!active && items.includes(active);
+  // Follows navigation until the user opens or closes it by hand.
+  const [toggled, setOpen] = useState<boolean | null>(null);
+  const open = toggled ?? here;
+  const Icon = icons[title];
+  return (
+    <Collapsible asChild open={open} onOpenChange={setOpen} className="group/collapsible">
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton
+            tooltip={title}
+            isActive={here && state === "collapsed"}
+            onClick={(event) => {
+              if (state !== "collapsed") return;
+              event.preventDefault();
+              setSidebarOpen(true);
+              setOpen(true);
+            }}
+          >
+            <Icon className={color} />
+            <span>{title}</span>
+            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {items.map((s, i) => (
+              <SidebarMenuSubItem key={s.href}>
+                {s.sub && s.sub !== items[i - 1]?.sub && <span className="text-muted-foreground block px-2 pt-2 pb-1 text-xs">{s.sub}</span>}
+                <SidebarMenuSubButton asChild isActive={s === active}>
+                  <Link href={s.href}>
+                    <span>{s.label}</span>
+                  </Link>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
+
 export function useScreenTitle() {
   const pathname = usePathname();
-  return current(pathname)?.label ?? "Artek";
+  const screen = current(pathname);
+  return screen?.title ?? screen?.label ?? "Artek";
 }
 
 // The longest matching link wins, so /musteriler/bugun marks Takipler and not Müşteriler.
 function current(pathname: string) {
-  // Yapılamadı sebepleri is opened from Takipler and belongs to it.
-  if (pathname.startsWith("/musteriler/sebepler")) return screens.find((s) => s.href === "/musteriler/bugun");
   return screens
     .filter((s) => (s.href === "/" ? pathname === "/" : pathname === s.href || pathname.startsWith(`${s.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0];

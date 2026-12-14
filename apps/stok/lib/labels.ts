@@ -60,6 +60,8 @@ export const countStatusLabels: Record<(typeof countStatus.enumValues)[number], 
 };
 
 export const invoiceStatusLabels = { taslak: "Onay bekliyor", onaylandi: "Onaylandı" } as const;
+export const currencyLabel = (c: string) => (c === "TRY" ? "TL" : c);
+
 export const proformaScenario = "PROFORMA"; // see ADR-0008
 export const invoiceKinds = ["e-Fatura", "e-Arşiv", "İade", "Proforma"] as const;
 export const invoiceKind = (i: { type: string; scenario: string }) =>

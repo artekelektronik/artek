@@ -32,7 +32,7 @@ export default async function TrafoProfitPage({ searchParams }: { searchParams: 
       warning={
         r.uncosted ? (
           <>
-            <b>{r.uncosted} trafo satırı</b> burada yok: malzemesinin alış fiyatı girilmemiş. <Link href="/finans/fiyatlar">Alış fiyatlarını gir</Link>
+            <b>{r.uncosted} trafo satırı</b> burada yok: malzemesinin alış fiyatı girilmemiş. <Link href="/urunler?fiyat=yok,alis_eksik">Alış fiyatlarını gir</Link>
           </>
         ) : undefined
       }

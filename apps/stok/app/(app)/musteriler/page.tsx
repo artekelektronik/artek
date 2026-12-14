@@ -71,13 +71,18 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   });
 
   return (
-    <PanelShell title="Müşteriler" lede="Fatura kestiğimiz ve elle eklenen firmalar. En büyük fırsat, bir kez alıp geri gelmeyenleri yeniden kazanmak.">
-      {can(actor, "crm.edit") && (
-        <div className="flex flex-wrap items-start justify-end gap-2">
-          {rows.length > 0 && <ContactImportButton />}
-          <NewCustomer />
-        </div>
-      )}
+    <PanelShell
+      title="Müşteriler"
+      lede="Fatura kestiğimiz ve elle eklenen firmalar. En büyük fırsat, bir kez alıp geri gelmeyenleri yeniden kazanmak."
+      actions={
+        can(actor, "crm.edit") && (
+          <>
+            {rows.length > 0 && <ContactImportButton />}
+            <NewCustomer />
+          </>
+        )
+      }
+    >
       {rows.length === 0 ? (
         <p className="text-muted-foreground">Henüz müşteri yok; faturalar yüklenince burada listelenir.</p>
       ) : (

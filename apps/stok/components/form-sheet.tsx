@@ -2,19 +2,21 @@
 
 import { createContext, useContext, useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@artek/ui/components/sheet";
+import { cn } from "@artek/ui/lib/utils";
 
 const CloseSheet = createContext<(() => void) | null>(null);
 
 // null outside a FormSheet.
 export const useCloseSheet = () => useContext(CloseSheet);
 
-// Half the screen with a scrolling body. Without a trigger, pass open/onOpenChange.
+// Half the screen (`wide`: most of it) with a scrolling body. Without a trigger, pass open/onOpenChange.
 export function FormSheet({
   trigger,
   open: controlledOpen,
   onOpenChange,
   title,
   description,
+  wide,
   children,
 }: {
   trigger?: React.ReactNode;
@@ -22,6 +24,7 @@ export function FormSheet({
   onOpenChange?: (open: boolean) => void;
   title: string;
   description?: React.ReactNode;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
@@ -30,7 +33,7 @@ export function FormSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
-      <SheetContent className="w-full gap-0 sm:w-1/2 sm:max-w-none">
+      <SheetContent className={cn("w-full gap-0 sm:max-w-none", wide ? "sm:w-[min(72rem,92vw)]" : "sm:w-1/2")}>
         <SheetHeader className="border-b">
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}

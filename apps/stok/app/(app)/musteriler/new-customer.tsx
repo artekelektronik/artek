@@ -25,7 +25,7 @@ export function NewCustomer() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" size="sm">
+        <Button type="button">
           <Plus /> Yeni müşteri
         </Button>
       </DialogTrigger>
