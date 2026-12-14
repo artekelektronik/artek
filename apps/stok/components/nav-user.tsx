@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronsUpDown, LogOut, type LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@artek/ui/components/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -37,7 +39,7 @@ function UserLabel({ user }: { user: { name: string; email: string } }) {
   );
 }
 
-export function NavUser({ user }: { user: { name: string; email: string } }) {
+export function NavUser({ user, admin }: { user: { name: string; email: string }; admin: { label: string; href: string; icon: LucideIcon }[] }) {
   const { isMobile } = useSidebar();
 
   return (
@@ -62,6 +64,21 @@ export function NavUser({ user }: { user: { name: string; email: string } }) {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {admin.length > 0 && (
+              <>
+                <DropdownMenuGroup>
+                  {admin.map((item) => (
+                    <DropdownMenuItem key={item.href} asChild>
+                      <Link href={item.href}>
+                        <item.icon />
+                        {item.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <div className="flex items-center justify-between gap-2 px-2 py-1.5 text-sm">
               Görünüm
               <ThemeToggle />
