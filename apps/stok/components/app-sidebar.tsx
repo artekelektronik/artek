@@ -30,6 +30,7 @@ const screens: Screen[] = [
   { group: "Ana sayfa", label: "Ana sayfa", href: "/" },
   { group: "Stok", label: "Genel bakış", href: "/stok" },
   { group: "Stok", label: "Ürünler", href: "/urunler" },
+  { group: "Stok", label: "Lokasyonlar", href: "/lokasyonlar", requires: "users" },
   { group: "Stok", label: "Stok durumu", href: "/stok-durumu", under: "/stok" },
   { group: "Stok", label: "Stok hareketleri", href: "/hareketler", under: "/stok" },
   { group: "Stok", label: "Mal kabul", href: "/mal-kabul", under: "/stok" },
@@ -55,7 +56,6 @@ const screens: Screen[] = [
   { group: "Yönetim", label: "İşlem geçmişi", href: "/islem-gecmisi", requires: "activity" },
   { group: "Yönetim", label: "Bildirimler", href: "/bildirimler", requires: "notifications" },
   { group: "Yönetim", label: "Kullanıcılar", href: "/kullanicilar", requires: "users" },
-  { group: "Yönetim", label: "Lokasyonlar", href: "/lokasyonlar", requires: "users" },
 ];
 
 // Each section's icon in its own colour, so a section is found by colour before it is read; Yönetim lives in the user menu.

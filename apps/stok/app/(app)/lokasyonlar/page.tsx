@@ -2,11 +2,12 @@ import { headers } from "next/headers";
 import { Badge } from "@artek/ui/components/badge";
 import { NoAccess } from "@/components/no-access";
 import { loadActor } from "@/lib/guard";
-import { lokasyonPurpose } from "@/lib/labels";
 import { defaultLokasyonId, listLokasyon } from "@/lib/lokasyon";
 import { can } from "@/lib/permissions";
 import { formatIstanbulTime } from "@/lib/time";
+import { lokasyonPurpose } from "@/lib/labels";
 import { DefaultButton } from "./default-button";
+import { NewLokasyon } from "./new-lokasyon";
 
 export const metadata = { title: "Lokasyonlar | Artek" };
 
@@ -16,11 +17,14 @@ export default async function LokasyonPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Lokasyonlar</h1>
-        <p className="text-muted-foreground text-sm">
-          Varsayılan Lokasyon; stok çıkışı, mal kabul, transfer ve sayım formlarında ve onay bekleyen faturalarda ilk seçili gelir. Her seferinde değiştirilebilir.
-        </p>
+      <div className="flex max-w-2xl flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">Lokasyonlar</h1>
+          <p className="text-muted-foreground text-sm">
+            Varsayılan Lokasyon; stok çıkışı, mal kabul, transfer ve sayım formlarında ve onay bekleyen faturalarda ilk seçili gelir. Her seferinde değiştirilebilir.
+          </p>
+        </div>
+        <NewLokasyon />
       </div>
       <ul className="flex max-w-2xl flex-col divide-y rounded-lg border">
         {places.map((l) => (

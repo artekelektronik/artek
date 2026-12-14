@@ -1,8 +1,9 @@
 import { asc, eq } from "drizzle-orm";
+import { z } from "zod";
 import { cache } from "react";
 import { db } from "../db";
 import { appSetting, lokasyon } from "../db/schema";
-import { UserError } from "./errors";
+import { isUniqueViolation, parseInput, UserError } from "./errors";
 import { requirePermission } from "./guard";
 
 // Once per request: several loaders on one page ask for it.
@@ -26,4 +27,21 @@ export async function setDefaultLokasyon(headers: Headers, id: string) {
   if (!(await listLokasyon()).some((l) => l.id === id)) throw new UserError("Lokasyon bulunamadı.");
   const values = { value: id, updatedBy: actor.userId, updatedAt: new Date() };
   await db.insert(appSetting).values({ key: defaultLokasyonKey, ...values }).onConflictDoUpdate({ target: appSetting.key, set: values });
+}
+
+const newLokasyon = z.object({
+  name: z.string().trim().min(2, { error: "Lokasyon adını yazın." }).max(60, { error: "Ad en fazla 60 karakter olabilir." }),
+});
+
+// A new Lokasyon starts unopened: nothing moves there until its Açılış sayımı is approved.
+export async function createLokasyon(headers: Headers, input: { name: string }) {
+  await requirePermission(headers, "users.manage");
+  const values = parseInput(newLokasyon, input);
+  try {
+    const [created] = await db.insert(lokasyon).values(values).returning({ id: lokasyon.id });
+    return created;
+  } catch (error) {
+    if (isUniqueViolation(error, "lokasyon_name_unique")) throw new UserError("Bu adla bir Lokasyon zaten var.");
+    throw error;
+  }
 }
