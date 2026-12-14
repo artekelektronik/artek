@@ -2,11 +2,11 @@
   "metadata": {
     "home": {
       "title": "Artek Elektronik | Ferrite Cores, Transformers, Inductors",
-      "description": "Artek Elektronik product catalog: ferrite cores, iron powder cores and power / EMI filters. Contact us about bobbins and transformers."
+      "description": "The Artek Elektronik catalog includes ferrite cores, iron powder cores, flat wire coils and power / EMI filters. Contact us about bobbins and transformers."
     },
     "products": {
       "title": "Products | Artek Elektronik Ferrite & Magnetic Components",
-      "description": "Explore ferrite cores, iron powder cores and power / EMI filters. Contact us about other product groups."
+      "description": "The catalog includes ferrite cores, iron powder cores, flat wire coil samples and power / EMI filters."
     },
     "about": {
       "title": "About Us | Artek Elektronik | Electronics Manufacturer",
@@ -43,7 +43,7 @@
   },
   "homeKeywords": {
     "sectionTitle": "Ferrite Core, Bobbin and Transformer Solutions",
-    "sectionSubtitle": "Browse ferrite cores and power / EMI filters in the catalog; learn about bobbin and transformer groups.",
+    "sectionSubtitle": "The catalog covers cores, flat wire coils and power / EMI filters. Product guides also cover bobbins and transformers.",
     "ferritNuveTitle": "Ferrite Cores",
     "ferritNuveDesc": "High-frequency ferrite cores in EE, ETD, UU, PQ, RM and Toroid geometries.",
     "bobinTitle": "Bobbins",
@@ -228,7 +228,7 @@
   "products": {
     "title": "Products",
     "eyebrow": "Product catalog",
-    "description": "Explore ferrite cores, iron powder cores and power / EMI filters. Contact us about other product groups.",
+    "description": "The catalog includes ferrite cores, iron powder cores, flat wire coil samples and power / EMI filters.",
     "quality": "Product catalog",
     "support": "Technical selection support",
     "ctaTitle": "Cannot find the dimensions or rating you need?",
@@ -356,7 +356,7 @@
     "addressLabel": "Address",
     "selectedProduct": "Your product enquiry",
     "viewProduct": "Back to product",
-    "productFormNote": "WhatsApp and email links include the product details. If you use the form, include the product code in your message.",
+    "productFormNote": "The form, WhatsApp message and email automatically include the selected product name.",
     "invalidProduct": "Product not found. Please include the product code in your message.",
     "skipToForm": "Go to form",
     "formFallback": "If the form does not load, you can contact us by phone or email."

@@ -2,6 +2,7 @@
 
 import { catalogResponse, type PublicProduct } from "@artek/catalog";
 import type { AirtableProduct } from "../types/airtable";
+import { flatWireSamples } from "./flat-wire-samples";
 import { extractIdFromSlug } from "./utils";
 
 const CATALOG_URL = process.env.CATALOG_URL || "https://stok.ferritnuve.com/api/catalog";
@@ -9,7 +10,11 @@ const CATALOG_URL = process.env.CATALOG_URL || "https://stok.ferritnuve.com/api/
 export async function getProducts(): Promise<AirtableProduct[]> {
   const response = await fetch(CATALOG_URL, { next: { revalidate: 300 } });
   if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
-  return toSiteProducts(catalogResponse.parse(await response.json()).products);
+  return withSamples(toSiteProducts(catalogResponse.parse(await response.json()).products));
+}
+
+export function withSamples(products: AirtableProduct[]): AirtableProduct[] {
+  return [...products, ...flatWireSamples];
 }
 
 export async function getProductBySlug(slug: string) {

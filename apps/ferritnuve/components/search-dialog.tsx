@@ -15,6 +15,7 @@ import {
 } from "@artek/ui/components/command";
 import { FileText, Package, Loader2 } from "lucide-react";
 import { generateProductSlug } from "@/lib/utils";
+import { catalogLabel, groupName, productGroup } from "@/lib/product-taxonomy";
 import { productContent } from "@/lib/product-content";
 import type { AirtableProduct } from "@/types/airtable";
 import { DocumentAnalysisIllustration } from "@/components/illustrations/document-analysis";
@@ -45,14 +46,14 @@ const BILINGUAL_SYNONYMS: Record<string, string[]> = {
   ferrite: ["ferrit"],
   ferrit: ["ferrite"],
   // Bobbins/Coils
-  bobbin: ["karkas", "bobin"],
-  bobbins: ["karkaslar", "bobinler"],
-  karkas: ["bobbin", "bobin"],
-  karkaslar: ["bobbins", "bobinler"],
+  bobbin: ["karkas"],
+  bobbins: ["karkaslar"],
+  karkas: ["bobbin"],
+  karkaslar: ["bobbins"],
   coil: ["bobin", "bobinler"],
   coils: ["bobinler", "bobin"],
-  bobin: ["coil", "bobbin", "karkas"],
-  bobinler: ["coils", "bobbins", "karkaslar"],
+  bobin: ["coil"],
+  bobinler: ["coils"],
   // Inductors
   inductor: ["indüktör", "indüktörler"],
   inductors: ["indüktörler", "indüktör"],
@@ -126,6 +127,7 @@ interface SearchResult {
   id: string;
   title: string;
   subtitle?: string;
+  keywords?: string[];
   category: "product" | "page";
   href: string;
   icon: React.ReactNode;
@@ -161,6 +163,14 @@ export function SearchDialog() {
       icon: <Package className="h-4 w-4" />,
     },
     {
+      id: "flatWire",
+      title: groupName(productGroup.flatWire, locale),
+      keywords: ["flat wire coils", "flat copper wire coils", "yassı tel bobinler", "yassı bakır tel bobinler", "yassi tel bobinler", "yassi bakir tel bobinler"],
+      category: "page",
+      href: productGroup.flatWire.href,
+      icon: <Package className="h-4 w-4" />,
+    },
+    {
       id: "about",
       title: t("nav.about"),
       subtitle: t("nav.brand"),
@@ -176,7 +186,7 @@ export function SearchDialog() {
       href: "/contact",
       icon: <FileText className="h-4 w-4" />,
     },
-  ], [t]);
+  ], [t, locale]);
 
   // Setup keyboard shortcut (Cmd/Ctrl + K)
   useEffect(() => {
@@ -207,7 +217,8 @@ export function SearchDialog() {
           (page) =>
             expandedTerms.some(term =>
               page.title.toLowerCase().includes(term) ||
-              page.subtitle?.toLowerCase().includes(term)
+              page.subtitle?.toLowerCase().includes(term) ||
+              page.keywords?.some(keyword => keyword.includes(term))
             )
         );
         results.push(...pageResults);
@@ -217,14 +228,15 @@ export function SearchDialog() {
           // Calculate relevance score for each product
           const scoredProducts = products.products
             .map((product: AirtableProduct) => {
-              const name = product.fields["Product Name"]?.toLowerCase() || "";
+              const content = productContent(product, locale);
+              const name = content.name.toLowerCase();
               const code = product.fields["Product Code"]?.toLowerCase() || "";
-              const category = product.fields.Category?.toLowerCase() || "";
+              const category = catalogLabel(product.fields.Category ?? "", locale).toLowerCase();
               const subCategories =
                 product.fields["Alt Kategori"]?.map((s) => s.toLowerCase()) || [];
               const types =
                 product.fields["Ürün Tipi"]?.map((t) => t.toLowerCase()) || [];
-              const description = product.fields.Description?.toLowerCase() || "";
+              const description = [content.description, product.fields.Description, product.fields["Product Name"], product.fields.Category].join(" ").toLowerCase();
 
               let score = 0;
 
@@ -291,7 +303,7 @@ export function SearchDialog() {
               title: productContent(product,locale).name,
               subtitle:
                 product.fields["Product Code"] ||
-                product.fields.Category ||
+                catalogLabel(product.fields.Category ?? "", locale) ||
                 undefined,
               category: "product" as const,
               href: `/products/${slug}`,

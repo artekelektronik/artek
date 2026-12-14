@@ -8,7 +8,7 @@ require.extensions['.ts'] = (module, filename) => {
   const source = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
   module._compile(source, filename);
 };
-const {toSiteProducts, findProductBySlug} = require('../lib/catalog.ts');
+const {toSiteProducts, findProductBySlug, withSamples} = require('../lib/catalog.ts');
 const {productGroups, catalogLabel} = require('../lib/product-taxonomy.ts');
 const {generateProductSlug} = require('../lib/utils.ts');
 const {productContent} = require('../lib/product-content.ts');
@@ -23,9 +23,32 @@ test('every catalog group targets matching records; empty groups use introductio
   assert.equal(productGroups.find(g=>g.key==='inductors').href,'/bobin#applications');
   for (const group of productGroups.filter(g=>g.href.startsWith('/products?'))) {
     const category = new URL(group.href,'https://test.invalid').searchParams.get('categories');
-    const matches = products.filter(p=>p.fields.Category===category);
+    const matches = withSamples(products).filter(p=>p.fields.Category===category);
     assert.ok(matches.length > 0);
     if(group.key==='emi') assert.ok(matches.every(p=>/filter/i.test(p.fields['Product Name'])));
+  }
+});
+test('coil samples have distinct links, local photos, bilingual copy and quote drafts', () => {
+  const catalog = withSamples(products);
+  const samples = catalog.filter(p => p.sample);
+  assert.equal(samples.length, 23);
+  assert.deepEqual(catalog.slice(0, products.length), products);
+  assert.equal(new Set(catalog.map(p => p.id.slice(-6))).size, catalog.length);
+  assert.equal(new Set(samples.map(p => p.fields.Photo[0].url)).size, samples.length);
+  for (const p of samples) {
+    const slug = generateProductSlug(p.fields['Product Name'], p.id);
+    assert.equal(findProductBySlug(catalog, slug), p);
+    assert.equal(p.fields.Category, 'YASSI-TEL');
+    assert.equal(p.fields['Product Code'], undefined);
+    assert.ok(fs.existsSync(__dirname + '/../public' + p.fields.Photo[0].url));
+    assert.notEqual(productContent(p,'en').name, productContent(p,'tr').name);
+    for (const locale of ['tr','en']) {
+      const {name, description} = productContent(p,locale);
+      assert.ok(description && name);
+      const url = 'https://test.invalid/products/' + slug;
+      const text = new URL(inquiryLinks(name,undefined,url,locale).whatsapp).searchParams.get('text');
+      assert.ok(text.includes(name) && text.includes(url) && !text.includes('undefined'));
+    }
   }
 });
 test('all product slugs resolve uniquely without changing existing IDs', () => {
