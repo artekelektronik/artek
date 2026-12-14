@@ -11,8 +11,7 @@ import { DefaultButton } from "./default-button";
 export const metadata = { title: "Lokasyonlar | Artek" };
 
 export default async function LokasyonPage() {
-  const requestHeaders = await headers();
-  if (!can(await loadActor(requestHeaders), "users.manage")) return <NoAccess />;
+  if (!can(await loadActor(await headers()), "users.manage")) return <NoAccess />;
   const [places, preferred] = await Promise.all([listLokasyon(), defaultLokasyonId()]);
 
   return (

@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "../db";
 import { appSetting, lokasyon } from "../db/schema";
-import { isUuid, UserError } from "./errors";
+import { UserError } from "./errors";
 import { requirePermission } from "./guard";
 
 // Once per request: several loaders on one page ask for it.
@@ -23,7 +23,7 @@ export const defaultFirst = <T extends { id: string }>(places: T[], id: string |
 
 export async function setDefaultLokasyon(headers: Headers, id: string) {
   const actor = await requirePermission(headers, "users.manage");
-  if (!isUuid(id) || !(await listLokasyon()).some((l) => l.id === id)) throw new UserError("Lokasyon bulunamadı.");
+  if (!(await listLokasyon()).some((l) => l.id === id)) throw new UserError("Lokasyon bulunamadı.");
   const values = { value: id, updatedBy: actor.userId, updatedAt: new Date() };
   await db.insert(appSetting).values({ key: defaultLokasyonKey, ...values }).onConflictDoUpdate({ target: appSetting.key, set: values });
 }

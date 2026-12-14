@@ -298,6 +298,8 @@ export async function invoiceReview(headers: Headers, id: string) {
   const isReturn = row.type === "IADE";
   const costOf = confirmed && !isReturn ? await lineCosts(row.issuedOn, lines) : undefined;
   const stockAction = isReturn ? "stock.receive" : "stock.out";
+  // Only opened Lokasyon where this user may move stock.
+  const usable = places.filter((l) => l.id === row.lokasyonId || (l.openedAt && can(actor, stockAction, l.id)));
 
   return {
     ...row,
@@ -310,10 +312,8 @@ export async function invoiceReview(headers: Headers, id: string) {
     customerMatch: row.customerId ? { customerId: row.customerId, suggestions: [] } : matchCustomer(row.buyer, customers),
     customers,
     products,
-    // Only opened Lokasyon where this user may move stock.
-    lokasyon: places
-      .filter((l) => l.id === row.lokasyonId || (l.openedAt && can(actor, stockAction, l.id)))
-      .map((l) => ({ id: l.id, name: l.name, openedOn: l.openedAt ? istanbulDate(l.openedAt) : null, isDefault: l.id === preferred })),
+    lokasyon: usable.map((l) => ({ id: l.id, name: l.name, openedOn: l.openedAt ? istanbulDate(l.openedAt) : null })),
+    defaultLokasyonId: usable.find((l) => l.id === preferred)?.id ?? null,
     lines: lines.map((l) => ({
       seq: l.seq,
       description: l.description,

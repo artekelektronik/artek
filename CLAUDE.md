@@ -18,7 +18,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 - Never run tests, migrations (`db:migrate`, `drizzle-kit`), seed or fix-up scripts, or any write against `DATABASE_URL` from `.env.local`.
 - Run the integration tests only with `TEST_DATABASE_URL` set to a throwaway **local** Postgres whose database name contains `test` (for example `postgres://postgres@localhost:5433/stok_test`). Never point it at Neon or any shared database.
-- In a test file, import nothing that reaches `db` at the top of the file: import it inside the tests, after `openTestDatabase()`. `openTestDatabase` throws if `db` was loaded first; never weaken that check.
+- Under the test runner `db/index.ts` connects only to `TEST_DATABASE_URL`, and only if its name contains `test`, never to `DATABASE_URL`. Never weaken that check.
 - Reading the live database is for when the user asks, and only reads. Anything that writes to it, the user does themselves.
 - If something touches the live database by mistake, stop at once and tell the user what happened and when, so they can restore it in Neon (history is kept only 6 hours on the Free plan).
 
