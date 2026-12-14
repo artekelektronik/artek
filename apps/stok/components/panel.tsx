@@ -19,12 +19,12 @@ export function PanelShell({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <header className="flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="text-2xl font-semibold">{title}</h1>
           {lede && <p className="text-muted-foreground max-w-3xl text-sm leading-relaxed [&_b]:text-foreground [&_b]:font-semibold [&_b]:tabular-nums">{lede}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-start gap-2">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-start gap-2 sm:justify-end">{actions}</div>}
       </header>
       {warning && (
         <p
