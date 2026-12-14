@@ -5,6 +5,7 @@ import { NoAccess } from "@/components/no-access";
 import { PanelCard, PanelShell } from "@/components/panel";
 import { day } from "@/lib/finance";
 import { loadActor } from "@/lib/guard";
+import { invoiceDraftFor } from "@/lib/chat";
 import { invoiceList, invoiceReview, manualInvoiceOptions } from "@/lib/invoices";
 import { can } from "@/lib/permissions";
 import { formatIstanbulTime } from "@/lib/time";
@@ -16,18 +17,20 @@ import { manualModes } from "./options";
 
 export const metadata = { title: "Faturalar | Artek" };
 
-export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ fatura?: string; elle?: string }> }) {
+export default async function InvoicesPage({ searchParams }: { searchParams: Promise<{ fatura?: string; elle?: string; taslak?: string }> }) {
   await connection();
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
   if (!can(actor, "finance.view")) return <NoAccess />;
   const canUpload = can(actor, "finance.edit");
   const canSeeCustomers = can(actor, "crm.view");
-  const { fatura, elle } = await searchParams;
-  const [{ rows, lastUpload, gaps }, review, manualOptions] = await Promise.all([
+  const { fatura, elle, taslak } = await searchParams;
+  const manual = manualModes.some((m) => m === elle) && canUpload;
+  const [{ rows, lastUpload, gaps }, review, manualOptions, draft] = await Promise.all([
     invoiceList(requestHeaders),
     fatura ? invoiceReview(requestHeaders, fatura) : null,
-    manualModes.some((m) => m === elle) && canUpload ? manualInvoiceOptions(requestHeaders) : null,
+    manual ? manualInvoiceOptions(requestHeaders) : null,
+    manual && taslak ? invoiceDraftFor(actor.userId, taslak) : null,
   ]);
   const waiting = rows.filter((r) => r.status === "taslak" && !r.archivedAt).length;
 
@@ -71,7 +74,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
         />
       </PanelCard>
 
-      <ManualInvoiceSheet options={manualOptions} />
+      <ManualInvoiceSheet options={manualOptions} draft={draft} />
       <InvoiceSheet
         review={review}
         canEdit={canUpload}

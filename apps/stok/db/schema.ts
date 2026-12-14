@@ -912,7 +912,22 @@ export type LeadResearch = {
 };
 
 // One message of a person's chat with the assistant on Bugün; private to that person, grouped by Istanbul day.
-export type ChatProposal = { customerId: string; name: string; kind: "arama" | "eposta"; on: string; why: string };
+export type FollowUpProposal = { customerId: string; name: string; kind: "arama" | "eposta"; on: string; why: string };
+// A Fatura or Proforma the assistant filled in from the chat; it opens the Faturalar sheet, nothing is saved until Kaydet.
+export type InvoiceDraft = {
+  mode: "fatura" | "proforma";
+  customerId: string | null; // null: a new Müşteri, from buyerName / buyerTaxId
+  buyerName: string;
+  buyerTaxId: string;
+  issuedOn: string;
+  kdvRate: string;
+  pricesIncludeKdv: boolean;
+  lines: { description: string; quantity: string; unit: string; unitPrice: string; productId: string | null }[];
+};
+// A new Ürün the assistant filled in; it opens the Ürünler sheet.
+export type ProductDraft = { code: string; name: string; category: string; unit: "adet" | "takim" | "rulo" | "kg" | "metre"; isTradeGoods: boolean; isMaterial: boolean; description: string | null };
+// Buttons under an answer: Takiplere ekle (no `type`, as saved before), a filled form, or a link to a screen.
+export type ChatProposal = FollowUpProposal | { type: "fatura"; title: string; draft: InvoiceDraft } | { type: "urun"; title: string; draft: ProductDraft } | { type: "sayfa"; href: string; label: string };
 export const chatRole = pgEnum("chat_role", ["user", "assistant"]);
 
 export const chatMessage = pgTable(
@@ -925,7 +940,7 @@ export const chatMessage = pgTable(
     day: date("day", { mode: "string" }).notNull(),
     role: chatRole("role").notNull(),
     text: text("text").notNull(),
-    proposals: jsonb("proposals").$type<ChatProposal[]>().notNull().default([]), // "Takiplere ekle" buttons under an answer
+    proposals: jsonb("proposals").$type<ChatProposal[]>().notNull().default([]), // buttons under an answer
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("chat_message_user_day_idx").on(t.userId, t.day)],
@@ -987,4 +1002,35 @@ export const exchangeRate = pgTable("exchange_rate", {
   usd: numeric("usd", { precision: 12, scale: 4 }).notNull(),
   eur: numeric("eur", { precision: 12, scale: 4 }).notNull(),
   bulletinOn: date("bulletin_on", { mode: "string" }).notNull(), // the bulletin it came from
+});
+
+// Hedefler: one month's goals, set in Finans. An empty field is no goal for that metric.
+export const monthlyGoal = pgTable("monthly_goal", {
+  month: text("month").primaryKey(), // YYYY-MM
+  revenue: numeric("revenue", { precision: 14, scale: 2 }), // Ciro, TL KDV hariç
+  coverage: numeric("coverage", { precision: 5, scale: 2 }), // Ciro ÷ Gider, e.g. 1.5
+  growth: numeric("growth", { precision: 6, scale: 2 }), // % Ciro over the month before
+  margin: numeric("margin", { precision: 5, scale: 2 }), // % Brüt kâr of confirmed sales
+  receivables: numeric("receivables", { precision: 14, scale: 2 }), // the most Bekleyen tahsilat, TL
+  trafoUnits: integer("trafo_units"), // Özel trafo sold
+  updatedBy: text("updated_by")
+    .notNull()
+    .references(() => user.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Kredi: a bank loan Artek pays off; its balance is kept up to date by hand.
+export const loan = pgTable("loan", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bank: text("bank").notNull(),
+  description: text("description").notNull().default(""),
+  balance: numeric("balance", { precision: 14, scale: 2 }).notNull(), // kalan anapara, TL
+  annualRate: numeric("annual_rate", { precision: 6, scale: 2 }).notNull(), // yıllık faiz, %
+  monthlyPayment: numeric("monthly_payment", { precision: 14, scale: 2 }).notNull(),
+  endsOn: date("ends_on", { mode: "string" }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  createdBy: text("created_by")
+    .notNull()
+    .references(() => user.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

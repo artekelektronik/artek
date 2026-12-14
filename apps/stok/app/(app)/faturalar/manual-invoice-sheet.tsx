@@ -15,6 +15,7 @@ import { FormSheet, SheetActions } from "@/components/form-sheet";
 import { toastResult } from "@/components/form-status";
 import { kdvRates, manualTotals, tl } from "@/lib/finance-calc";
 import { newCustomer } from "@/lib/invoice-match";
+import type { InvoiceDraft } from "@/db/schema";
 import type { manualInvoiceOptions } from "@/lib/invoices";
 import { unitLabels } from "@/lib/quantity";
 import { createManualInvoiceAction } from "./actions";
@@ -59,7 +60,8 @@ type FormValues = z.infer<typeof formSchema>;
 const emptyLine = { description: "", quantity: "1", unit: "Adet", unitPrice: "", productId: notInCatalogue, mode: "yok" as const, components: [] };
 
 // Typed by hand before its PDF exists; waits as a draft until the PDF with the same number is uploaded.
-export function ManualInvoiceSheet({ options }: { options: Options | null }) {
+// `draft`: filled in by the assistant on the Ana sayfa; the person checks it and saves.
+export function ManualInvoiceSheet({ options, draft }: { options: Options | null; draft?: InvoiceDraft | null }) {
   const [mode, setManual] = useManualInvoice();
   const proforma = mode === "proforma";
   return (
@@ -73,12 +75,29 @@ export function ManualInvoiceSheet({ options }: { options: Options | null }) {
           : "PDF’i gelene kadar onay bekler; aynı numaralı PDF yüklenince ona bağlanır."
       }
     >
-      {options && mode && <ManualInvoiceForm key={mode} options={options} proforma={proforma} />}
+      {options && mode && <ManualInvoiceForm key={mode} options={options} proforma={proforma} draft={draft?.mode === mode ? draft : null} />}
     </FormSheet>
   );
 }
 
-function ManualInvoiceForm({ options, proforma }: { options: Options; proforma: boolean }) {
+// A drafted line takes its Ürün's stock mode and recipe, as choosing it by hand would.
+function fromDraft(d: InvoiceDraft, options: Options): Partial<FormValues> {
+  return {
+    issuedOn: d.issuedOn,
+    kdvRate: d.kdvRate,
+    pricesIncludeKdv: d.pricesIncludeKdv,
+    customerId: d.customerId ?? newCustomer,
+    buyerName: d.buyerName,
+    buyerTaxId: d.buyerTaxId,
+    lines: d.lines.map((l) => {
+      const productId = l.productId ?? notInCatalogue;
+      const mode = modeFor(productId, { recipes: options.recipes, builtToOrder: options.products.find((p) => p.id === productId)?.category === "Özel trafo", isReturn: false });
+      return { ...l, productId, mode, components: mode === "uretim" ? scaledRecipe(options.recipes[productId], l.quantity) : [] };
+    }),
+  };
+}
+
+function ManualInvoiceForm({ options, proforma, draft }: { options: Options; proforma: boolean; draft: InvoiceDraft | null }) {
   const [, setManual] = useManualInvoice();
   const [, setFatura] = useFatura();
   const form = useForm<FormValues>({
@@ -94,6 +113,7 @@ function ManualInvoiceForm({ options, proforma }: { options: Options; proforma: 
       buyerName: "",
       buyerTaxId: "",
       lines: [emptyLine],
+      ...(draft && fromDraft(draft, options)),
     },
   });
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "lines" });

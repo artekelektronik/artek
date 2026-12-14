@@ -1,4 +1,4 @@
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { db } from "../db";
 import { customer, invoice, invoiceLine } from "../db/schema";
@@ -17,18 +17,6 @@ export const countedInvoice = and(eq(invoice.status, "onaylandi"), isNull(invoic
 export async function financeSummary(headers: Headers, action: "finance.view" | "crm.view", period?: Period) {
   await requirePermission(headers, action);
   return loadSalesSummary({ cached: true, period });
-}
-
-// Home card totals, summed in SQL.
-export async function salesForMonths(headers: Headers, thisMonth: string, lastMonth: string) {
-  await requirePermission(headers, "finance.view");
-  const monthSales = (ym: string) =>
-    sql<string>`coalesce(sum(${invoice.netAmount}) filter (where ${invoice.issuedOn} >= ${`${ym}-01`}::date and ${invoice.issuedOn} < ${`${ym}-01`}::date + interval '1 month'), 0)`;
-  const [row] = await db
-    .select({ thisMonth: monthSales(thisMonth), lastMonth: monthSales(lastMonth), asOf: sql<string | null>`max(${invoice.issuedOn})::text` })
-    .from(invoice)
-    .where(and(countedInvoice, ne(invoice.type, "IADE")));
-  return { thisMonth: Number(row.thisMonth), lastMonth: Number(row.lastMonth), asOf: row.asOf ?? "" };
 }
 
 async function loadInvoiceRows() {

@@ -36,7 +36,7 @@ export type ProductFormValues = {
   shelves: Record<string, string>;
 };
 
-const empty: ProductFormValues = {
+export const emptyProduct: ProductFormValues = {
   code: "",
   name: "",
   category: "",
@@ -68,7 +68,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 export function ProductForm({
   action,
-  product = empty,
+  product = emptyProduct,
   lokasyon,
   categories,
   readOnly = false,

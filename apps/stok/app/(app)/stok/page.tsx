@@ -10,11 +10,13 @@ import { PanelShell } from "@/components/panel";
 import { StatCard } from "@/components/stat-card";
 import { BelowMinimumList, OpeningAlert } from "@/components/stock-notes";
 import { MovementTypeBadge } from "@/components/stock-badges";
+import { WeekStockOuts } from "@/components/week-stock-outs";
 import { getDashboard, getStockSummary } from "@/lib/dashboard";
 import { loadActor } from "@/lib/guard";
 import { displayQuantity, formatDateTime } from "@/lib/labels";
 import { lokasyonFor } from "@/lib/pickers";
 import { listCategories } from "@/lib/products";
+import { getWeekStockOuts } from "@/lib/stock-out-report";
 import { unitLabels } from "@/lib/quantity";
 import { istanbulDate } from "@/lib/time";
 import { ReceiptSheet } from "../mal-kabul/receipt-sheet";
@@ -30,11 +32,12 @@ export default async function StockDashboardPage() {
   await connection();
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
-  const [d, s, countPlaces, categories] = await Promise.all([
+  const [d, s, countPlaces, categories, week] = await Promise.all([
     getDashboard(requestHeaders),
     getStockSummary(requestHeaders, { values: false }),
     lokasyonFor(actor, "count.perform"),
     listCategories(requestHeaders),
+    getWeekStockOuts(requestHeaders),
   ]);
   const adet = (units: (typeof s.categories)[number]["units"], id: string) => Number(units.find((u) => u.unit === "adet")?.physical[id] ?? 0);
   const byCategory = s.categories
@@ -170,6 +173,7 @@ export default async function StockDashboardPage() {
             <BelowMinimumList rows={d.belowMinimum.slice(0, 6)} />
           </DashCard>
         )}
+        <WeekStockOuts week={week} />
       </div>
     </PanelShell>
   );

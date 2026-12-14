@@ -1,3 +1,4 @@
+import type { Need } from "../components/screens";
 import type { panel, panelLevel, role } from "../db/schema";
 
 export type Role = (typeof role.enumValues)[number];
@@ -69,3 +70,12 @@ export function can(actor: Actor, action: Action | PanelAction, lokasyonId?: str
     return false;
   });
 }
+
+// Which sidebar sections a person may see.
+export const needsOf = (actor: Actor): Record<Need, boolean> => ({
+  notifications: can(actor, "notifications.manage"),
+  users: can(actor, "users.manage"),
+  finance: can(actor, "finance.view"),
+  crm: can(actor, "crm.view"),
+  activity: can(actor, "activity.view"),
+});

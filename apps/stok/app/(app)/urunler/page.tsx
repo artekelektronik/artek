@@ -1,3 +1,4 @@
+import { productDraftFor } from "@/lib/chat";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -27,13 +28,13 @@ function priceInfo(p: ReturnType<Awaited<ReturnType<typeof loadPrices>>["get"]>)
   };
 }
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ arsiv?: string }> }) {
-  const { arsiv } = await searchParams;
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ arsiv?: string; taslak?: string }> }) {
+  const { arsiv, taslak } = await searchParams;
   const archived = arsiv === "1";
   const requestHeaders = await headers();
   // All products at once (stock only for active ones); the table filters and pages client-side.
   const actorLoad = loadActor(requestHeaders);
-  const [actor, products, categories, overview, lokasyon, prices] = await Promise.all([
+  const [actor, products, categories, overview, lokasyon, prices, draft] = await Promise.all([
     actorLoad,
     listProducts(requestHeaders, { archived }),
     listCategories(requestHeaders),
@@ -41,6 +42,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     listLokasyon(),
     // Prices only for the Finans paneli, and only on active products.
     actorLoad.then((a) => (!archived && can(a, "finance.view") ? loadPrices() : null)),
+    taslak ? actorLoad.then((a) => (can(a, "products.manage") ? productDraftFor(a.userId, taslak) : null)) : null,
   ]);
   const stockOf = new Map(overview?.rows.map((r) => [r.id, r]));
   const comparesMinimum = overview?.canFilterBelowMinimum ?? false;
@@ -96,6 +98,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           {can(actor, "products.manage") && (
             <ProductSheet
               mode="new"
+              draft={draft}
               lokasyon={lokasyon}
               categories={categories}
               trigger={

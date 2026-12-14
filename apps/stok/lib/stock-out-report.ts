@@ -149,7 +149,7 @@ function summarize(rows: Row[], priced: boolean) {
   return { exits, corrections: rows.filter((r) => r.type === "sayim_duzeltmesi"), byType };
 }
 
-// This week's exits for the home page, from Monday on.
+// This week's exits for the Stok overview, from Monday on.
 export async function getWeekStockOuts(headers: Headers, now = new Date()) {
   const actor = await loadActor(headers);
   const finance = can(actor, "finance.view");
