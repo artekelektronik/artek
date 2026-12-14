@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { AlertTriangle, ArrowLeftRight, ClipboardCheck, ClipboardList, Download, Package, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@artek/ui/components/alert";
 import { Button } from "@artek/ui/components/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@artek/ui/components/card";
 import { PanelShell } from "@/components/panel";
 import { StatCard } from "@/components/stat-card";
@@ -130,7 +131,7 @@ export default async function StockDashboardPage() {
         </Card>
       </div>
 
-      <div className={`grid grid-cols-1 gap-4 ${d.belowMinimum?.length ? "xl:grid-cols-2" : ""}`}>
+      <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
             <CardTitle>Son hareketler</CardTitle>
@@ -144,27 +145,43 @@ export default async function StockDashboardPage() {
             {d.recent.length === 0 ? (
               <p className="text-muted-foreground text-sm">Henüz hareket yok.</p>
             ) : (
-              <ul className="divide-y">
-                {d.recent.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <Link href={`/urunler/${m.productId}`} className="truncate font-medium underline-offset-4 hover:underline">
-                          {m.productName}
-                        </Link>
-                        <MovementTypeBadge type={m.type} />
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {m.userName} · {formatDateTime(m.createdAt)}
-                      </span>
-                    </div>
-                    <span className={`shrink-0 tabular-nums ${m.quantity.startsWith("-") ? "text-destructive" : "text-green-700 dark:text-green-400"}`}>
-                      {m.quantity.startsWith("-") ? "" : "+"}
-                      {displayQuantity(m.quantity)} {unitLabels[m.unit]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Ürün</TableHead>
+                    <TableHead>Hareket</TableHead>
+                    <TableHead>Lokasyon</TableHead>
+                    <TableHead>Kaydeden</TableHead>
+                    <TableHead>Tarih</TableHead>
+                    <TableHead className="text-right">Miktar</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {d.recent.map((m) => {
+                    const out = m.quantity.startsWith("-");
+                    return (
+                      <TableRow key={m.id}>
+                        <TableCell>
+                          <Link href={`/urunler/${m.productId}`} className="flex flex-col underline-offset-4 hover:underline">
+                            <span className="font-medium">{m.productName}</span>
+                            <span className="text-muted-foreground font-mono text-xs">{m.productCode}</span>
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <MovementTypeBadge type={m.type} />
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{m.lokasyonName ?? "—"}</TableCell>
+                        <TableCell className="text-muted-foreground">{m.userName}</TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">{formatDateTime(m.createdAt)}</TableCell>
+                        <TableCell className={`text-right font-medium tabular-nums ${out ? "text-destructive" : "text-green-700 dark:text-green-400"}`}>
+                          {out ? "" : "+"}
+                          {displayQuantity(m.quantity)} {unitLabels[m.unit]}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             )}
           </CardContent>
         </Card>
