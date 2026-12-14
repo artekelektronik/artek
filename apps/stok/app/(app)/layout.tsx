@@ -5,7 +5,7 @@ import { SidebarInset, SidebarProvider } from "@artek/ui/components/sidebar";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
 import { loadActor, NotSignedIn } from "@/lib/guard";
-import { can } from "@/lib/permissions";
+import { needsOf } from "@/lib/permissions";
 
 export default async function AppLayout({
   children,
@@ -23,7 +23,7 @@ export default async function AppLayout({
       <AppSidebar
         className="print:hidden"
         user={{ name: actor.name, email: actor.email }}
-        allowed={{ notifications: can(actor, "notifications.manage"), users: can(actor, "users.manage"), finance: can(actor, "finance.view"), crm: can(actor, "crm.view"), activity: can(actor, "activity.view") }}
+        allowed={needsOf(actor)}
       />
       {/* Only the content area scrolls, never the whole screen. */}
       <SidebarInset className="h-svh min-w-0 overflow-hidden print:h-auto print:overflow-visible">

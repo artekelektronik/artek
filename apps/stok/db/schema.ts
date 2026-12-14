@@ -912,7 +912,22 @@ export type LeadResearch = {
 };
 
 // One message of a person's chat with the assistant on Bugün; private to that person, grouped by Istanbul day.
-export type ChatProposal = { customerId: string; name: string; kind: "arama" | "eposta"; on: string; why: string };
+export type FollowUpProposal = { customerId: string; name: string; kind: "arama" | "eposta"; on: string; why: string };
+// A Fatura or Proforma the assistant filled in from the chat; it opens the Faturalar sheet, nothing is saved until Kaydet.
+export type InvoiceDraft = {
+  mode: "fatura" | "proforma";
+  customerId: string | null; // null: a new Müşteri, from buyerName / buyerTaxId
+  buyerName: string;
+  buyerTaxId: string;
+  issuedOn: string;
+  kdvRate: string;
+  pricesIncludeKdv: boolean;
+  lines: { description: string; quantity: string; unit: string; unitPrice: string; productId: string | null }[];
+};
+// A new Ürün the assistant filled in; it opens the Ürünler sheet.
+export type ProductDraft = { code: string; name: string; category: string; unit: "adet" | "takim" | "rulo" | "kg" | "metre"; isTradeGoods: boolean; isMaterial: boolean; description: string | null };
+// Buttons under an answer: Takiplere ekle (no `type`, as saved before), a filled form, or a link to a screen.
+export type ChatProposal = FollowUpProposal | { type: "fatura"; title: string; draft: InvoiceDraft } | { type: "urun"; title: string; draft: ProductDraft } | { type: "sayfa"; href: string; label: string };
 export const chatRole = pgEnum("chat_role", ["user", "assistant"]);
 
 export const chatMessage = pgTable(
@@ -925,7 +940,7 @@ export const chatMessage = pgTable(
     day: date("day", { mode: "string" }).notNull(),
     role: chatRole("role").notNull(),
     text: text("text").notNull(),
-    proposals: jsonb("proposals").$type<ChatProposal[]>().notNull().default([]), // "Takiplere ekle" buttons under an answer
+    proposals: jsonb("proposals").$type<ChatProposal[]>().notNull().default([]), // buttons under an answer
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("chat_message_user_day_idx").on(t.userId, t.day)],

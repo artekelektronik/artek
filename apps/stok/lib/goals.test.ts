@@ -46,20 +46,23 @@ describe("Hedefler", { skip: skipWithoutDatabase }, () => {
     await db.insert(schema.expense).values({ spentOn: "2026-03-01", category: "Kira", netAmount: "1000", kdvRate: "20", totalAmount: "1200", createdBy: editor.user.id });
     await goals.saveGoal(editor.headers, { month: "2026-03", revenue: "2.000", coverage: "1,5" });
 
-    const board = await goals.getGoalBoard(editor.headers, "2026", "2026-04-10");
+    const board = await goals.getGoalBoard(editor.headers, "2026-03", "2026-04-10");
     const march = board.rows[2];
     assert.deepEqual([march.revenue, march.revenueGoal, march.expenses, march.coverage, march.coverageGoal, march.lastYear, march.yoy], [1500, 2000, 1000, 1.5, 1.5, 1000, 50]);
-    assert.equal(board.month, "2026-03", "the last whole month");
+    assert.equal(board.month, "2026-03");
     assert.deepEqual(board.soFar, { month: "2026-04", revenue: 0 });
+    assert.deepEqual([board.rows[0].byDefault, board.rows[0].revenueGoal], [true, 1_500_000], "Ocak has no goals of its own");
+    const running = await goals.getGoalBoard(editor.headers, "2026-04", "2026-04-10");
+    assert.equal(running.advice, null, "a month still running gets no Kredi hint");
     assert.deepEqual(board.advice, { month: "2026-03", kind: "kredi_yok" });
   });
 
-  test("Yılı doldur writes twelve months and a month can be changed alone; empty clears a goal", async () => {
+  test("Yılı doldur writes the same goals to twelve months; a month can be changed alone; empty clears a goal", async () => {
     await goals.fillGoalYear(editor.headers, { year: "2027", revenue: "1000", growth: "10", coverage: "1,5" });
     await goals.saveGoal(editor.headers, { month: "2027-02", revenue: "5000", coverage: "" });
     const months = await goals.listGoalMonths(editor.headers, "2027");
     assert.equal(months.filter(Boolean).length, 12);
-    assert.deepEqual(months.slice(0, 3).map((m) => [m!.revenue, m!.coverage]), [["1000.00", "1.50"], ["5000.00", null], ["1210.00", "1.50"]]);
+    assert.deepEqual(months.slice(0, 3).map((m) => [m!.revenue, m!.coverage]), [["1000.00", "1.50"], ["5000.00", null], ["1000.00", "1.50"]]);
   });
 
   test("a Kredi gets the extra over the goal, and a closed one drops out", async () => {
@@ -68,12 +71,12 @@ describe("Hedefler", { skip: skipWithoutDatabase }, () => {
     const { id } = await goals.saveLoan(editor.headers, null, { bank: "Garanti", balance: "150.000", annualRate: "45", monthlyPayment: "10000" });
     await goals.saveLoan(editor.headers, null, { bank: "Ziraat", balance: "500000", annualRate: "30", monthlyPayment: "20000" });
 
-    const advice = (await goals.getGoalBoard(editor.headers, "2026", "2026-04-02")).advice;
+    const advice = (await goals.getGoalBoard(editor.headers, "2026-03", "2026-04-02")).advice;
     assert.equal(advice?.kind, "ode");
     if (advice?.kind === "ode") assert.deepEqual([advice.loan.bank, advice.amount], ["Garanti", 150000]);
 
     await goals.closeLoan(editor.headers, id);
-    const after = (await goals.getGoalBoard(editor.headers, "2026", "2026-04-02")).advice;
+    const after = (await goals.getGoalBoard(editor.headers, "2026-03", "2026-04-02")).advice;
     if (after?.kind === "ode") assert.deepEqual([after.loan.bank, after.amount], ["Ziraat", 200000]);
     else assert.fail("expected the hint to move to Ziraat");
   });
@@ -81,11 +84,11 @@ describe("Hedefler", { skip: skipWithoutDatabase }, () => {
   test("a viewer reads, only an editor changes; without the Finans paneli nothing", async () => {
     const { Forbidden } = await import("./guard");
     const viewer = await adminWith("gorur");
-    await goals.getGoalBoard(viewer.headers, "2026", "2026-04-10");
+    await goals.getGoalBoard(viewer.headers, "2026-03", "2026-04-10");
     await assert.rejects(goals.saveGoal(viewer.headers, { month: "2026-03", revenue: "1" }), Forbidden);
     await assert.rejects(goals.saveLoan(viewer.headers, null, { bank: "X", balance: "1", annualRate: "1", monthlyPayment: "1" }), Forbidden);
     const plain = await adminWith();
-    await assert.rejects(goals.getGoalBoard(plain.headers, "2026", "2026-04-10"), Forbidden);
+    await assert.rejects(goals.getGoalBoard(plain.headers, "2026-03", "2026-04-10"), Forbidden);
   });
 
   test("bad numbers are refused with a message", async () => {

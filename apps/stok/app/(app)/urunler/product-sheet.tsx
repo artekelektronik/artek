@@ -4,19 +4,21 @@ import { useEffect, useState } from "react";
 import { Skeleton } from "@artek/ui/components/skeleton";
 import { FormSheet } from "@/components/form-sheet";
 import { createProductAction, getProductForEditAction, updateProductAction } from "./actions";
-import { ProductForm, type ProductFormValues } from "./product-form";
+import { emptyProduct, ProductForm, type ProductFormValues } from "./product-form";
+import type { ProductDraft } from "@/db/schema";
 
 type Props = {
   trigger: React.ReactNode;
   lokasyon: { id: string; name: string }[];
   categories: string[];
   readOnly?: boolean;
-} & ({ mode: "new" } | { mode: "edit"; id: string; name: string; product?: ProductFormValues });
+} & ({ mode: "new"; draft?: ProductDraft | null } | { mode: "edit"; id: string; name: string; product?: ProductFormValues });
 
 export function ProductSheet(props: Props) {
   return props.mode === "new" ? (
-    <FormSheet trigger={props.trigger} title="Yeni ürün" description="Kod, ad ve kategori yeterli; diğer bilgileri sonra da tamamlayabilirsiniz.">
-      <ProductForm action={createProductAction} lokasyon={props.lokasyon} categories={props.categories} submitLabel="Ürünü oluştur" />
+    // A draft from the Ana sayfa assistant opens the sheet filled in; the person checks it and creates the Ürün.
+    <FormSheet trigger={props.trigger} defaultOpen={Boolean(props.draft)} title="Yeni ürün" description="Kod, ad ve kategori yeterli; diğer bilgileri sonra da tamamlayabilirsiniz.">
+      <ProductForm action={createProductAction} product={props.draft ? { ...emptyProduct, ...props.draft } : undefined} lokasyon={props.lokasyon} categories={props.categories} submitLabel="Ürünü oluştur" />
     </FormSheet>
   ) : (
     <FormSheet trigger={props.trigger} title={props.name} description={props.readOnly ? "Ürün bilgileri" : "Kaydedince liste güncellenir."}>

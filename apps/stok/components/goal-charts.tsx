@@ -60,18 +60,27 @@ export function RevenueVsGoal({ rows, through }: { rows: { month: string; revenu
   );
 }
 
-// Giderler by category: one ring per category, the biggest outside; the rest folded into "Diğer".
+// Giderler by category: one ring per category, the biggest outside; past five folded into "Diğerleri".
 export function ExpenseRadial({ rows }: { rows: { category: string; total: number }[] }) {
   const top = rows.slice(0, 5);
   const rest = rows.slice(5).reduce((s, r) => s + r.total, 0);
-  const shown = rest > 0 ? [...top, { category: "Diğerleri", total: rest }] : top;
-  const data = shown.map((r, i) => ({ name: `c${i}`, total: Math.round(r.total) })).reverse();
-  const config = Object.fromEntries(shown.map((r, i) => [`c${i}`, { label: r.category, colors: { light: [rest > 0 && i === 5 ? "var(--muted-foreground)" : chartColors[i]] } }]));
+  const shown = (rest > 0 ? [...top, { category: "Diğerleri", total: rest }] : top).map((r, i) => ({ ...r, key: `c${i}`, color: i === 5 ? "var(--muted-foreground)" : chartColors[i] }));
+  const config = Object.fromEntries(shown.map((r) => [r.key, { label: r.category, colors: { light: [r.color] } }]));
   return (
-    <EvilRadialChart className="aspect-auto h-72 w-full" data={data} nameKey="name" config={config} innerRadius="25%">
-      <EvilRadialChart.Legend />
-      <EvilRadialChart.Tooltip valueFormatter={tlShort} />
-      <EvilRadialChart.RadialBar dataKey="total" barSize={10} />
-    </EvilRadialChart>
+    <div className="flex flex-col gap-3">
+      <EvilRadialChart className="aspect-auto h-60 w-full" data={shown.map((r) => ({ name: r.key, total: Math.round(r.total) })).reverse()} nameKey="name" config={config} innerRadius="25%">
+        <EvilRadialChart.Tooltip valueFormatter={tlShort} />
+        <EvilRadialChart.RadialBar dataKey="total" barSize={10} />
+      </EvilRadialChart>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+        {shown.map((r) => (
+          <li key={r.key} className="flex items-center gap-2">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: r.color }} />
+            <span className="truncate">{r.category}</span>
+            <span className="text-muted-foreground ml-auto tabular-nums">{tlShort(r.total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

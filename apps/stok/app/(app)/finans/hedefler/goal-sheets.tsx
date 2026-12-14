@@ -15,6 +15,7 @@ import type { ActionState } from "@/lib/action-result";
 import { displayDecimal } from "@/lib/decimal";
 import { monthLabel } from "@/lib/finance-calc";
 import { goalInput, loanInput, yearGoalInput } from "@/lib/goal-input";
+import { defaultGoal } from "@/lib/goals-calc";
 import { closeLoanAction, fillGoalYearAction, saveGoalAction, saveLoanAction } from "./actions";
 
 export type StoredGoal = { month: string; revenue: string | null; coverage: string | null; growth: string | null; margin: string | null; receivables: string | null; trafoUnits: number | null };
@@ -49,11 +50,11 @@ function Field({ name, label, note, suffix }: { name: string; label: string; not
   );
 }
 
-function GoalFields({ year }: { year?: boolean }) {
+function GoalFields() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field name="revenue" label={year ? "Ocak ciro hedefi" : "Ciro hedefi"} suffix="TL" note="KDV hariç, kesilen faturalar; iade düşülmez." />
-      <Field name="growth" label="Aylık büyüme" suffix="%" note={year ? "Her ayın ciro hedefi bir öncekinden bu kadar fazla." : "Bir önceki aya göre."} />
+      <Field name="revenue" label="Ciro hedefi" suffix="TL" note="KDV hariç, kesilen faturalar; iade düşülmez." />
+      <Field name="growth" label="Aylık büyüme" suffix="%" note="Bir önceki aya göre." />
       <Field name="coverage" label="Gider karşılama" suffix="×" note="Ciro ÷ gider; örneğin 1,5: 800 bin gidere 1,2 milyon ciro." />
       <Field name="margin" label="Brüt kâr marjı" suffix="%" note="Onaylı satışlarda." />
       <Field name="receivables" label="Bekleyen tahsilat en çok" suffix="TL" />
@@ -85,7 +86,7 @@ export function GoalSheet({ year, goals, canEdit }: { year: string; goals: (Stor
       open={Boolean(month) || opened === "yil"}
       onOpenChange={(next) => !next && close()}
       title={month ? `${monthLabel(month)} hedefleri` : `${year} yılını doldur`}
-      description={month ? "Boş bırakılan alan o ay için hedef yok demektir." : "On iki ayın hedefleri birden yazılır; önceden girilenlerin üstüne yazar. Sonra her ay ayrı değiştirilebilir."}
+      description={month ? "Boş bırakılan alan o ay için hedef yok demektir." : "Aynı hedefler on iki aya birden yazılır; önceden girilenlerin üstüne yazar. Sonra her ay ayrı değiştirilebilir."}
     >
       {month && <MonthForm key={month} month={month} goal={goals.find((g) => g?.month === month) ?? null} canEdit={canEdit} onDone={close} />}
       {opened === "yil" && <YearForm year={year} first={goals[0]} canEdit={canEdit} onDone={close} />}
@@ -122,14 +123,16 @@ function MonthForm({ month, goal, canEdit, onDone }: { month: string; goal: Stor
 function YearForm({ year, first, canEdit, onDone }: { year: string; first: StoredGoal | null | undefined; canEdit: boolean; onDone: () => void }) {
   const form = useForm<z.input<typeof yearGoalInput>, unknown, z.output<typeof yearGoalInput>>({
     resolver: standardSchemaResolver(yearGoalInput),
-    defaultValues: { year, revenue: shown(first?.revenue), coverage: shown(first?.coverage ?? "1.5"), growth: shown(first?.growth), margin: shown(first?.margin), receivables: shown(first?.receivables), trafoUnits: shown(first?.trafoUnits) },
+    defaultValues: first
+      ? { year, revenue: shown(first.revenue), coverage: shown(first.coverage), growth: shown(first.growth), margin: shown(first.margin), receivables: shown(first.receivables), trafoUnits: shown(first.trafoUnits) }
+      : { year, ...Object.fromEntries(Object.entries(defaultGoal).map(([k, v]) => [k, v === null ? "" : String(v).replace(".", ",")])) },
     disabled: !canEdit,
   });
   const submit = useSubmit(fillGoalYearAction, `${year} hedefleri yazıldı.`, onDone);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(() => submit(form.getValues()))} className="flex min-h-full flex-col gap-5">
-        <GoalFields year />
+        <GoalFields />
         <Actions onCancel={onDone} pending={form.formState.isSubmitting} disabled={!canEdit} label="Yılı doldur" />
       </form>
     </Form>

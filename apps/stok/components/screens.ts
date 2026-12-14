@@ -22,7 +22,6 @@ export const screens: Screen[] = [
   { group: "Stok", label: "Stok girişi", href: "/stok-girisi", under: "/stok" },
   { group: "Stok", label: "Sayım", href: "/sayim", under: "/stok" },
   { group: "Satış", label: "Genel bakış", title: "Satış · Genel bakış", href: "/satis", requires: "crm" },
-  { group: "Satış", label: "Bugün", href: "/bugun", requires: "crm" },
   { group: "Satış", label: "Müşteriler", href: "/musteriler", requires: "crm" },
   { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm", under: "/satis" },
   { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm", under: "/satis" },

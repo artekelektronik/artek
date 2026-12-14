@@ -1,19 +1,17 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { connection } from "next/server";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@artek/ui/components/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { DashCard } from "@/components/dash-card";
 import { GoalOverview, pct, signed, times } from "@/components/goal-overview";
 import { NoAccess } from "@/components/no-access";
 import { PanelShell } from "@/components/panel";
 import { monthLabel, tlShort } from "@/lib/finance-calc";
-import { getGoalBoard, listGoalMonths } from "@/lib/goals";
+import { getGoalBoard, lastWholeMonth, listGoalMonths } from "@/lib/goals";
 import { loadActor } from "@/lib/guard";
 import { can } from "@/lib/permissions";
 import { istanbulDate } from "@/lib/time";
 import { GoalButtons, GoalSheet, LoanSheet, OpenGoal, OpenLoan } from "./goal-sheets";
+import { MonthPicker } from "./month-picker";
 
 export const metadata = { title: "Hedefler | Artek" };
 
@@ -28,35 +26,27 @@ function Versus({ actual, goal, format, future, running }: { actual: number | nu
   );
 }
 
-export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ yil?: string }> }) {
+export default async function GoalsPage({ searchParams }: { searchParams: Promise<{ ay?: string }> }) {
   await connection();
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
   if (!can(actor, "finance.view")) return <NoAccess />;
   const canEdit = can(actor, "finance.edit");
   const today = istanbulDate(new Date());
-  const { yil } = await searchParams;
-  const year = yil && /^\d{4}$/.test(yil) ? yil : today.slice(0, 4);
-  const [board, goals] = await Promise.all([getGoalBoard(requestHeaders, year, today), listGoalMonths(requestHeaders, year)]);
+  const { ay } = await searchParams;
+  const month = ay && /^\d{4}-(0[1-9]|1[0-2])$/.test(ay) ? ay : lastWholeMonth(today);
+  const year = month.slice(0, 4);
+  const [board, goals] = await Promise.all([getGoalBoard(requestHeaders, month, today), listGoalMonths(requestHeaders, year)]);
   const money = (v: number | null) => (v === null ? "—" : tlShort(v));
 
   return (
     <PanelShell
       title="Hedefler"
       lede="Ayın cirosu, gider karşılama, marj, trafo ve tahsilat hedefleri; gerçekle yan yana. Ciro kesilen her faturadan (onay beklese de) KDV hariç sayılır, iade hariç."
-      warning={goals.every((g) => !g) ? `${year} için hedef girilmemiş. “Yılı doldur” ile on iki ayı birden yazın, sonra ayları tek tek düzeltin.` : undefined}
+      warning={goals.every((g) => !g) ? `${year} için hedef girilmemiş; varsayılanlar gösteriliyor: ayda 1,5 milyon TL ciro, 1,5× gider karşılama, %20 büyüme, %30 marj. “Yılı doldur” ile kendi hedeflerinizi yazın.` : undefined}
       actions={
         <>
-          <Button asChild variant="outline" size="icon" aria-label="Önceki yıl">
-            <Link href={`?yil=${Number(year) - 1}`}>
-              <ChevronLeft />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="icon" aria-label="Sonraki yıl">
-            <Link href={`?yil=${Number(year) + 1}`}>
-              <ChevronRight />
-            </Link>
-          </Button>
+          <MonthPicker month={month} />
           {canEdit && <GoalButtons />}
         </>
       }
@@ -87,6 +77,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
                   <TableCell className="font-medium">
                     <OpenGoal month={r.month}>{monthLabel(r.month)}</OpenGoal>
                     {running && <span className="text-muted-foreground font-normal"> · sürüyor</span>}
+                    {r.byDefault && <span className="text-muted-foreground font-normal"> · varsayılan</span>}
                   </TableCell>
                   <TableCell className="text-right">
                     <Versus actual={r.revenue} goal={r.revenueGoal} format={money} {...vs} />

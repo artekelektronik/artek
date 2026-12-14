@@ -6,6 +6,9 @@ export type Goal = { revenue: number | null; coverage: number | null; growth: nu
 export type MonthFacts = { revenue: number; expenses: number; gross: number; costedSales: number; trafo: number };
 export type Loan = { id: string; bank: string; balance: number; annualRate: number };
 
+// A month nobody set goals for uses these: the owners' rule of thumb (ADR-0010).
+export const defaultGoal: Goal = { revenue: 1_500_000, coverage: 1.5, growth: 20, margin: 30, receivables: null, trafoUnits: null };
+
 const none: MonthFacts = { revenue: 0, expenses: 0, gross: 0, costedSales: 0, trafo: 0 };
 const change = (now: number, before: number | undefined) => (before ? (now / before - 1) * 100 : null);
 
@@ -14,24 +17,25 @@ export const monthsOf = (year: string) => Array.from({ length: 12 }, (_, i) => `
 export function goalRows(year: string, facts: Map<string, MonthFacts>, goals: Map<string, Goal>) {
   return monthsOf(year).map((month) => {
     const f = facts.get(month) ?? none;
-    const g = goals.get(month);
+    const g = goals.get(month) ?? defaultGoal;
     const lastYear = facts.get(`${Number(year) - 1}${month.slice(4)}`)?.revenue;
     return {
       month,
+      byDefault: !goals.has(month),
       revenue: f.revenue,
-      revenueGoal: g?.revenue ?? null,
+      revenueGoal: g.revenue,
       lastYear: lastYear ?? null,
       expenses: f.expenses,
       coverage: f.expenses ? f.revenue / f.expenses : null,
-      coverageGoal: g?.coverage ?? null,
+      coverageGoal: g.coverage,
       growth: change(f.revenue, facts.get(addMonths(month, -1))?.revenue),
-      growthGoal: g?.growth ?? null,
+      growthGoal: g.growth,
       yoy: change(f.revenue, lastYear),
       margin: f.costedSales ? (f.gross / f.costedSales) * 100 : null,
-      marginGoal: g?.margin ?? null,
+      marginGoal: g.margin,
       trafo: f.trafo,
-      trafoGoal: g?.trafoUnits ?? null,
-      receivablesGoal: g?.receivables ?? null,
+      trafoGoal: g.trafoUnits,
+      receivablesGoal: g.receivables,
     };
   });
 }
@@ -53,15 +57,6 @@ export function yearTotals(rows: GoalRow[], month: string) {
     trafo: sum(soFar, (r) => r.trafo),
     trafoGoal: sum(rows, (r) => r.trafoGoal),
   };
-}
-
-// "Yılı doldur": Ocak gets `revenue`, each later month `growth` % more; the other goals repeat.
-export function fillYear(year: string, g: Goal) {
-  return monthsOf(year).map((month, i) => ({
-    month,
-    ...g,
-    revenue: g.revenue === null ? null : Math.round(g.revenue * (1 + (g.growth ?? 0) / 100) ** i),
-  }));
 }
 
 // How far an actual is toward its goal, 0–1+; for `lower` (Tahsilat), staying under the goal is 1.

@@ -30,7 +30,7 @@ const goalFields = {
 // One month's goals.
 export const goalInput = z.object({ month: z.string().regex(/^\d{4}-\d{2}$/, { error: "Ayı seçin." }), ...goalFields });
 
-// A whole year at once: Ciro starts at `revenue` in Ocak and grows by `growth` % every month; the rest repeat.
+// A whole year at once: the same goals for every month.
 export const yearGoalInput = z.object({ year: z.string().regex(/^\d{4}$/, { error: "Yılı seçin." }), ...goalFields });
 
 export const loanInput = z.object({

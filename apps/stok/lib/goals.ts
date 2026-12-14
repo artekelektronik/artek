@@ -5,7 +5,7 @@ import { parseInput, UserError } from "./errors";
 import { countedInvoice } from "./finance";
 import { money } from "./finance-calc";
 import { goalInput, loanInput, yearGoalInput, type GoalInput, type LoanInput, type YearGoalInput } from "./goal-input";
-import { fillYear, goalRows, loanAdvice, monthsOf, yearTotals, type Goal, type MonthFacts } from "./goals-calc";
+import { goalRows, loanAdvice, monthsOf, yearTotals, type Goal, type MonthFacts } from "./goals-calc";
 import { financeResults } from "./gross-profit";
 import { requirePermission } from "./guard";
 import { listCollections } from "./payments";
@@ -41,9 +41,13 @@ async function trafoSold(from: string, to: string) {
     .groupBy(month(invoice.issuedOn));
 }
 
-// Everything Hedefler and Ana sayfa show for one year; `today` picks this month and the month the Kredi hint reads.
-export async function getGoalBoard(headers: Headers, year: string, today: string) {
+// The last whole month: the running one would be weighed against a whole month's goal.
+export const lastWholeMonth = (today: string) => addMonths(today.slice(0, 7), -1);
+
+// Everything Hedefler shows for `month` and its year.
+export async function getGoalBoard(headers: Headers, month: string, today: string) {
   await requirePermission(headers, "finance.view");
+  const year = month.slice(0, 4);
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
   const [revenue, trafo, results, goals, loans, sales] = await Promise.all([
@@ -62,25 +66,23 @@ export async function getGoalBoard(headers: Headers, year: string, today: string
   for (const m of results.months) Object.assign(at(m.month), { expenses: m.expenses, gross: m.gross, costedSales: m.costedSales });
 
   const rows = goalRows(year, facts, new Map(goals.map((g) => [g.month, asGoal(g)])));
-  // The last whole month: the running one would be weighed against a whole month's goal.
   const current = today.slice(0, 7);
-  const closed = addMonths(current, -1);
-  const shown = closed.slice(0, 4) === year ? closed : year < closed.slice(0, 4) ? `${year}-12` : `${year}-01`;
+  const shown = rows.find((r) => r.month === month)!;
   const open = loans.filter((l) => !l.closedAt);
-  const closedRow = rows.find((r) => r.month === closed);
   return {
     year,
-    month: shown,
-    // The running month's Ciro so far, when it is in this year.
-    soFar: current.slice(0, 4) === year && current !== shown ? { month: current, revenue: rows.find((r) => r.month === current)!.revenue } : null,
+    month,
+    // The running month's Ciro so far, when it is in this year and not the one shown.
+    soFar: current.slice(0, 4) === year && current !== month ? { month: current, revenue: rows.find((r) => r.month === current)!.revenue } : null,
     rows,
-    totals: yearTotals(rows, shown),
+    totals: yearTotals(rows, month),
     byCategory: Object.entries(results.years.find((y) => y.year === year)?.byCategory ?? {})
       .map(([category, total]) => ({ category, total }))
       .sort((a, b) => b.total - a.total),
     receivables: sales.filter((s) => s.state !== "odendi").reduce((t, s) => t + s.owed, 0),
     loans,
-    advice: closedRow ? { month: closed, ...loanAdvice(open.map((l) => ({ id: l.id, bank: l.bank, balance: Number(l.balance), annualRate: Number(l.annualRate) })), closedRow) } : null,
+    // Only a month that has ended can have beaten its goal.
+    advice: month < current ? { month, ...loanAdvice(open.map((l) => ({ id: l.id, bank: l.bank, balance: Number(l.balance), annualRate: Number(l.annualRate) })), shown) } : null,
   };
 }
 export type GoalBoard = Awaited<ReturnType<typeof getGoalBoard>>;
@@ -132,7 +134,7 @@ export async function saveGoal(headers: Headers, input: GoalInput) {
 export async function fillGoalYear(headers: Headers, input: YearGoalInput) {
   const actor = await requirePermission(headers, "finance.edit");
   const data = parseInput(yearGoalInput, input);
-  await upsertGoals(actor.userId, fillYear(data.year, parsedGoal(data)));
+  await upsertGoals(actor.userId, monthsOf(data.year).map((month) => ({ month, ...parsedGoal(data) })));
 }
 
 export async function listGoalMonths(headers: Headers, year: string) {

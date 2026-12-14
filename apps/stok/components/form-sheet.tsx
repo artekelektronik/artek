@@ -12,6 +12,7 @@ export const useCloseSheet = () => useContext(CloseSheet);
 // Half the screen (`wide`: most of it) with a scrolling body. Without a trigger, pass open/onOpenChange.
 export function FormSheet({
   trigger,
+  defaultOpen = false,
   open: controlledOpen,
   onOpenChange,
   title,
@@ -20,6 +21,7 @@ export function FormSheet({
   children,
 }: {
   trigger?: React.ReactNode;
+  defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
@@ -27,7 +29,7 @@ export function FormSheet({
   wide?: boolean;
   children: React.ReactNode;
 }) {
-  const [ownOpen, setOwnOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = controlledOpen ?? ownOpen;
   const setOpen = onOpenChange ?? setOwnOpen;
   return (
