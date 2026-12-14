@@ -44,13 +44,9 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
       title="Hedefler"
       lede="Ayın cirosu, gider karşılama, marj, trafo ve tahsilat hedefleri; gerçekle yan yana. Ciro kesilen her faturadan (onay beklese de) KDV hariç sayılır, iade hariç."
       warning={goals.every((g) => !g) ? `${year} için hedef girilmemiş; varsayılanlar gösteriliyor: ayda 1,5 milyon TL ciro, 1,5× gider karşılama, %20 büyüme, %30 marj. “Yılı doldur” ile kendi hedeflerinizi yazın.` : undefined}
-      actions={
-        <>
-          <MonthPicker month={month} />
-          {canEdit && <GoalButtons />}
-        </>
-      }
+      actions={canEdit && <GoalButtons />}
     >
+      <MonthPicker month={month} />
       <GoalOverview board={board} />
 
       <DashCard title={`${year} ay ay`} description="Gerçek / hedef. Bir ayı açıp hedeflerini değiştirin.">
