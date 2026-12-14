@@ -29,5 +29,6 @@ export interface ProductFields {
 export interface AirtableProduct {
   id: string;
   fields: ProductFields;
+  sample?: { enName: string; enDescription: string };
   createdTime?: string;
 }

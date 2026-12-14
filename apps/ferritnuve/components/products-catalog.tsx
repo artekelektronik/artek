@@ -8,7 +8,9 @@ import {
   parseAsInteger,
   useQueryStates,
 } from "nuqs";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useMedia } from "@/hooks/use-media";
+import { productContent } from "@/lib/product-content";
 import { Skeleton } from "@artek/ui/components/skeleton";
 import { ProductFilters, type FilterState } from "@/components/product-filters";
 import { ProductCard } from "@/components/product-card";
@@ -34,6 +36,8 @@ const searchParamsParser = {
 
 function ProductsContent() {
   const t = useTranslations("products");
+  const locale = useLocale();
+  const desktop = useMedia("(min-width: 64rem)");
   const tFilters = useTranslations("filters");
   const tControls = useTranslations("controls");
 
@@ -58,6 +62,8 @@ function ProductsContent() {
     }),
     [params]
   );
+
+  const showingCoils = filters.selectedCategories.length === 1 && filters.selectedCategories[0] === "YASSI-TEL";
 
   // Memoized filtered and sorted products
   const filteredProducts = useMemo(() => {
@@ -104,13 +110,9 @@ function ProductsContent() {
     filtered.sort((a, b) => {
       switch (params.sort) {
         case "name-asc":
-          return a.fields["Product Name"].localeCompare(
-            b.fields["Product Name"]
-          );
+          return productContent(a, locale).name.localeCompare(productContent(b, locale).name, locale);
         case "name-desc":
-          return b.fields["Product Name"].localeCompare(
-            a.fields["Product Name"]
-          );
+          return productContent(b, locale).name.localeCompare(productContent(a, locale).name, locale);
         case "newest":
         default:
           return 0;
@@ -118,7 +120,7 @@ function ProductsContent() {
     });
 
     return filtered;
-  }, [products, filters, params.sort]);
+  }, [products, filters, params.sort, locale]);
 
   // Get unique filter values (memoized)
   const categories = useMemo(
@@ -129,28 +131,33 @@ function ProductsContent() {
     [products]
   );
 
+  // Keep active filters available to deselect when the category changes.
+  const options = useMemo(() => showingCoils
+    ? products.filter(p => p.fields.Category === "YASSI-TEL")
+    : products, [products, showingCoils]);
+
   const altCategories = useMemo(
     () =>
       Array.from(
-        new Set(products.flatMap((p) => p.fields["Alt Kategori"] || []))
+        new Set([...options.flatMap((p) => p.fields["Alt Kategori"] || []), ...filters.selectedAltCategories])
       ).filter(Boolean) as string[],
-    [products]
+    [options, filters.selectedAltCategories]
   );
 
   const productTypes = useMemo(
     () =>
       Array.from(
-        new Set(products.flatMap((p) => p.fields["Ürün Tipi"] || []))
+        new Set([...options.flatMap((p) => p.fields["Ürün Tipi"] || []), ...filters.selectedProductTypes])
       ).filter(Boolean) as string[],
-    [products]
+    [options, filters.selectedProductTypes]
   );
 
   const supplierCountries = useMemo(
     () =>
       Array.from(
-        new Set(products.flatMap((p) => p.fields["Supplier Country"] || []))
+        new Set([...options.flatMap((p) => p.fields["Supplier Country"] || []), ...filters.selectedSupplierCountries])
       ).filter(Boolean) as string[],
-    [products]
+    [options, filters.selectedSupplierCountries]
   );
 
   // Pagination calculations
@@ -273,7 +280,7 @@ function ProductsContent() {
       <div className="mx-auto mt-10 flex flex-col lg:flex-row max-w-6xl gap-8 px-6">
         {/* Filters Sidebar - Sticky */}
         <aside className="w-full lg:w-64 shrink-0 lg:sticky top-24 h-fit lg:max-h-[calc(100vh-120px)] overflow-y-auto pr-2">
-          <details open className="group">
+          <details open={desktop || !showingCoils} className="group">
           <summary className="cursor-pointer py-3 lg:hidden">{tFilters("title")}</summary>
           <ProductFilters
             categories={categories}

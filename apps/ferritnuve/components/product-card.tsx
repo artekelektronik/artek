@@ -67,6 +67,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {/* Product Code - Fixed height */}
         <div className="min-h-5 mb-3">
+          {product.sample && <p className="text-xs text-muted-foreground">{catalogLabel("Numune", locale)}</p>}
           {fields["Product Code"] && (
             <p className="text-xs text-muted-foreground">
               {t("code")} {fields["Product Code"]}
