@@ -21,7 +21,8 @@ export function MonthPicker({ month }: { month: string }) {
       </Button>
       <Select value={month} onValueChange={(ay) => router.push(`?ay=${ay}`)}>
         <SelectTrigger className="w-40" aria-label="Ay">
-          <SelectValue />
+          {/* Radix shows the chosen item only after the list has opened once. */}
+          <SelectValue>{monthLabel(month)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {monthsOf(month.slice(0, 4)).map((m) => (
