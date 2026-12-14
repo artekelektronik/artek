@@ -8,7 +8,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@artek/ui/components/po
 import { cn } from "@artek/ui/lib/utils";
 import { compact } from "@/lib/product-search";
 
-type Option = { value: string; label: string; keywords?: string[] };
+// `selected` is what the closed picker shows for it, when that differs from its line in the list.
+type Option = { value: string; label: string; keywords?: string[]; selected?: React.ReactNode };
 
 // Every typed word must appear in the label or keywords, ignoring case and punctuation ("art222" finds "ART-222").
 const contains = (value: string, search: string, keywords?: string[]) => {
@@ -34,7 +35,8 @@ export function Combobox({
 } & Omit<React.ComponentProps<typeof Button>, "value" | "onChange">) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const selected = options.find((o) => o.value === value)?.label ?? value;
+  const picked = options.find((o) => o.value === value);
+  const selected = picked?.label ?? value;
   const typed = search.trim();
   const canAdd = allowNew && typed !== "" && !options.some((o) => o.label.toLocaleLowerCase("tr") === typed.toLocaleLowerCase("tr"));
   const pick = (next: string) => {
@@ -52,9 +54,13 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           {...props}
-          className={cn("justify-between font-normal", className)}
+          className={cn("min-w-0 justify-between font-normal", className)}
         >
-          <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected || placeholder}</span>
+          {picked?.selected ? (
+            <span className="flex min-w-0 flex-1 items-center gap-2">{picked.selected}</span>
+          ) : (
+            <span className={cn("truncate", !selected && "text-muted-foreground")}>{selected || placeholder}</span>
+          )}
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>

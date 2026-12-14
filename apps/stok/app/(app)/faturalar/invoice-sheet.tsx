@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { useForm, useFormContext, useWatch } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm, useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
-import { CheckCircle2, FileText, TriangleAlert } from "lucide-react";
+import { CheckCircle2, FileText, Sparkles, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@artek/ui/components/alert";
 import { Badge } from "@artek/ui/components/badge";
 import { Button } from "@artek/ui/components/button";
@@ -22,12 +22,13 @@ import { cn } from "@artek/ui/lib/utils";
 import { day, kdvRateLabel, pct, tl } from "@/lib/finance-calc";
 import { QuickAddProduct } from "@/components/quick-add-product";
 import { newCustomer, writtenCodes } from "@/lib/invoice-match";
+import type { SmartMatch } from "@/lib/invoice-smart-match";
 import { compact } from "@/lib/product-search";
 import type { InvoiceReview } from "@/lib/invoices";
 import { invoiceKind } from "@/lib/labels";
 import { unitLabels } from "@/lib/quantity";
 import { istanbulDate } from "@/lib/time";
-import { confirmInvoiceAction } from "./actions";
+import { confirmInvoiceAction, smartMatchAction } from "./actions";
 import { AttachProforma } from "./attach-proforma";
 import { DeleteInvoiceDialog } from "./invoice-delete";
 import { InvoiceStatusBadge } from "./invoice-status";
@@ -82,6 +83,34 @@ function savedMode(line: InvoiceReview["lines"][number], confirmed: boolean): Mo
   return confirmed ? "yok" : null;
 }
 
+// Picking a line's Ürün also sets how it leaves stock and, for a built product, its reçete.
+function applyProduct(form: Pick<UseFormReturn<FormValues>, "setValue" | "getValues">, review: InvoiceReview, index: number, value: string) {
+  const line = review.lines[index];
+  form.setValue(`lines.${index}.productId`, value, { shouldValidate: true });
+  form.setValue(`lines.${index}.mode`, defaultMode(review, line, value, form.getValues("lokasyonId")));
+  if (review.recipes[value]) form.setValue(`lines.${index}.components`, recipeFor(review, value, form.getValues(`lines.${index}.quantity`)));
+}
+
+// Claude fills what the rules left open, once per opening (not again on refresh); a field someone already chose is kept.
+function useSmartMatch(review: InvoiceReview, enabled: boolean, form: UseFormReturn<FormValues>) {
+  const wanted = enabled && (!review.customerMatch.customerId || review.lines.some((l) => !l.productId));
+  const [state, setState] = useState<{ pending: boolean; match: SmartMatch | null }>({ pending: wanted, match: null });
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!wanted || asked.current) return;
+    asked.current = true;
+    smartMatchAction(review.id).then((match) => {
+      setState({ pending: false, match });
+      if (match?.customer && !form.getValues("customerId")) form.setValue("customerId", match.customer.choice, { shouldValidate: true });
+      for (const hint of match?.lines ?? []) {
+        const index = review.lines.findIndex((l) => l.seq === hint.seq);
+        if (index >= 0 && hint.productId && !form.getValues(`lines.${index}.productId`)) applyProduct(form, review, index, hint.productId);
+      }
+    });
+  }, [wanted, review, form]);
+  return state;
+}
+
 export function InvoiceSheet({ review, canEdit }: { review: InvoiceReview | null; canEdit: boolean }) {
   const [, setFatura] = useFatura();
   const close = () => setFatura(null, { history: "replace" });
@@ -100,7 +129,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
   const kind = review.proforma ? "Proforma" : "Fatura";
   const editable = canEdit && !confirmed && !review.archivedAt && !handTyped;
   const [deleting, setDeleting] = useState(false);
-  const lokasyonId = review.lokasyonId ?? lokasyonLike(review, /mağaza/i);
+  const lokasyonId = review.lokasyonId ?? review.defaultLokasyonId ?? lokasyonLike(review, /mağaza/i);
 
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(formSchema),
@@ -122,6 +151,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
     },
     disabled: !editable,
   });
+  const smart = useSmartMatch(review, editable, form);
 
   async function onSubmit(values: FormValues) {
     const result = await confirmInvoiceAction({
@@ -146,7 +176,22 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
 
   const productOptions = useMemo(() => review.products.map(productOption), [review.products]);
   const customerOptions = [
-    ...(review.customerMatch.customerId ? [] : [{ value: newCustomer, label: `Yeni müşteri ekle: ${review.buyer.name} · ${review.buyer.taxId}` }]),
+    ...(review.customerMatch.customerId
+      ? []
+      : [
+          {
+            value: newCustomer,
+            label: `Yeni müşteri ekle: ${review.buyer.name} · ${review.buyer.taxId}`,
+            selected: (
+              <>
+                <span className="truncate">{review.buyer.name}</span>
+                <Badge variant="secondary" className="shrink-0">
+                  Yeni müşteri
+                </Badge>
+              </>
+            ),
+          },
+        ]),
     ...suggestedFirst(review.customers, review.customerMatch.suggestions, (c) => ({ value: c.id, label: `${c.name} · ${c.taxId}` })),
   ];
 
@@ -239,7 +284,11 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
                       <Combobox options={customerOptions} value={field.value} onChange={field.onChange} disabled={field.disabled} placeholder="Müşteri ara" className="w-full" />
                     </FormControl>
                     {review.customerMatch.customerId ? (
-                      <FormDescription>Faturadaki {review.buyer.taxIdType} ile kayıtlı müşteri.</FormDescription>
+                      <MatchNote badge={`${review.buyer.taxIdType} eşleşti`}>Faturadaki {review.buyer.taxIdType} ile kayıtlı müşteri.</MatchNote>
+                    ) : editable && smart.pending ? (
+                      <MatchNote badge="Claude">Eşleştiriyor…</MatchNote>
+                    ) : editable && smart.match?.customer && field.value === smart.match.customer.choice ? (
+                      <MatchNote badge="Claude">{smart.match.customer.why}</MatchNote>
                     ) : (
                       editable && (
                         <FormDescription className="text-amber-700 dark:text-amber-300">
@@ -264,7 +313,15 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
                 </div>
                 {review.lines.length === 0 && <p className="text-muted-foreground text-sm">Faturada okunabilen satır yok.</p>}
                 {review.lines.map((line, i) => (
-                  <LineFields key={line.seq} index={i} review={review} productOptions={productOptions} canCorrect={canEdit && confirmed && !review.isReturn && !review.archivedAt} />
+                  <LineFields
+                    key={line.seq}
+                    index={i}
+                    review={review}
+                    productOptions={productOptions}
+                    canCorrect={canEdit && confirmed && !review.isReturn && !review.archivedAt}
+                    hint={smart.match?.lines.find((h) => h.seq === line.seq)}
+                    hintPending={smart.pending}
+                  />
                 ))}
               </section>
             </TabsContent>
@@ -272,7 +329,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
             <TabsContent value="pdf" className="flex min-h-0 flex-col gap-2 px-4 py-4">
               {review.hasFile ? (
                 <>
-                  <iframe src={pdfUrl(review.id)} title={`Fatura ${review.number}`} className="min-h-[70vh] w-full flex-1 rounded-md border" />
+                  <iframe src={`${pdfUrl(review.id)}#navpanes=0&view=Fit`} title={`Fatura ${review.number}`} className="min-h-[70vh] w-full flex-1 rounded-md border" />
                   <a href={pdfUrl(review.id)} target="_blank" rel="noreferrer" className="text-muted-foreground text-xs underline-offset-4 hover:underline">
                     {review.fileName} · yeni sekmede aç
                   </a>
@@ -392,12 +449,27 @@ function LineProfit({ amount, profit, built }: { amount: number; profit: NonNull
   );
 }
 
-function LineFields({ index, review, productOptions, canCorrect }: { index: number; review: InvoiceReview; productOptions: ReturnType<typeof productOption>[]; canCorrect: boolean }) {
+function LineFields({
+  index,
+  review,
+  productOptions,
+  canCorrect,
+  hint,
+  hintPending,
+}: {
+  index: number;
+  review: InvoiceReview;
+  productOptions: ReturnType<typeof productOption>[];
+  canCorrect: boolean;
+  hint?: SmartMatch["lines"][number];
+  hintPending: boolean;
+}) {
   const line = review.lines[index];
-  const { control, setValue, getValues } = useFormContext<FormValues>();
-  const [productId, mode, quantity, unitPrice, lokasyonId] = useWatch({
+  const form = useFormContext<FormValues>();
+  const { control } = form;
+  const [productId, mode, quantity, unitPrice] = useWatch({
     control,
-    name: [`lines.${index}.productId`, `lines.${index}.mode`, `lines.${index}.quantity`, `lines.${index}.unitPrice`, "lokasyonId"],
+    name: [`lines.${index}.productId`, `lines.${index}.mode`, `lines.${index}.quantity`, `lines.${index}.unitPrice`],
   });
   const product = review.products.find((p) => p.id === productId);
   const options = useMemo(
@@ -408,12 +480,12 @@ function LineFields({ index, review, productOptions, canCorrect }: { index: numb
   const router = useRouter();
   // A code written on the line that the catalogue doesn't have yet, e.g. a new Özel trafo.
   const missingCode = writtenCodes(line.description).find((code) => !review.products.some((p) => compact(p.code) === compact(code)));
-
-  function pickProduct(value: string) {
-    setValue(`lines.${index}.productId`, value, { shouldValidate: true });
-    setValue(`lines.${index}.mode`, defaultMode(review, line, value, lokasyonId));
-    if (review.recipes[value]) setValue(`lines.${index}.components`, recipeFor(review, value, getValues(`lines.${index}.quantity`)));
-  }
+  // What "Ürün olarak ekle" starts with: Claude's reading of the line, else the code written on it.
+  const category = line.builtToOrder ? "Özel trafo" : undefined;
+  const newProduct = hint?.newProduct
+    ? { code: hint.newProduct.code ?? missingCode, name: hint.newProduct.name, category: hint.newProduct.category ?? category }
+    : missingCode && { code: missingCode, name: line.description.replace(/\(?\s*ART[\s-]*[^)\s]*\)?/iu, "").trim(), category };
+  const pickProduct = (value: string) => applyProduct(form, review, index, value);
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3">
@@ -442,21 +514,20 @@ function LineFields({ index, review, productOptions, canCorrect }: { index: numb
               <FormControl>
                 <Combobox options={options} value={field.value} onChange={pickProduct} disabled={field.disabled} placeholder="Ürün ara" className="w-full" />
               </FormControl>
-              {!field.disabled && !field.value && line.suggestions.length > 0 && <FormDescription>Benzeyen ürünler listenin başında.</FormDescription>}
-              {!field.disabled && field.value && field.value === line.productId && <FormDescription>Otomatik eşleşti; kontrol edin.</FormDescription>}
-              {!field.disabled && !field.value && missingCode && (
-                <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
-                  {missingCode} katalogda yok.
+              {!field.disabled && (
+                <>
+                  {!field.value && line.suggestions.length > 0 && <FormDescription>Benzeyen ürünler listenin başında.</FormDescription>}
+                  {field.value && field.value === line.productId && <MatchNote badge="Otomatik">Kurallarla eşleşti; kontrol edin.</MatchNote>}
+                  {!field.value && hintPending && <MatchNote badge="Claude">Eşleştiriyor…</MatchNote>}
+                  {hint && (field.value ? field.value === hint.productId : !hint.newProduct) && <MatchNote badge="Claude">{hint.why}</MatchNote>}
+                </>
+              )}
+              {!field.disabled && !field.value && newProduct && (
+                <div className="flex flex-col items-start gap-2">
+                  {hint?.newProduct ? <MatchNote badge="Claude">{hint.why}</MatchNote> : <MatchNote badge="Katalogda yok">{missingCode} henüz ürün değil.</MatchNote>}
                   <QuickAddProduct
                     categories={[...new Set(review.products.map((p) => p.category))]}
-                    defaults={{
-                      code: missingCode,
-                      name: line.description.replace(/\(?\s*ART[\s-]*[^)\s]*\)?/iu, "").trim(),
-                      category: line.builtToOrder ? "Özel trafo" : undefined,
-                      unit: "adet",
-                      isMaterial: false,
-                      isTradeGoods: true,
-                    }}
+                    defaults={{ ...newProduct, unit: "adet", isMaterial: false, isTradeGoods: true }}
                     trigger={
                       <Button type="button" variant="outline" size="sm">
                         Ürün olarak ekle
@@ -517,5 +588,18 @@ function AmountField({ name, label }: { name: `lines.${number}.quantity` | `line
         </FormItem>
       )}
     />
+  );
+}
+
+// Where a picker's value came from, as a badge, with one line on why.
+function MatchNote({ badge, children }: { badge: string; children: React.ReactNode }) {
+  return (
+    <FormDescription className="flex items-start gap-2">
+      <Badge variant="outline" className="shrink-0">
+        {badge === "Claude" && <Sparkles />}
+        {badge}
+      </Badge>
+      <span>{children}</span>
+    </FormDescription>
   );
 }

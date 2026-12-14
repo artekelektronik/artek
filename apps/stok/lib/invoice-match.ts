@@ -11,7 +11,7 @@ type CustomerOption = { id: string; name: string; taxId: string };
 type ProductOption = { id: string; code: string; name: string; manufacturerCode: string | null };
 
 // The Müşteri with the buyer's VKN / TCKN, else firms whose names share words with it, best first.
-export function matchCustomer(buyer: InvoiceBuyer, customers: CustomerOption[]) {
+export function matchCustomer(buyer: InvoiceBuyer, customers: CustomerOption[], count = suggestionCount) {
   const exact = customers.find((c) => c.taxId === buyer.taxId);
   if (exact) return { customerId: exact.id, suggestions: [] };
   const words = new Set(normFirm(buyer.name).split(" ").filter((w) => w.length >= 3));
@@ -23,7 +23,7 @@ export function matchCustomer(buyer: InvoiceBuyer, customers: CustomerOption[]) 
     })
     .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, suggestionCount)
+    .slice(0, count)
     .map((c) => c.id);
   return { customerId: null, suggestions };
 }

@@ -6,12 +6,8 @@ import type { Role } from "./permissions";
 // Integration tests run against TEST_DATABASE_URL and are skipped, with this reason, without it.
 export const skipWithoutDatabase = process.env.TEST_DATABASE_URL ? false : "TEST_DATABASE_URL is not set";
 
-// Points db at the test database and migrates it; call before importing anything that imports db.
+// Migrates the test database that db uses under the test runner.
 export async function openTestDatabase() {
-  const url = process.env.TEST_DATABASE_URL!;
-  // Tests delete data; refuse anything that isn't plainly a test database.
-  if (!new URL(url).pathname.includes("test")) throw new Error(`TEST_DATABASE_URL must name a test database: ${new URL(url).pathname}`);
-  process.env.DATABASE_URL = url;
   const { db } = await import("../db");
   await migrate(db, { migrationsFolder: path.join(__dirname, "../drizzle") });
   return db;

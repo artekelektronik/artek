@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Bell, Boxes, Calculator, CalendarCheck, ClipboardCheck, ClipboardList, Contact, Factory, FileText, HandCoins, History, Inbox, LayoutDashboard, LineChart, Package, PackageMinus, PackagePlus, Percent, Receipt, ShoppingBag, Sparkles, Tag, Truck, UserPlus, Users, Warehouse, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bell, Boxes, Calculator, CalendarCheck, ClipboardCheck, ClipboardList, Contact, Factory, FileText, HandCoins, History, Inbox, LayoutDashboard, LineChart, MapPin, Package, PackageMinus, PackagePlus, Percent, Receipt, ShoppingBag, Sparkles, Tag, Truck, UserPlus, Users, Warehouse, type LucideIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -47,6 +47,7 @@ const screens: { group: string; label: string; href: string; icon: LucideIcon; r
   { group: "Yönetim", label: "İşlem geçmişi", href: "/islem-gecmisi", icon: History, requires: "activity" },
   { group: "Yönetim", label: "Bildirimler", href: "/bildirimler", icon: Bell, requires: "notifications" },
   { group: "Yönetim", label: "Kullanıcılar", href: "/kullanicilar", icon: Users, requires: "users" },
+  { group: "Yönetim", label: "Lokasyonlar", href: "/lokasyonlar", icon: MapPin, requires: "users" },
 ];
 
 // Each group's icons in its own colour, as in Apple's sidebars, so a section is found by colour before it is read.
