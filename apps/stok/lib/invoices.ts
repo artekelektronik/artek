@@ -14,6 +14,7 @@ import { requirePermission } from "./guard";
 import { lineCost, type PurchasePrice } from "./gross-profit-calc";
 import { ratesOn } from "./historic-rates";
 import { matchCustomer, matchProduct, newCustomer, prepareProducts } from "./invoice-match";
+import { defaultLokasyonId } from "./lokasyon";
 import { postDocumentIn, reversalLine } from "./ledger";
 import { can } from "./permissions";
 import { formatIstanbulTime, istanbulDate } from "./time";
@@ -262,7 +263,7 @@ export async function invoiceReview(headers: Headers, id: string) {
   const confirmed = row.status === "onaylandi";
 
   const proforma = row.scenario === proformaScenario;
-  const [lines, { customers, products, recipes }, places, learnedRows, payments, openProformas] = await Promise.all([
+  const [lines, { customers, products, recipes }, places, learnedRows, payments, openProformas, preferred] = await Promise.all([
     db.select().from(invoiceLine).where(eq(invoiceLine.invoiceId, id)).orderBy(asc(invoiceLine.seq)),
     pickerOptions(),
     db.select({ id: lokasyon.id, name: lokasyon.name, openedAt: lokasyon.openedAt }).from(lokasyon).orderBy(asc(lokasyon.name)),
@@ -290,6 +291,7 @@ export async function invoiceReview(headers: Headers, id: string) {
           .where(and(eq(invoice.scenario, proformaScenario), isNull(invoice.archivedAt), sql`abs(${invoice.netAmount} - ${row.netAmount}) <= 1`))
           .orderBy(sql`${invoice.buyer}->>'taxId' = ${row.buyer.taxId} desc`, desc(invoice.issuedOn))
       : [],
+    defaultLokasyonId(),
   ]);
   const learned = new Map(learnedRows.map((r) => [r.productName, r.productId!]));
   const prepared = prepareProducts(products);
@@ -311,7 +313,7 @@ export async function invoiceReview(headers: Headers, id: string) {
     // Only opened Lokasyon where this user may move stock.
     lokasyon: places
       .filter((l) => l.id === row.lokasyonId || (l.openedAt && can(actor, stockAction, l.id)))
-      .map((l) => ({ id: l.id, name: l.name, openedOn: l.openedAt ? istanbulDate(l.openedAt) : null })),
+      .map((l) => ({ id: l.id, name: l.name, openedOn: l.openedAt ? istanbulDate(l.openedAt) : null, isDefault: l.id === preferred })),
     lines: lines.map((l) => ({
       seq: l.seq,
       description: l.description,

@@ -132,7 +132,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
   const kind = review.proforma ? "Proforma" : "Fatura";
   const editable = canEdit && !confirmed && !review.archivedAt && !handTyped;
   const [deleting, setDeleting] = useState(false);
-  const lokasyonId = review.lokasyonId ?? lokasyonLike(review, /mağaza/i);
+  const lokasyonId = review.lokasyonId ?? review.lokasyon.find((l) => l.isDefault)?.id ?? lokasyonLike(review, /mağaza/i);
 
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(formSchema),

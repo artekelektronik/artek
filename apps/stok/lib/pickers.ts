@@ -1,13 +1,15 @@
 import { asc, inArray, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { product, stock } from "../db/schema";
-import { listLokasyon } from "./lokasyon";
+import { defaultFirst, defaultLokasyonId, listLokasyon } from "./lokasyon";
 import { can, type Action, type Actor } from "./permissions";
 import { subtractQuantity } from "./quantity";
 
 // Lokasyon this user may record the action at, for form dropdowns. The action still checks on the server.
+// The Varsayılan Lokasyon comes first, so the form starts on it.
 export async function lokasyonFor(actor: Actor, action: Action) {
-  return (await listLokasyon()).filter((l) => can(actor, action, l.id));
+  const [places, preferred] = await Promise.all([listLokasyon(), defaultLokasyonId()]);
+  return defaultFirst(places, preferred).filter((l) => can(actor, action, l.id));
 }
 
 export function activeProducts() {
