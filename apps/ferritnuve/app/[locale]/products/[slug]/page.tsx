@@ -5,7 +5,7 @@ import { Package } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getProductBySlug } from "@/lib/catalog";
 import { productContent } from "@/lib/product-content";
-import { catalogLabel } from "@/lib/product-taxonomy";
+import { catalogLabel, productCatalogPaths } from "@/lib/product-taxonomy";
 import { getLocalizedPath, getSiteUrl } from "@/lib/seo";
 import { generateProductSlug } from "@/lib/utils";
 import { inquiryLinks } from "@/lib/inquiry";
@@ -34,7 +34,7 @@ export default async function ProductPage({params}: {params: Promise<{locale: st
     [t("productTypes"), f["Ürün Tipi"]?.map(v => catalogLabel(v,locale)).join(", ")],
   ].filter(([,value]) => value);
   return <main className="mx-auto max-w-6xl px-6 pb-20 pt-24">
-    <Link href="/products" className="inline-flex py-3 mb-6 underline">{t("backButton")}</Link>
+    <Link href={product.sample ? productCatalogPaths.flatWire : productCatalogPaths.all} className="inline-flex py-3 mb-6 underline">{t("backButton")}</Link>
     <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
       <div className="aspect-square bg-muted rounded-lg overflow-hidden relative">
         {f.Photo?.[0] ? <img src={f.Photo[0].url} alt={name} width={640} height={640} className="w-full h-full object-contain" /> : <div className="flex h-full items-center justify-center"><Package className="size-24 text-muted-foreground" aria-hidden /></div>}

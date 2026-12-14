@@ -19,6 +19,9 @@ import { kdvBetween } from "@/lib/kdv-calc";
 import { listCollections, unInvoicedSales } from "@/lib/payments";
 import { financePeriod, moneyIn, type PeriodParams } from "@/lib/period";
 import { can } from "@/lib/permissions";
+import { activeProducts } from "@/lib/pickers";
+import { loadPrices } from "@/lib/prices";
+import { missingSalePrice } from "@/lib/stock-value";
 import { istanbulDate } from "@/lib/time";
 import { CustomersTab } from "./customers-tab";
 import { MonthResults } from "./month-results";
@@ -34,18 +37,20 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const today = istanbulDate(new Date());
   const period = financePeriod(await searchParams, today);
   await fillRecurringExpenses(today);
-  const [s, r, unInvoiced, sales, stock, kdv] = await Promise.all([
+  const [s, r, unInvoiced, sales, stock, kdv, products, prices] = await Promise.all([
     financeSummary(requestHeaders, "finance.view"),
     financeResults(requestHeaders, period),
     unInvoicedSales(requestHeaders, period.from, period.to),
     listCollections(requestHeaders),
     getStockSummary(requestHeaders),
     kdvByMonth(requestHeaders),
+    activeProducts(),
+    loadPrices(),
   ]);
   const open = sales.filter((x) => x.state !== "odendi");
   const owed = open.reduce((t, x) => t + x.owed, 0);
   const vat = kdvBetween(kdv, period.from, period.to);
-  const unpriced = stock.overall.products - stock.overall.saleCounted;
+  const unpriced = missingSalePrice(products.map((p) => p.id), prices);
 
   const money = moneyIn(period.usd);
   const sum = (k: "sales" | "costedSales" | "gross" | "expenses" | "expensesWithKdv" | "net") => r.months.reduce((t, m) => t + m[k], 0);
@@ -63,7 +68,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <StatCard label="Bekleyen tahsilat" value={tlShort(owed)} note={`${open.length} satış, tüm zamanlar · KDV dahil`} icon={Clock} href="/finans/tahsilat" />
         <StatCard label="KDV" value={tlShort(vat.payable)} note={vat.payable < 0 ? "Seçilen tarihlerde devreden" : "Seçilen tarihlerde ödenecek (tahmin)"} icon={Landmark} href="/finans/kdv" />
         <StatCard label="Stok değeri" value={tlShort(stock.overall.sale)} note={`B fiyatıyla · ${stock.overall.saleCounted} / ${stock.overall.products} üründe fiyat var`} icon={Package} href="/finans/stok-degeri" />
-        <StatCard label="Fiyatı eksik" value={unpriced.toLocaleString("tr-TR")} note="satış fiyatı girilmemiş ürün" icon={Tag} href="/urunler?fiyat=yok,satis_eksik" />
+        <StatCard label="Fiyatı eksik" value={unpriced.toLocaleString("tr-TR")} note="satış fiyatı yok ya da eksik ürün" icon={Tag} href="/urunler?fiyat=yok,satis_eksik" />
       </div>
       <nav aria-label="Raporlar" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground mr-1">Raporlar:</span>

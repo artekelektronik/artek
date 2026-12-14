@@ -2,11 +2,11 @@
   "metadata": {
     "home": {
       "title": "Ferrit Nüve, Bobin ve Transformatör | Artek Elektronik",
-      "description": "Artek Elektronik ürün kataloğu: ferrit nüveler, demir tozu nüveler ve güç / EMI filtreleri. Bobin ve transformatör talepleri için iletişime geçin."
+      "description": "Artek Elektronik ürün kataloğunda ferrit nüveler, demir tozu nüveler, yassı tel bobinler ve güç / EMI filtreleri yer alıyor."
     },
     "products": {
       "title": "Ferrit Nüve ve Bobin Ürün Kataloğu | Artek Elektronik",
-      "description": "Ferrit nüve, demir tozu nüve ve güç / EMI filtrelerini inceleyin. Diğer ürün grupları için bizimle iletişime geçin."
+      "description": "Katalogda ferrit nüveler, demir tozu nüveler, yassı tel bobin numuneleri ve güç / EMI filtreleri yer alıyor."
     },
     "about": {
       "title": "Hakkımızda | Artek Elektronik | Ferrit Nüve Üreticisi",
@@ -43,7 +43,7 @@
   },
   "homeKeywords": {
     "sectionTitle": "Ferrit Nüve, Bobin ve Transformatör Çözümleri",
-    "sectionSubtitle": "Ferrit nüveleri ve güç / EMI filtrelerini katalogda inceleyin; bobin ve transformatör grupları hakkında bilgi alın.",
+    "sectionSubtitle": "Ürün kataloğunda nüveler, yassı tel bobinler ve güç / EMI filtreleri bulunuyor. Karkas ve transformatörler için ürün gruplarından bilgi alabilirsiniz.",
     "ferritNuveTitle": "Ferrit Nüve",
     "ferritNuveDesc": "EE, ETD, UU, PQ, RM ve Toroid geometrilerde yüksek frekanslı ferrit nüveler.",
     "bobinTitle": "Bobin Karkasları",
@@ -228,7 +228,7 @@
   "products": {
     "title": "Ürünler",
     "eyebrow": "Ürün kataloğu",
-    "description": "Ferrit nüve, demir tozu nüve ve güç / EMI filtrelerini inceleyin. Diğer ürün grupları için bizimle iletişime geçin.",
+    "description": "Katalogda ferrit nüveler, demir tozu nüveler, yassı tel bobin numuneleri ve güç / EMI filtreleri yer alıyor.",
     "quality": "Ürün kataloğu",
     "support": "Teknik seçim desteği",
     "ctaTitle": "Aradığınız ölçü veya değer katalogda yok mu?",
@@ -356,7 +356,7 @@
     "addressLabel": "Adres",
     "selectedProduct": "İlgilendiğiniz ürün",
     "viewProduct": "Ürüne dön",
-    "productFormNote": "WhatsApp ve e-posta bağlantıları ürün bilgilerini içerir. Formu kullanırsanız ürün kodunu mesajınıza ekleyin.",
+    "productFormNote": "Seçtiğiniz ürünün adı forma, WhatsApp mesajına ve e-postaya otomatik olarak eklenir.",
     "invalidProduct": "Ürün bulunamadı. Lütfen ürün kodunu mesajınıza ekleyin.",
     "skipToForm": "Forma geç",
     "formFallback": "Form açılmazsa telefon veya e-posta ile iletişime geçebilirsiniz."

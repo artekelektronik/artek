@@ -2,6 +2,13 @@ import translations from "./product-translations.json";
 import type { AirtableProduct } from "../types/airtable";
 
 export function productContent(product: AirtableProduct, locale: string) {
+  if (product.sample) {
+    return {
+      name: locale === "en" ? product.sample.enName : product.fields["Product Name"],
+      description: locale === "en" ? product.sample.enDescription : product.fields.Description,
+      reviewRequired: false,
+    };
+  }
   const key = `product-${Number(product.id.slice(-6))}`;
   const entry = (translations as Record<string, {name: string; description?: string}>)[key];
   // Remove internal inventory notes and empty fields, not technical values.
