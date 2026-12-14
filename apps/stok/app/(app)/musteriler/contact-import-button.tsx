@@ -44,7 +44,7 @@ export function ContactImportButton() {
           if (file) load(file);
         }}
       />
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+      <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
         <Upload />
         {busy ? "Yükleniyor…" : "İletişim bilgilerini yükle"}
       </Button>

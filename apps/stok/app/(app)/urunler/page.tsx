@@ -66,7 +66,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{archived ? "Arşivdeki ürünler" : "Ürünler"}</h1>
           <p className="text-muted-foreground text-sm">Stok durumu, görseller ve sitede gösterilenler tek yerde.</p>

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { Badge } from "@artek/ui/components/badge";
+import { PanelShell } from "@/components/panel";
 import { NoAccess } from "@/components/no-access";
 import { loadActor } from "@/lib/guard";
 import { defaultLokasyonId, listLokasyon } from "@/lib/lokasyon";
@@ -16,16 +17,11 @@ export default async function LokasyonPage() {
   const [places, preferred] = await Promise.all([listLokasyon(), defaultLokasyonId()]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">Lokasyonlar</h1>
-          <p className="text-muted-foreground text-sm">
-            Varsayılan Lokasyon; stok çıkışı, mal kabul, transfer ve sayım formlarında ve onay bekleyen faturalarda ilk seçili gelir. Her seferinde değiştirilebilir.
-          </p>
-        </div>
-        <NewLokasyon />
-      </div>
+    <PanelShell
+      title="Lokasyonlar"
+      lede="Varsayılan Lokasyon; stok çıkışı, mal kabul, transfer ve sayım formlarında ve onay bekleyen faturalarda ilk seçili gelir. Her seferinde değiştirilebilir."
+      actions={<NewLokasyon />}
+    >
       <ul className="flex flex-col divide-y rounded-lg border">
         {places.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -42,6 +38,6 @@ export default async function LokasyonPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </PanelShell>
   );
 }
