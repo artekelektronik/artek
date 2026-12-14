@@ -102,9 +102,12 @@ const chapters = [
   {key: "emi", tr: "EMI ve filtreler", en: "EMI and filters",
     trIntro: "Parazitin ne olduğu, onu bastıran ferritler, şok bobinleri ve şebeke girişi filtreleri.", enIntro: "What interference is, and the ferrites, chokes and mains input filters that suppress it.",
     slugs: ["emi-emc-rfi-nedir", "ortak-mod-diferansiyel-mod-gurultu", "ferrit-boncuk-sok-bobini-farki", "ferrit-halka-nedir", "kablo-ferriti-secimi", "yassi-kablo-ferriti-secimi", "ortak-mod-sok-bobini-secimi", "emi-filtre-devresi", "tek-fazli-emi-filtre-secimi", "emi-filtre-baglantisi"]},
-  {key: "rfq", tr: "Teklif hazırlama", en: "Preparing an enquiry",
-    trIntro: "Özel trafo ve indüktör talebinde hangi bilgilerin verilmesi gerektiği.", enIntro: "What to include when asking for a custom transformer or inductor.",
-    slugs: ["ozel-trafo-teklif-rehberi", "ozel-induktor-teklif-rehberi"]},
+  {key: "transformers", tr: "Transformatör ve bobin türleri", en: "Transformer and coil types",
+    trIntro: "Ferrit trafoda sarım hesabı; şebeke, izolasyon ve akım transformatörleri ile hava nüveli bobinler: ne işe yararlar, nasıl tanımlanırlar.", enIntro: "Turns calculation for a ferrite transformer; mains, isolation and current transformers and air-core coils: what they do and how to specify them.",
+    slugs: ["ferrit-trafo-sarim-hesabi", "sac-nuveli-sebeke-trafosu", "izolasyon-trafosu-nedir", "akim-trafosu-nedir", "hava-nuveli-bobin-nedir"]},
+  {key: "rfq", tr: "Özel üretim ve teklif", en: "Custom production and enquiries",
+    trIntro: "Özel trafo ve bobin üretiminin nasıl işlediği ve talepte hangi bilgilerin verilmesi gerektiği.", enIntro: "How custom transformer and coil production works and what to include in an enquiry.",
+    slugs: ["ozel-transformator-uretimi", "ozel-trafo-teklif-rehberi", "ozel-induktor-teklif-rehberi"]},
 ];
 export function libraryChapters(locale = "tr") {
   const en = locale === "en";
@@ -190,6 +193,12 @@ export const guideShapes: Record<string, string[]> = {
   "histerezis-cekirdek-kaybi-bakir-kaybi": ["EE", "ETD", "TOROID"],
   "ortak-mod-diferansiyel-mod-gurultu": ["TOROID", "YUVARLAK"],
   "manyetik-gecirgenlik-nedir": ["TOROID", "EE"],
+  "ozel-transformator-uretimi": ["EE", "ETD", "TOROID"],
+  "ferrit-trafo-sarim-hesabi": ["EE", "ETD"],
+  "sac-nuveli-sebeke-trafosu": ["EE", "ETD"],
+  "izolasyon-trafosu-nedir": ["EE", "ETD"],
+  "akim-trafosu-nedir": ["TOROID"],
+  "hava-nuveli-bobin-nedir": ["TOROID", "CUBUK"],
 };
 
 export function relatedProducts(products: AirtableProduct[], guideSlug: string, limit = 4) {

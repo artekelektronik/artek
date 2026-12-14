@@ -92,7 +92,7 @@
     "alt": "Trafo değerlendirmelerinde kullanılan ETD ferrit nüve grubu",
     "description": "Özel trafo talebi için giriş ve çıkışlar, frekans, izolasyon, ölçüler ve adet bilgilerini hazırlayın. Kopyalayıp doldurabileceğiniz teklif kontrol listesi.",
     "publishedAt": "2026-10-28T00:00:00+03:00",
-    "modifiedAt": "2026-10-28T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
     "en": {
       "file": "en/custom-transformer-rfq-guide.md",
       "slug": "custom-transformer-rfq-guide",
@@ -592,6 +592,108 @@
       "category": "Basics / Magnetic permeability",
       "alt": "Ferrite toroid core from the catalog",
       "description": "What is magnetic permeability? Relative, initial and effective permeability, how frequency and temperature change it, and the Curie temperature of ferrite."
+    }
+  },
+  {
+    "file": "36-ozel-transformator-uretimi.md",
+    "slug": "ozel-transformator-uretimi",
+    "category": "Özel üretim / Süreç",
+    "image": "/products-images/screenshot-2025-10-31-at-2.13.53-pm.png",
+    "alt": "Katalogdaki ETD ferrit nüve",
+    "description": "Özel trafo üretimi nasıl yapılır? Talep, tasarım incelemesi, numune, onay ve seri üretim adımları, maliyeti belirleyenler ve üretici seçerken bakılacaklar.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/custom-transformer-manufacturing.md",
+      "slug": "custom-transformer-manufacturing",
+      "category": "Custom production / Process",
+      "alt": "ETD ferrite core from the catalog",
+      "description": "Custom transformer manufacturing explained: enquiry, design review, sample, approval, series production, cost and lead-time drivers, and choosing a maker."
+    }
+  },
+  {
+    "file": "37-ferrit-trafo-sarim-hesabi.md",
+    "slug": "ferrit-trafo-sarim-hesabi",
+    "category": "Transformatörler / Sarım hesabı",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "SMPS trafo sarım hesabı adım adım: Faraday formülü, ΔB seçimi, sarım oranı, ETD39 forward örneği, tam sayıya yuvarlama, tel kesiti ve prototip ölçümü.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/ferrite-transformer-turns-calculation.md",
+      "slug": "ferrite-transformer-turns-calculation",
+      "category": "Transformers / Turns calculation",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "How to calculate SMPS transformer turns step by step: Faraday's law, choosing ΔB, turns ratio, a worked ETD39 forward example, rounding, wire size and testing."
+    }
+  },
+  {
+    "file": "38-sac-nuveli-sebeke-trafosu.md",
+    "slug": "sac-nuveli-sebeke-trafosu",
+    "category": "Transformatörler / Şebeke trafosu",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Sac nüveli şebeke trafosu nedir, nasıl seçilir? EI, toroid ve C nüve farkı, VA hesabı, 50/60 Hz, sıcaklık sınıfı ve IEC 61558 ile özel trafo talebi rehberi.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/laminated-mains-transformer.md",
+      "slug": "laminated-mains-transformer",
+      "category": "Transformers / Mains transformers",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "What a laminated mains transformer is and how to specify one: EI vs toroidal vs C-core, VA sizing for rectifiers, 50/60 Hz, temperature class and IEC 61558."
+    }
+  },
+  {
+    "file": "39-izolasyon-trafosu-nedir.md",
+    "slug": "izolasyon-trafosu-nedir",
+    "category": "Transformatörler / İzolasyon trafosu",
+    "image": "/products-images/uu-cores.jpg",
+    "alt": "Katalogdaki UU ferrit nüve grubu",
+    "description": "İzolasyon trafosu nedir, ne işe yarar? Galvanik yalıtımın neyi önleyip neyi önlemediği, oto trafo farkı, ekran, tıbbi IT sistemi ve seçim listesi.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-an-isolation-transformer.md",
+      "slug": "what-is-an-isolation-transformer",
+      "category": "Transformers / Isolation transformers",
+      "alt": "UU ferrite core group from the catalog",
+      "description": "What is an isolation transformer? What galvanic isolation does and does not protect against, the autotransformer difference, shields and how to specify one."
+    }
+  },
+  {
+    "file": "40-akim-trafosu-nedir.md",
+    "slug": "akim-trafosu-nedir",
+    "category": "Transformatörler / Akım trafosu",
+    "image": "/products-images/f2906219-02.webp",
+    "alt": "Katalogdaki ferrit toroid nüve",
+    "description": "Akım trafosu nedir, nasıl çalışır? Sarım oranı, yük direnci hesabı, açık sekonder tehlikesi, DC sınırı ve SMPS'te nüve sıfırlama üzerine kaynaklı rehber.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-a-current-transformer.md",
+      "slug": "what-is-a-current-transformer",
+      "category": "Transformers / Current transformers",
+      "alt": "Ferrite toroid core from the catalog",
+      "description": "What is a current transformer? How CTs work in electronics: turns ratio, burden resistor maths, open-secondary danger, no DC, and core reset in an SMPS."
+    }
+  },
+  {
+    "file": "41-hava-nuveli-bobin-nedir.md",
+    "slug": "hava-nuveli-bobin-nedir",
+    "category": "Bobinler / Hava nüveli bobin",
+    "image": "/products-images/screenshot-2025-10-31-at-11.53.54-am.png",
+    "alt": "Katalogdaki ferrit çubuk nüve",
+    "description": "Hava nüveli bobin nedir? Nüvesiz bobinin avantajları, kullanım alanları, Wheeler formülüyle endüktans hesabı, SRF ve Q, ferrit nüveli bobinle farkı.",
+    "publishedAt": "2026-12-14T00:00:00+03:00",
+    "modifiedAt": "2026-12-14T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-an-air-core-coil.md",
+      "slug": "what-is-an-air-core-coil",
+      "category": "Coils / Air-core coils",
+      "alt": "Ferrite rod core from the catalog",
+      "description": "What is an air-core coil? Advantages, uses, inductance with Wheeler's formula, self-resonant frequency and Q, and when a ferrite-core inductor is better."
     }
   }
 ]

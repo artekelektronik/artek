@@ -57,7 +57,7 @@ Numunenin nasıl kabul edileceğini de baştan konuşun. Varsa endüktans, sarı
 
 ## Talebinizi Artek’e nasıl iletebilirsiniz?
 
-Bu listeyi mevcut belgelerinizle birlikte [Artek’e gönderebilirsiniz](https://www.ferritnuve.com/contact). [Transformatör sayfasından](https://www.ferritnuve.com/transformator) hizmet hakkında bilgi alabilirsiniz. Uygulamanın üretime uygunluğu, test kapsamı ve teslim koşulları talebinize göre değerlendirilir.
+Artek Elektronik, 2008'den bu yana projenize özel transformatör ve bobin üretimi yapmaktadır: SMPS ve yüksek frekans ferrit transformatörler, sac nüveli 50/60 Hz güç transformatörleri, izolasyon ve akım transformatörleri, 1 W ile 10 kVA aralığında. Talebinize en geç 2 gün içinde teklif verilir; onayınız için önce ücretli numune hazırlanır, seri üretime numune onayından sonra geçilir. Süreç için [özel üretim sayfasına](https://www.ferritnuve.com/ozel-uretim) ve [özel trafo üretimi rehberine](https://www.ferritnuve.com/blog/ozel-transformator-uretimi) bakabilir, bu listeyi mevcut belgelerinizle birlikte [Artek’e gönderebilirsiniz](https://www.ferritnuve.com/contact). Test kapsamı ve teslim süresi talebinize göre teklifte bildirilir.
 
 Aşağıdaki ilgili ürünler bölümünde trafo değerlendirmelerinde gündeme gelebilen EE ve ETD nüveler yer alır. Bunlar tamamlanmış özel trafolar değildir; belirli bir projeye uygunlukları ayrıca incelenmelidir.
 
