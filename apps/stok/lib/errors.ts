@@ -13,8 +13,12 @@ export function parseInput<T>(schema: z.ZodType<T>, input: unknown): T {
 export const isUuid = (value: unknown): value is string => z.uuid().safeParse(value).success;
 
 // Postgres unique-violation, e.g. a duplicate product code.
+type PgError = { code?: string; constraint?: string; cause?: PgError };
+const pgError = (error: unknown) => (error as PgError)?.cause ?? (error as PgError);
+
 export function isUniqueViolation(error: unknown, constraint: string) {
-  type PgError = { code?: string; constraint?: string; cause?: PgError };
-  const pg = (error as PgError)?.cause ?? (error as PgError);
+  const pg = pgError(error);
   return pg?.code === "23505" && pg.constraint === constraint;
 }
+
+export const isForeignKeyViolation = (error: unknown) => pgError(error)?.code === "23503";

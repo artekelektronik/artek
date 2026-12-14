@@ -9,7 +9,6 @@ import { toastResult } from "@/components/form-status";
 import { FormSheet, SheetActions } from "@/components/form-sheet";
 import { createLokasyonAction, renameLokasyonAction } from "./actions";
 
-// Adds a Lokasyon, or renames the one given.
 export function LokasyonSheet({ place, open, onOpenChange }: { place?: { id: string; name: string }; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [pending, setPending] = useState(false);
   return (

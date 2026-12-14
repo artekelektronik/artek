@@ -177,7 +177,7 @@ export function InvoiceTable({ rows: all, linkCustomers, canEdit }: { rows: Invo
   );
 }
 
-// Faturalı and proforma sales over the filtered rows: confirmed (delivered) sales, iade left out; what still waits for Onay is shown under it, so 0 doesn't look like lost data.
+// Confirmed faturalı and proforma sales, iade left out; what still waits for Onay is shown under it.
 function SalesLabels({ table }: { table: ReactTable<DataTableFeatures, InvoiceRow, unknown> }) {
   return (
     <FilteredRows table={table}>

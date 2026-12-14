@@ -3,10 +3,10 @@ import { Badge } from "@artek/ui/components/badge";
 import { PanelShell } from "@/components/panel";
 import { NoAccess } from "@/components/no-access";
 import { loadActor } from "@/lib/guard";
+import { lokasyonPurpose } from "@/lib/labels";
 import { defaultLokasyonId, listLokasyon } from "@/lib/lokasyon";
 import { can } from "@/lib/permissions";
 import { formatIstanbulTime } from "@/lib/time";
-import { lokasyonPurpose } from "@/lib/labels";
 import { NewLokasyon } from "./lokasyon-sheet";
 import { RowMenu } from "./row-menu";
 

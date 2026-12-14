@@ -12,10 +12,9 @@ import { addDays, istanbulDate, istanbulTimeOn } from "./time";
 
 // Closed Takipler per week: Arandı, E-posta, Yapılamadı (skipped counts as not done).
 const closedAs = { yapildi: "call", gonderildi: "email", yapilamadi: "failed", atlandi: "failed" } as const;
-export type WeekRow = { week: string; call: number; email: number; failed: number };
+type WeekRow = { week: string; call: number; email: number; failed: number };
 
-// Satış at a glance: what waits today, who to win back, where Adaylar and Talepler stand.
-// `cached`: off in tests, where the Next cache isn't running.
+// Satış at a glance; `cached: false` in tests, where the Next cache isn't running.
 export async function getSalesDashboard(headers: Headers, { cached = true } = {}) {
   await requirePermission(headers, "crm.view");
   const today = istanbulDate(new Date());
@@ -43,17 +42,18 @@ export async function getSalesDashboard(headers: Headers, { cached = true } = {}
   }
   const liveLeads = leads.filter((l) => !l.archivedAt);
   const weekAgo = addDays(today, -7);
+  const lapsed = active.filter((c) => c.no === 1);
 
   return {
     today,
     openFollowUps: open.n,
     weeks: [...weeks.values()],
-    priorities: priorities.map((p) => ({ label: p.label, hint: p.hint, count: active.filter((c) => c.no === p.no).length })),
-    winBack: active
-      .filter((c) => c.no === 1)
-      .slice(0, 5)
-      .map((c) => ({ id: c.customerId, name: shortName(rows.get(c.customerId)?.name ?? ""), city: rows.get(c.customerId)?.city ?? "", sales: c.sales, lastOn: c.lastOn, orderDays: c.orderDays })),
-    winBackCount: active.filter((c) => c.no === 1).length,
+    priorities: priorities.map((p) => ({ label: p.label, count: active.filter((c) => c.no === p.no).length })),
+    winBack: lapsed.slice(0, 5).map((c) => {
+      const row = rows.get(c.customerId);
+      return { id: c.customerId, name: shortName(row?.name ?? ""), city: row?.city ?? "", sales: c.sales, lastOn: c.lastOn, orderDays: c.orderDays };
+    }),
+    winBackCount: lapsed.length,
     customerCount: active.length,
     leads: (Object.keys(leadStatusLabels) as (keyof typeof leadStatusLabels)[]).map((s) => ({ status: s, label: leadStatusLabels[s], count: liveLeads.filter((l) => l.status === s).length })),
     newLeads: liveLeads.filter((l) => istanbulDate(l.lastSeenAt) >= weekAgo).length,

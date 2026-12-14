@@ -22,7 +22,7 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { columnHelperFor, option, searchColumn, useClientDataTable } from "@/components/data-table/columns";
 import { ProductImage } from "@/components/product-image";
-import { displayQuantity } from "@/lib/labels";
+import { currencyLabel, displayQuantity } from "@/lib/labels";
 import { unitLabels, type Unit } from "@/lib/quantity";
 import { archiveProductAction, restoreProductAction, setShowOnSiteAction } from "./actions";
 import { PriceSheet } from "./price-sheet";
@@ -92,7 +92,6 @@ const ExpandedRows = createContext<{ open: Set<string>; toggle: (id: string) => 
 // Same for the price sheet: a row's Fiyat button opens it.
 const OpenPrice = createContext<((id: string) => void) | null>(null);
 
-const currencyLabel = (c: string) => (c === "TRY" ? "TL" : c);
 
 // With Finans editing, the cell itself opens the price sheet.
 function PriceCell({ row, price }: { row: ProductRow; price: PriceInfo }) {
@@ -467,7 +466,7 @@ export function ProductsTable({
 
   const { table } = useClientDataTable({ data: shown, columns, hidden: ["kategori", "kod"] });
   // "Kaydet ve sonraki" follows the table as it is filtered and sorted, across pages.
-  const ordered = table.getPrePaginatedRowModel().rows.map((r) => r.original);
+  const ordered = pricing ? table.getPrePaginatedRowModel().rows.map((r) => r.original) : [];
   const at = ordered.findIndex((r) => r.id === pricing);
   const toPrice = (r: ProductRow | undefined) =>
     r?.price

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@artek/ui/components/sheet";
+import { cn } from "@artek/ui/lib/utils";
 
 const CloseSheet = createContext<(() => void) | null>(null);
 
@@ -32,7 +33,7 @@ export function FormSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
-      <SheetContent className={wide ? "w-full gap-0 sm:w-[min(72rem,92vw)] sm:max-w-none" : "w-full gap-0 sm:w-1/2 sm:max-w-none"}>
+      <SheetContent className={cn("w-full gap-0 sm:max-w-none", wide ? "sm:w-[min(72rem,92vw)]" : "sm:w-1/2")}>
         <SheetHeader className="border-b">
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}

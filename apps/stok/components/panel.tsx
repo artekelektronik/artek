@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@artek/ui/lib/utils";
 
-// The look of the Müşteri and Finans screens: one header, tiles, bars and cards. The sidebar is the only navigation.
+// The shared look of the screens: one header, tiles, bars and cards.
 
 // `actions`: the screen's own buttons, top right, the primary one last.
 export function PanelShell({

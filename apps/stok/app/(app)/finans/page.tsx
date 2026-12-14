@@ -7,11 +7,11 @@ import { CurrencyToggle } from "@/components/currency-toggle";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { NoAccess } from "@/components/no-access";
 import { PanelShell, panelWarning } from "@/components/panel";
+import { reachedFrom } from "@/components/screens";
 import { StatCard } from "@/components/stat-card";
 import { getStockSummary } from "@/lib/dashboard";
 import { fillRecurringExpenses } from "@/lib/expenses";
-import { financeSummary, share } from "@/lib/finance";
-import { tlShort } from "@/lib/finance-calc";
+import { financeSummary, share, tlShort } from "@/lib/finance";
 import { financeResults } from "@/lib/gross-profit";
 import { loadActor } from "@/lib/guard";
 import { kdvByMonth } from "@/lib/kdv";
@@ -25,14 +25,6 @@ import { MonthResults } from "./month-results";
 import { BusinessTable, MonthlyTable, UncostedLines } from "./monthly-table";
 
 export const metadata = { title: "Finans | Artek" };
-
-const reports = [
-  { label: "Tahsilat", href: "/finans/tahsilat" },
-  { label: "Giderler", href: "/finans/giderler" },
-  { label: "Ürün satışları", href: "/finans/urunler" },
-  { label: "Trafo kârlılığı", href: "/finans/trafo" },
-  { label: "Stok değeri", href: "/finans/stok-degeri" },
-];
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<PeriodParams> }) {
   await connection();
@@ -75,7 +67,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       </div>
       <nav aria-label="Raporlar" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground mr-1">Raporlar:</span>
-        {reports.map((x) => (
+        {reachedFrom("/finans").map((x) => (
           <Link key={x.href} href={x.href} className="bg-card hover:bg-muted/40 rounded-md border px-3 py-1.5 transition-colors">
             {x.label}
           </Link>

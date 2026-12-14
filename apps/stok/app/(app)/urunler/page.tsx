@@ -15,7 +15,7 @@ import { ProductsTable, type PriceState, type ProductRow, type ProductStatus } f
 
 export const metadata = { title: "Ürünler | Artek" };
 
-function priceInfo(p: Awaited<ReturnType<typeof loadPrices>> extends Map<string, infer V> ? V | undefined : never) {
+function priceInfo(p: ReturnType<Awaited<ReturnType<typeof loadPrices>>["get"]>) {
   const purchase = Boolean(p?.purchasePrice);
   const sale = Boolean(p?.salePriceA && p.salePrice && p.salePriceC);
   const state: PriceState = purchase && sale ? "tamam" : !purchase && !sale ? "yok" : purchase ? "satis_eksik" : "alis_eksik";
@@ -35,15 +35,16 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const archived = arsiv === "1";
   const requestHeaders = await headers();
   // All products at once (stock only for active ones); the table filters and pages client-side.
-  const [actor, products, categories, overview, lokasyon] = await Promise.all([
-    loadActor(requestHeaders),
+  const actorLoad = loadActor(requestHeaders);
+  const [actor, products, categories, overview, lokasyon, prices] = await Promise.all([
+    actorLoad,
     listProducts(requestHeaders, { archived }),
     listCategories(requestHeaders),
     archived ? null : getOverview(requestHeaders, {}),
     listLokasyon(),
+    // Prices only for the Finans paneli, and only on active products.
+    actorLoad.then((a) => (!archived && can(a, "finance.view") ? loadPrices() : null)),
   ]);
-  // Prices only for the Finans paneli, and only on active products.
-  const prices = !archived && can(actor, "finance.view") ? await loadPrices() : null;
   const stockOf = new Map(overview?.rows.map((r) => [r.id, r]));
   const comparesMinimum = overview?.canFilterBelowMinimum ?? false;
 

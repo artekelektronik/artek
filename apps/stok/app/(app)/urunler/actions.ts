@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
 import { text } from "@/lib/form-data";
 import { savePrices } from "@/lib/prices";
+import type { Currency } from "@/lib/stock-value";
 import { archiveProduct, createProduct, getProduct, quickAddProduct, restoreProduct, setShowOnSite, updateProduct, type ProductInput } from "@/lib/products";
 
 function lines(value: FormDataEntryValue | null) {
@@ -108,11 +109,11 @@ export async function savePriceAction(productId: string, formData: FormData): Pr
       {
         productId,
         purchasePrice: field("alis"),
-        purchaseCurrency: field("alisPara") as "TRY" | "USD" | "EUR",
+        purchaseCurrency: field("alisPara") as Currency,
         salePriceA: field("satisA"),
         salePrice: field("satis"),
         salePriceC: field("satisC"),
-        saleCurrency: field("satisPara") as "TRY" | "USD" | "EUR",
+        saleCurrency: field("satisPara") as Currency,
       },
     ]),
   );

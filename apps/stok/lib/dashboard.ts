@@ -77,9 +77,10 @@ export async function getDashboard(headers: Headers, now = new Date()) {
 }
 
 // What is in stock, for the visible Lokasyonlar. Prices and rates are read only for a Finans paneli holder.
-export async function getStockSummary(headers: Headers) {
+// `values: false` skips prices and rates for screens that only show quantities.
+export async function getStockSummary(headers: Headers, { values = true } = {}) {
   const actor = await loadActor(headers);
-  const finance = can(actor, "finance.view");
+  const finance = values && can(actor, "finance.view");
   const [overview, prices, rates] = await Promise.all([
     getOverview(headers, {}),
     finance ? loadPrices() : new Map<string, Price>(),

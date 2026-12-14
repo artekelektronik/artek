@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { CalendarCheck, Inbox, RotateCcw, UserPlus } from "lucide-react";
 import { Button } from "@artek/ui/components/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@artek/ui/components/card";
+import { CardLink, DashCard } from "@/components/dash-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { HorizontalBarChart } from "@/components/horizontal-bar-chart";
 import { NoAccess } from "@/components/no-access";
@@ -22,7 +22,7 @@ export const metadata = { title: "Satış | Artek" };
 const dayText = (iso: string) => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const weekText = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 
-// Satış's own dashboard: what waits today, who to win back, and where Adaylar and Talepler stand; the boards are one click away.
+// Satış dashboard; the boards are one click away.
 export default async function SalesDashboardPage() {
   await connection();
   const requestHeaders = await headers();
@@ -64,152 +64,119 @@ export default async function SalesDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Takipler</CardTitle>
-            <CardDescription>Son 8 hafta, kapatılan öneriler</CardDescription>
-            <CardAction className="flex gap-2">
+        <DashCard
+          title="Takipler"
+          description="Son 8 hafta, kapatılan öneriler"
+          action={
+            <>
               {can(actor, "crm.edit") && (
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/musteriler/sebepler">Sebepler</Link>
-                </Button>
+                <CardLink href="/musteriler/sebepler">Sebepler</CardLink>
               )}
-              <Button asChild variant="outline" size="sm">
-                <Link href="/musteriler/bugun">Takipler</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <FollowUpChart data={weeks} />
-          </CardContent>
-        </Card>
+              <CardLink href="/musteriler/bugun">Takipler</CardLink>
+            </>
+          }
+        >
+          <FollowUpChart data={weeks} />
+        </DashCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Müşteriler önceliğe göre</CardTitle>
-            <CardDescription>Faturalara göre; son fatura {dayText(d.asOf)}</CardDescription>
-            <CardAction>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/musteriler">Müşteriler</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <HorizontalBarChart series={["Müşteri"]} rows={d.priorities.map((p) => ({ label: p.label, values: [p.count] }))} unit="müşteri" className="h-64" />
-          </CardContent>
-        </Card>
+        <DashCard
+          title="Müşteriler önceliğe göre"
+          description={`Faturalara göre; son fatura ${dayText(d.asOf)}`}
+          action={<CardLink href="/musteriler">Müşteriler</CardLink>}
+        >
+          <HorizontalBarChart series={["Müşteri"]} rows={d.priorities.map((p) => ({ label: p.label, values: [p.count] }))} unit="müşteri" className="h-64" />
+        </DashCard>
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardHeader>
-            <CardTitle>Geri kazanılacaklar</CardTitle>
-            <CardDescription>Eskiden düzenli alıp 3 aydır gelmeyenler, en büyükten</CardDescription>
-            <CardAction>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/musteriler">Tümü</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            {d.winBack.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Geri kazanılacak müşteri yok.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Müşteri</TableHead>
-                    <TableHead>Şehir</TableHead>
-                    <TableHead className="text-right">Alım</TableHead>
-                    <TableHead>Son alım</TableHead>
-                    <TableHead className="text-right">Toplam</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {d.winBack.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell>
-                        <Link href={`/musteriler?secili=${c.id}`} className="font-medium underline-offset-4 hover:underline">
-                          {c.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">{c.city || "—"}</TableCell>
-                      <TableCell className="text-muted-foreground text-right tabular-nums">{c.orderDays} kez</TableCell>
-                      <TableCell className="text-muted-foreground tabular-nums">{dayText(c.lastOn)}</TableCell>
-                      <TableCell className="text-right font-medium tabular-nums">{tlShort(c.sales)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Adaylar</CardTitle>
-            <CardDescription>Arşivde olmayanlar, durumuna göre</CardDescription>
-            <CardAction>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/musteriler/adaylar">Tümü</Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-3">
-              {d.leads.map((l) => (
-                <li key={l.status} className="flex flex-col gap-1 text-sm">
-                  <div className="flex justify-between">
-                    <span>{l.label}</span>
-                    <span className="font-medium tabular-nums">{l.count}</span>
-                  </div>
-                  <div className="bg-muted h-1.5 overflow-hidden rounded-full">
-                    <div className="bg-primary h-full rounded-full" style={{ width: `${liveLeads ? (l.count / liveLeads) * 100 : 0}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Yanıt bekleyen talepler</CardTitle>
-          <CardDescription>Sitedeki teklif formundan gelenler</CardDescription>
-          <CardAction>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/musteriler/talepler">Tümü</Link>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          {d.waitingRequests.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Yanıt bekleyen talep yok.</p>
+        <DashCard className="xl:col-span-2"
+          title="Geri kazanılacaklar"
+          description="Eskiden düzenli alıp 3 aydır gelmeyenler, en büyükten"
+          action={<CardLink href="/musteriler">Tümü</CardLink>}
+        >
+          {d.winBack.length === 0 ? (
+            <p className="text-muted-foreground text-sm">Geri kazanılacak müşteri yok.</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kimden</TableHead>
-                  <TableHead>Konu</TableHead>
-                  <TableHead>İletişim</TableHead>
-                  <TableHead>Geldi</TableHead>
+                  <TableHead>Müşteri</TableHead>
+                  <TableHead>Şehir</TableHead>
+                  <TableHead className="text-right">Alım</TableHead>
+                  <TableHead>Son alım</TableHead>
+                  <TableHead className="text-right">Toplam</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {d.waitingRequests.slice(0, 6).map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.name}</TableCell>
-                    <TableCell className="text-muted-foreground max-w-md truncate">{[r.productCode, r.subject ?? r.message].filter(Boolean).join(" · ")}</TableCell>
-                    <TableCell className="text-muted-foreground">{r.contact}</TableCell>
-                    <TableCell className="text-muted-foreground tabular-nums">{formatIstanbulTime(r.createdAt)}</TableCell>
+                {d.winBack.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell>
+                      <Link href={`/musteriler?secili=${c.id}`} className="font-medium underline-offset-4 hover:underline">
+                        {c.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{c.city || "—"}</TableCell>
+                    <TableCell className="text-muted-foreground text-right tabular-nums">{c.orderDays} kez</TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">{dayText(c.lastOn)}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{tlShort(c.sales)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </Card>
+        </DashCard>
+
+        <DashCard
+          title="Adaylar"
+          description="Arşivde olmayanlar, durumuna göre"
+          action={<CardLink href="/musteriler/adaylar">Tümü</CardLink>}
+        >
+          <ul className="flex flex-col gap-3">
+            {d.leads.map((l) => (
+              <li key={l.status} className="flex flex-col gap-1 text-sm">
+                <div className="flex justify-between">
+                  <span>{l.label}</span>
+                  <span className="font-medium tabular-nums">{l.count}</span>
+                </div>
+                <div className="bg-muted h-1.5 overflow-hidden rounded-full">
+                  <div className="bg-primary h-full rounded-full" style={{ width: `${liveLeads ? (l.count / liveLeads) * 100 : 0}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </DashCard>
+      </div>
+
+      <DashCard
+        title="Yanıt bekleyen talepler"
+        description="Sitedeki teklif formundan gelenler"
+        action={<CardLink href="/musteriler/talepler">Tümü</CardLink>}
+      >
+        {d.waitingRequests.length === 0 ? (
+          <p className="text-muted-foreground text-sm">Yanıt bekleyen talep yok.</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Kimden</TableHead>
+                <TableHead>Konu</TableHead>
+                <TableHead>İletişim</TableHead>
+                <TableHead>Geldi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {d.waitingRequests.slice(0, 6).map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{r.name}</TableCell>
+                  <TableCell className="text-muted-foreground max-w-md truncate">{[r.productCode, r.subject ?? r.message].filter(Boolean).join(" · ")}</TableCell>
+                  <TableCell className="text-muted-foreground">{r.contact}</TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">{formatIstanbulTime(r.createdAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </DashCard>
     </PanelShell>
   );
 }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, type Tx } from "../db";
@@ -201,11 +202,12 @@ export async function listProducts(headers: Headers, filters: { archived?: boole
     .orderBy(asc(product.code));
 }
 
-export async function listCategories(headers: Headers) {
+// Once per request: the Stok page and its Mal kabul sheet both ask.
+export const listCategories = cache(async (headers: Headers) => {
   await requirePermission(headers, "products.view");
   const rows = await db.selectDistinct({ category: product.category }).from(product).orderBy(asc(product.category));
   return rows.map((r) => r.category);
-}
+});
 
 export async function getProduct(headers: Headers, id: string) {
   await requirePermission(headers, "products.view");

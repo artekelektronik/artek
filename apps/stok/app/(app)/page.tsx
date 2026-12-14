@@ -1,14 +1,14 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
-import { AlertTriangle, ArrowLeftRight, ChartColumn, Download, MapPin, Package, Plus, TriangleAlert, Wallet } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@artek/ui/components/alert";
+import { ArrowLeftRight, ChartColumn, Download, MapPin, Package, Plus, TriangleAlert, Wallet } from "lucide-react";
 import { Avatar, AvatarFallback } from "@artek/ui/components/avatar";
 import { Button } from "@artek/ui/components/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@artek/ui/components/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { ProductImage } from "@/components/product-image";
 import { StatCard } from "@/components/stat-card";
+import { BelowMinimumList, OpeningAlert } from "@/components/stock-notes";
 import { CategoryBadge, MovementTypeBadge } from "@/components/stock-badges";
 import { getDashboard, getStockSummary } from "@/lib/dashboard";
 import { salesForMonths, tl, tlShort, day, usdShort } from "@/lib/finance";
@@ -56,7 +56,6 @@ export default async function HomePage() {
       throw error;
     }),
   ]);
-  const notOpened = d.lokasyon.filter((l) => !l.openedAt);
   const firstName = actor.name.split(" ")[0];
 
 
@@ -87,21 +86,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {notOpened.length > 0 && (
-        <Alert>
-          <AlertTriangle />
-          <AlertTitle>Açılış sayımı bekleniyor</AlertTitle>
-          <AlertDescription>
-            <p>
-              {notOpened.map((l) => l.name).join(" ve ")} henüz açılmadı; açılış sayımı onaylanana kadar bu Lokasyonda stok hareketi
-              kaydedilemez.
-            </p>
-            <Link href="/stok-girisi" className="text-foreground font-medium underline underline-offset-4">
-              Stok girişine git
-            </Link>
-          </AlertDescription>
-        </Alert>
-      )}
+      <OpeningAlert lokasyon={d.lokasyon} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -376,18 +361,7 @@ export default async function HomePage() {
               <CardDescription>En acilden başlayarak, şirket toplamı / kritik seviye</CardDescription>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y">
-                {d.belowMinimum.slice(0, 8).map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <Link href={`/urunler/${p.id}`} className="min-w-0 truncate underline-offset-4 hover:underline">
-                      <span className="font-mono">{p.code}</span> {p.name}
-                    </Link>
-                    <span className="text-muted-foreground shrink-0 tabular-nums">
-                      <span className="text-destructive font-medium">{displayQuantity(p.total)}</span> / {displayQuantity(p.minLevel)} {unitLabels[p.unit]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <BelowMinimumList rows={d.belowMinimum.slice(0, 8)} />
             </CardContent>
           </Card>
         )}

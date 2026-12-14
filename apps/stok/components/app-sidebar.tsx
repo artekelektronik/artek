@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Bell, Boxes, ChevronRight, Handshake, History, LayoutDashboard, LineChart, MapPin, Users, type LucideIcon } from "lucide-react";
+import { Bell, Boxes, ChevronRight, Handshake, History, LayoutDashboard, LineChart, Users, type LucideIcon } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@artek/ui/components/collapsible";
 import {
   Sidebar,
@@ -21,45 +21,12 @@ import {
   useSidebar,
 } from "@artek/ui/components/sidebar";
 import { NavUser } from "./nav-user";
+import { screens, type Need, type Screen } from "./screens";
 
-// shadcn sidebar-07; `requires` only hides links, the server checks every action.
-type Need = "notifications" | "users" | "finance" | "crm" | "activity";
-// `under`: reached from that screen, not listed; it marks that link while open. `sub`: a small heading inside the section.
-type Screen = { group: string; label: string; href: string; requires?: Need; under?: string; sub?: string };
-const screens: Screen[] = [
-  { group: "Ana sayfa", label: "Ana sayfa", href: "/" },
-  { group: "Stok", label: "Genel bakış", href: "/stok" },
-  { group: "Stok", label: "Ürünler", href: "/urunler" },
-  { group: "Stok", label: "Lokasyonlar", href: "/lokasyonlar", requires: "users" },
-  { group: "Stok", label: "Stok durumu", href: "/stok-durumu", under: "/stok" },
-  { group: "Stok", label: "Stok hareketleri", href: "/hareketler", under: "/stok" },
-  { group: "Stok", label: "Mal kabul", href: "/mal-kabul", under: "/stok" },
-  { group: "Stok", label: "Stok çıkışı", href: "/stok-cikisi", under: "/stok" },
-  { group: "Stok", label: "Transfer", href: "/transfer", under: "/stok" },
-  { group: "Stok", label: "Stok girişi", href: "/stok-girisi", under: "/stok" },
-  { group: "Stok", label: "Sayım", href: "/sayim", under: "/stok" },
-  { group: "Satış", label: "Genel bakış", href: "/satis", requires: "crm" },
-  { group: "Satış", label: "Bugün", href: "/bugun", requires: "crm" },
-  { group: "Satış", label: "Müşteriler", href: "/musteriler", requires: "crm" },
-  { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm", under: "/satis" },
-  { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm", under: "/satis" },
-  { group: "Satış", label: "Talepler", href: "/musteriler/talepler", requires: "crm", under: "/satis" },
-  { group: "Finans", label: "Genel bakış", href: "/finans", requires: "finance" },
-  { group: "Finans", label: "Faturalar", href: "/faturalar", requires: "finance" },
-  { group: "Finans", label: "Fiyat hesapla", href: "/finans/fiyat-hesapla", requires: "finance", sub: "Hesaplama" },
-  { group: "Finans", label: "KDV", href: "/finans/kdv", requires: "finance", sub: "Hesaplama" },
-  { group: "Finans", label: "Tahsilat", href: "/finans/tahsilat", requires: "finance", under: "/finans" },
-  { group: "Finans", label: "Giderler", href: "/finans/giderler", requires: "finance", under: "/finans" },
-  { group: "Finans", label: "Ürün satışları", href: "/finans/urunler", requires: "finance", under: "/finans" },
-  { group: "Finans", label: "Trafo kârlılığı", href: "/finans/trafo", requires: "finance", under: "/finans" },
-  { group: "Finans", label: "Stok değeri", href: "/finans/stok-degeri", requires: "finance", under: "/finans" },
-  { group: "Yönetim", label: "İşlem geçmişi", href: "/islem-gecmisi", requires: "activity" },
-  { group: "Yönetim", label: "Bildirimler", href: "/bildirimler", requires: "notifications" },
-  { group: "Yönetim", label: "Kullanıcılar", href: "/kullanicilar", requires: "users" },
-];
+// shadcn sidebar-07.
 
-// Each section's icon in its own colour, so a section is found by colour before it is read; Yönetim lives in the user menu.
-const icons: Record<string, LucideIcon> = { "Ana sayfa": LayoutDashboard, Stok: Boxes, Satış: Handshake, Finans: LineChart, "İşlem geçmişi": History, Bildirimler: Bell, Kullanıcılar: Users, Lokasyonlar: MapPin };
+const icons: Record<string, LucideIcon> = { Stok: Boxes, Satış: Handshake, Finans: LineChart, "İşlem geçmişi": History, Bildirimler: Bell, Kullanıcılar: Users };
+// Each section's icon in its own colour, found before it is read; Yönetim lives in the user menu.
 const sections = [
   { title: "Stok", color: "text-blue-600 dark:text-blue-400" },
   { title: "Satış", color: "text-green-600 dark:text-green-400" },
@@ -129,7 +96,9 @@ export function AppSidebar({
 function NavSection({ title, color, items, active }: { title: string; color: string; items: Screen[]; active: Screen | undefined }) {
   const { state, setOpen: setSidebarOpen } = useSidebar();
   const here = !!active && items.includes(active);
-  const [open, setOpen] = useState(here);
+  // Follows navigation until the user opens or closes it by hand.
+  const [toggled, setOpen] = useState<boolean | null>(null);
+  const open = toggled ?? here;
   const Icon = icons[title];
   return (
     <Collapsible asChild open={open} onOpenChange={setOpen} className="group/collapsible">
@@ -172,14 +141,11 @@ function NavSection({ title, color, items, active }: { title: string; color: str
 export function useScreenTitle() {
   const pathname = usePathname();
   const screen = current(pathname);
-  // Each section has a Genel bakış; the header names whose.
-  return screen?.label === "Genel bakış" ? `${screen.group} · Genel bakış` : (screen?.label ?? "Artek");
+  return screen?.title ?? screen?.label ?? "Artek";
 }
 
 // The longest matching link wins, so /musteriler/bugun marks Takipler and not Müşteriler.
 function current(pathname: string) {
-  // Yapılamadı sebepleri is opened from Takipler and belongs to it.
-  if (pathname.startsWith("/musteriler/sebepler")) return screens.find((s) => s.href === "/musteriler/bugun");
   return screens
     .filter((s) => (s.href === "/" ? pathname === "/" : pathname === s.href || pathname.startsWith(`${s.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0];

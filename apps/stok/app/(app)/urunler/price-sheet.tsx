@@ -8,41 +8,26 @@ import { Label } from "@artek/ui/components/label";
 import { toastResult } from "@/components/form-status";
 import { FormSheet, SheetActions } from "@/components/form-sheet";
 import { ProductImage } from "@/components/product-image";
+import { currencyLabel } from "@/lib/labels";
 import { savePriceAction } from "./actions";
+import type { PriceInfo } from "./products-table";
 import { suggest, TierBadge, TierLegend, tiers } from "./sale-tiers";
 
-export type PriceTarget = {
-  id: string;
-  name: string;
-  image: string | null;
-  details: string;
-  purchasePrice: string;
-  purchaseCurrency: string;
-  salePriceA: string;
-  salePrice: string;
-  salePriceC: string;
-  saleCurrency: string;
-};
-
-const currencies = [
-  { value: "USD", label: "USD" },
-  { value: "EUR", label: "EUR" },
-  { value: "TRY", label: "TL" },
-];
+export type PriceTarget = { id: string; name: string; image: string | null; details: string } & Omit<PriceInfo, "state">;
 
 function CurrencySelect({ name, defaultValue, label, onChange }: { name: string; defaultValue: string; label: string; onChange: (v: string) => void }) {
   return (
     <select name={name} defaultValue={defaultValue} aria-label={label} onChange={(e) => onChange(e.target.value)} className="border-input bg-background h-9 rounded-md border px-2 text-sm">
-      {currencies.map((c) => (
-        <option key={c.value} value={c.value}>
-          {c.label}
+      {["USD", "EUR", "TRY"].map((c) => (
+        <option key={c} value={c}>
+          {currencyLabel(c)}
         </option>
       ))}
     </select>
   );
 }
 
-// One product's alış and A/B/C satış fiyatı. "Kaydet ve sonraki" walks the list as it is filtered, for entering many in a row.
+// One product's prices; "Kaydet ve sonraki" walks the filtered list.
 export function PriceSheet({ row, next, onOpen, onClose }: { row: PriceTarget; next: PriceTarget | null; onOpen: (id: string) => void; onClose: () => void }) {
   const form = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);

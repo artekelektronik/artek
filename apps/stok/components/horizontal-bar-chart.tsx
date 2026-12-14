@@ -1,8 +1,7 @@
 "use client";
 
 import { EvilBarChart } from "@/components/evilcharts/charts/recharts-bar-chart";
-
-const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+import { chartColors as colors } from "@/components/panel";
 
 // One bar per row, one stacked colour per series; `rows[n].values` follow `series`' order.
 export function HorizontalBarChart({ series, rows, unit, className = "h-80" }: { series: string[]; rows: { label: string; values: number[] }[]; unit: string; className?: string }) {

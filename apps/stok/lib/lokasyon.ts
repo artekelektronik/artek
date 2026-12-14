@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cache } from "react";
 import { db } from "../db";
 import { appSetting, lokasyon } from "../db/schema";
-import { isUniqueViolation, parseInput, UserError } from "./errors";
+import { isForeignKeyViolation, isUniqueViolation, parseInput, UserError } from "./errors";
 import { requirePermission } from "./guard";
 
 // Once per request: several loaders on one page ask for it.
@@ -57,7 +57,7 @@ export async function renameLokasyon(headers: Headers, id: string, input: { name
   }
 }
 
-// Only a Lokasyon nothing ever happened in: unopened, not the default, and no row anywhere points at it (the database refuses that too).
+// Only an unopened, non-default Lokasyon nothing references (the foreign keys enforce the last).
 export async function deleteLokasyon(headers: Headers, id: string) {
   await requirePermission(headers, "users.manage");
   const [place] = await db.select().from(lokasyon).where(eq(lokasyon.id, id));
@@ -67,8 +67,7 @@ export async function deleteLokasyon(headers: Headers, id: string) {
   try {
     await db.delete(lokasyon).where(eq(lokasyon.id, id));
   } catch (error) {
-    const pg = (error as { cause?: { code?: string } }).cause ?? (error as { code?: string });
-    if (pg?.code === "23503") throw new UserError("Bu Lokasyona bağlı kayıtlar var (kullanıcı yetkisi, raf, sayım…); silinemez.");
+    if (isForeignKeyViolation(error)) throw new UserError("Bu Lokasyona bağlı kayıtlar var (kullanıcı yetkisi, raf, sayım…); silinemez.");
     throw error;
   }
 }
