@@ -71,7 +71,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <StatCard label="Bekleyen tahsilat" value={tlShort(owed)} note={`${open.length} satış, tüm zamanlar · KDV dahil`} icon={Clock} href="/finans/tahsilat" />
         <StatCard label="KDV" value={tlShort(vat.payable)} note={vat.payable < 0 ? "Seçilen tarihlerde devreden" : "Seçilen tarihlerde ödenecek (tahmin)"} icon={Landmark} href="/finans/kdv" />
         <StatCard label="Stok değeri" value={tlShort(stock.overall.sale)} note={`B fiyatıyla · ${stock.overall.saleCounted} / ${stock.overall.products} üründe fiyat var`} icon={Package} href="/finans/stok-degeri" />
-        <StatCard label="Fiyatı eksik" value={unpriced.toLocaleString("tr-TR")} note="satış fiyatı girilmemiş ürün" icon={Tag} href="/finans/fiyatlar" />
+        <StatCard label="Fiyatı eksik" value={unpriced.toLocaleString("tr-TR")} note="satış fiyatı girilmemiş ürün" icon={Tag} href="/urunler?fiyat=yok,satis_eksik" />
       </div>
       <nav aria-label="Raporlar" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground mr-1">Raporlar:</span>

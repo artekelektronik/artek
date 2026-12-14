@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
 import { text } from "@/lib/form-data";
+import { savePrices } from "@/lib/prices";
 import { archiveProduct, createProduct, getProduct, quickAddProduct, restoreProduct, setShowOnSite, updateProduct, type ProductInput } from "@/lib/products";
 
 function lines(value: FormDataEntryValue | null) {
@@ -58,7 +59,7 @@ export async function updateProductAction(id: string, _previous: ActionState, fo
   const state = await runAction(async () => updateProduct(await headers(), id, productFrom(formData)));
   revalidatePath(`/urunler/${id}`);
   revalidatePath("/urunler");
-  revalidatePath("/finans/fiyatlar");
+  revalidatePath("/finans/stok-degeri");
   return state;
 }
 
@@ -97,4 +98,26 @@ export async function quickAddProductAction(formData: FormData): Promise<ActionS
   revalidatePath("/faturalar");
   revalidatePath("/urunler");
   return { ...state, id };
+}
+
+// One product's prices, from the price sheet on Ürünler.
+export async function savePriceAction(productId: string, formData: FormData): Promise<ActionState> {
+  const field = (name: string) => text(formData, `${name}:${productId}`);
+  const state = await runAction(async () =>
+    savePrices(await headers(), [
+      {
+        productId,
+        purchasePrice: field("alis"),
+        purchaseCurrency: field("alisPara") as "TRY" | "USD" | "EUR",
+        salePriceA: field("satisA"),
+        salePrice: field("satis"),
+        salePriceC: field("satisC"),
+        saleCurrency: field("satisPara") as "TRY" | "USD" | "EUR",
+      },
+    ]),
+  );
+  revalidatePath("/urunler");
+  revalidatePath("/finans", "layout");
+  revalidatePath("/");
+  return state;
 }

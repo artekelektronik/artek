@@ -8,9 +8,21 @@ import { Label } from "@artek/ui/components/label";
 import { toastResult } from "@/components/form-status";
 import { FormSheet, SheetActions } from "@/components/form-sheet";
 import { ProductImage } from "@/components/product-image";
-import { savePricesAction } from "./actions";
-import type { PriceRow } from "./prices-table";
+import { savePriceAction } from "./actions";
 import { suggest, TierBadge, TierLegend, tiers } from "./sale-tiers";
+
+export type PriceTarget = {
+  id: string;
+  name: string;
+  image: string | null;
+  details: string;
+  purchasePrice: string;
+  purchaseCurrency: string;
+  salePriceA: string;
+  salePrice: string;
+  salePriceC: string;
+  saleCurrency: string;
+};
 
 const currencies = [
   { value: "USD", label: "USD" },
@@ -31,7 +43,7 @@ function CurrencySelect({ name, defaultValue, label, onChange }: { name: string;
 }
 
 // One product's alış and A/B/C satış fiyatı. "Kaydet ve sonraki" walks the list as it is filtered, for entering many in a row.
-export function PriceSheet({ row, next, onOpen, onClose }: { row: PriceRow; next: PriceRow | null; onOpen: (id: string) => void; onClose: () => void }) {
+export function PriceSheet({ row, next, onOpen, onClose }: { row: PriceTarget; next: PriceTarget | null; onOpen: (id: string) => void; onClose: () => void }) {
   const form = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);
   const [alis, setAlis] = useState(row.purchasePrice);
@@ -41,10 +53,8 @@ export function PriceSheet({ row, next, onOpen, onClose }: { row: PriceRow; next
   const hints = tiers.map((tier) => (alisPara === satisPara ? suggest(alis, tier) : ""));
 
   async function save(then: "close" | "next") {
-    const data = new FormData(form.current!);
-    data.append("productId", row.id);
     setPending(true);
-    const result = await savePricesAction(undefined, data);
+    const result = await savePriceAction(row.id, new FormData(form.current!));
     setPending(false);
     if (!toastResult(result, "Fiyat kaydedildi.")) return;
     if (then === "next" && next) onOpen(next.id);
@@ -59,7 +69,7 @@ export function PriceSheet({ row, next, onOpen, onClose }: { row: PriceRow; next
   }
 
   return (
-    <FormSheet open onOpenChange={(open) => !open && onClose()} title={row.name} description={`${row.details} · Stok ${row.stock} · ${row.where}`}>
+    <FormSheet open onOpenChange={(open) => !open && onClose()} title={row.name} description={row.details}>
       <form
         ref={form}
         className="flex min-h-full flex-col gap-5"

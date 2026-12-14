@@ -7,11 +7,28 @@ import { below } from "@/lib/kritik-seviye";
 import { listLokasyon } from "@/lib/lokasyon";
 import { getOverview } from "@/lib/overview";
 import { can } from "@/lib/permissions";
+import { loadPrices } from "@/lib/prices";
 import { listCategories, listProducts } from "@/lib/products";
+import { displayPrice } from "@/lib/stock-value";
 import { ProductSheet } from "./product-sheet";
-import { ProductsTable, type ProductRow, type ProductStatus } from "./products-table";
+import { ProductsTable, type PriceState, type ProductRow, type ProductStatus } from "./products-table";
 
 export const metadata = { title: "Ürünler | Artek" };
+
+function priceInfo(p: Awaited<ReturnType<typeof loadPrices>> extends Map<string, infer V> ? V | undefined : never) {
+  const purchase = Boolean(p?.purchasePrice);
+  const sale = Boolean(p?.salePriceA && p.salePrice && p.salePriceC);
+  const state: PriceState = purchase && sale ? "tamam" : !purchase && !sale ? "yok" : purchase ? "satis_eksik" : "alis_eksik";
+  return {
+    state,
+    purchasePrice: displayPrice(p?.purchasePrice ?? null),
+    purchaseCurrency: p?.purchaseCurrency ?? "USD",
+    salePriceA: displayPrice(p?.salePriceA ?? null),
+    salePrice: displayPrice(p?.salePrice ?? null),
+    salePriceC: displayPrice(p?.salePriceC ?? null),
+    saleCurrency: p?.saleCurrency ?? "USD",
+  };
+}
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ arsiv?: string }> }) {
   const { arsiv } = await searchParams;
@@ -25,6 +42,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     archived ? null : getOverview(requestHeaders, {}),
     listLokasyon(),
   ]);
+  // Prices only for the Finans paneli, and only on active products.
+  const prices = !archived && can(actor, "finance.view") ? await loadPrices() : null;
   const stockOf = new Map(overview?.rows.map((r) => [r.id, r]));
   const comparesMinimum = overview?.canFilterBelowMinimum ?? false;
 
@@ -61,6 +80,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       inTransit: stock?.inTransit ?? "0",
       total,
       status,
+      price: prices ? priceInfo(prices.get(p.id)) : null,
     };
   });
 
@@ -69,7 +89,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{archived ? "Arşivdeki ürünler" : "Ürünler"}</h1>
-          <p className="text-muted-foreground text-sm">Stok durumu, görseller ve sitede gösterilenler tek yerde.</p>
+          <p className="text-muted-foreground text-sm">Stok durumu, fiyatlar, görseller ve sitede gösterilenler tek yerde.</p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost">
@@ -97,6 +117,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         canManage={can(actor, "products.manage")}
         comparesMinimum={comparesMinimum}
         archived={archived}
+        canEditPrices={!archived && can(actor, "finance.edit")}
       />
     </div>
   );

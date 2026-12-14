@@ -153,7 +153,7 @@ export function QuoteForm({ products, recipes, labor: usual, hourlyRate, rates, 
             {cost.missing > 0 && (
               <p role="status" className="text-xs text-amber-700 dark:text-amber-400">
                 {cost.missing} malzemenin alış fiyatı {rates ? "yok" : "yok ya da kur alınamadı"}; maliyete katılmadı, sonuç eksik.{" "}
-                <Link href="/finans/fiyatlar" className="underline underline-offset-4">
+                <Link href="/urunler?fiyat=yok,alis_eksik" className="underline underline-offset-4">
                   Fiyatlar
                 </Link>
               </p>

@@ -5,20 +5,12 @@ import { logActivity } from "./activity";
 import { currency, product, productPrice } from "../db/schema";
 import { parseInput, UserError } from "./errors";
 import { requirePermission } from "./guard";
-import { getOverview } from "./overview";
 import { parsePrice, type Price } from "./stock-value";
 
 // Unchecked: for callers that already checked finance.view.
 export async function loadPrices() {
   const rows = await db.select().from(productPrice);
   return new Map(rows.map((r) => [r.productId, r]));
-}
-
-// Every active product with its stock and prices, for the Fiyatlar screen.
-export async function listPrices(headers: Headers) {
-  await requirePermission(headers, "finance.view");
-  const [overview, prices] = await Promise.all([getOverview(headers, {}), loadPrices()]);
-  return { rows: overview.rows, lokasyon: overview.lokasyon, prices };
 }
 
 const priceLines = z.array(

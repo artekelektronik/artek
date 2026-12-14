@@ -51,7 +51,7 @@ export default async function StockValuePage({ searchParams }: { searchParams: P
             value={s.overall[b.counted] ? money.full(shown(s.overall[b.key])) : "—"}
             note={`${s.overall[b.counted]} / ${s.overall.products} üründe fiyat var`}
             icon={b.icon}
-            href="/finans/fiyatlar"
+            href="/urunler"
           />
         ))}
       </div>

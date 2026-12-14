@@ -82,7 +82,7 @@ export function UncostedLines({ lines }: { lines: Uncosted[] }) {
         <CardTitle>Maliyeti bilinmeyen satırlar ({sorted.length})</CardTitle>
         <CardDescription>
           Alış fiyatı girilince ya da fatura satırı bir ürüne bağlanınca brüt kâra katılır.{" "}
-          <Link href="/finans/fiyatlar" className="text-foreground underline underline-offset-4">
+          <Link href="/urunler?fiyat=yok,alis_eksik" className="text-foreground underline underline-offset-4">
             Alış fiyatlarını gir
           </Link>
         </CardDescription>
