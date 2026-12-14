@@ -4,6 +4,7 @@ import path from "path";
 const nextConfig: NextConfig = {
   transpilePackages: ["@artek/ui", "@artek/catalog"],
   experimental: {
+    agentUpgrade: "security",
     // 30 s client cache; revalidatePath in actions clears it.
     staleTimes: { dynamic: 30 },
   },
