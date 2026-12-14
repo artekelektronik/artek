@@ -24,17 +24,19 @@ import { NavUser } from "./nav-user";
 
 // shadcn sidebar-07; `requires` only hides links, the server checks every action.
 type Need = "notifications" | "users" | "finance" | "crm" | "activity";
-type Screen = { group: string; label: string; href: string; requires?: Need };
+// `under`: reached from that screen, not listed; it marks that link while open.
+type Screen = { group: string; label: string; href: string; requires?: Need; under?: string };
 const screens: Screen[] = [
   { group: "Ana sayfa", label: "Ana sayfa", href: "/" },
-  { group: "Stok", label: "Stok durumu", href: "/stok-durumu" },
-  { group: "Stok", label: "Stok hareketleri", href: "/hareketler" },
-  { group: "Stok", label: "Mal kabul", href: "/mal-kabul" },
-  { group: "Stok", label: "Stok çıkışı", href: "/stok-cikisi" },
-  { group: "Stok", label: "Transfer", href: "/transfer" },
-  { group: "Stok", label: "Stok girişi", href: "/stok-girisi" },
-  { group: "Stok", label: "Sayım", href: "/sayim" },
+  { group: "Stok", label: "Genel bakış", href: "/stok" },
   { group: "Stok", label: "Ürünler", href: "/urunler" },
+  { group: "Stok", label: "Stok durumu", href: "/stok-durumu", under: "/stok" },
+  { group: "Stok", label: "Stok hareketleri", href: "/hareketler", under: "/stok" },
+  { group: "Stok", label: "Mal kabul", href: "/mal-kabul", under: "/stok" },
+  { group: "Stok", label: "Stok çıkışı", href: "/stok-cikisi", under: "/stok" },
+  { group: "Stok", label: "Transfer", href: "/transfer", under: "/stok" },
+  { group: "Stok", label: "Stok girişi", href: "/stok-girisi", under: "/stok" },
+  { group: "Stok", label: "Sayım", href: "/sayim", under: "/stok" },
   { group: "Satış", label: "Bugün", href: "/bugun", requires: "crm" },
   { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm" },
   { group: "Satış", label: "Müşteriler", href: "/musteriler", requires: "crm" },
@@ -73,8 +75,9 @@ export function AppSidebar({
   allowed: Record<Need, boolean>;
 }) {
   const pathname = usePathname();
-  const active = current(pathname);
-  const visible = screens.filter((s) => !s.requires || allowed[s.requires]);
+  const here = current(pathname);
+  const active = here?.under ? screens.find((s) => s.href === here.under) : here;
+  const visible = screens.filter((s) => !s.under && (!s.requires || allowed[s.requires]));
   const admin = visible.filter((s) => s.group === "Yönetim").map((s) => ({ ...s, icon: icons[s.label] }));
 
   return (

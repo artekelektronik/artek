@@ -1,4 +1,5 @@
 import { asc, inArray, isNull } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "../db";
 import { product, stock } from "../db/schema";
 import { defaultFirst, defaultLokasyonId, listLokasyon } from "./lokasyon";
@@ -11,8 +12,9 @@ export async function lokasyonFor(actor: Actor, action: Action) {
   return defaultFirst(places, preferred).filter((l) => can(actor, action, l.id));
 }
 
-export function activeProducts() {
-  return db
+// Once per request: a page with several forms asks for it more than once.
+export const activeProducts = cache(() =>
+  db
     .select({
       id: product.id,
       code: product.code,
@@ -24,8 +26,8 @@ export function activeProducts() {
     })
     .from(product)
     .where(isNull(product.archivedAt))
-    .orderBy(asc(product.code));
-}
+    .orderBy(asc(product.code)),
+);
 
 // What can be taken right now: Lokasyon id → product id → available quantity. Only pass Lokasyon the user may act at.
 export async function availableByLokasyon(lokasyonIds: string[]) {
