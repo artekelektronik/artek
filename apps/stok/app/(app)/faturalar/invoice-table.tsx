@@ -177,16 +177,16 @@ export function InvoiceTable({ rows: all, linkCustomers, canEdit }: { rows: Invo
   );
 }
 
-// Faturalı and proforma sales over the filtered rows: confirmed (delivered) sales, iade left out.
+// Faturalı and proforma sales over the filtered rows: confirmed (delivered) sales, iade left out; what still waits for Onay is shown under it, so 0 doesn't look like lost data.
 function SalesLabels({ table }: { table: ReactTable<DataTableFeatures, InvoiceRow, unknown> }) {
   return (
     <FilteredRows table={table}>
       {(shown) => {
-        const sold = shown.filter((r) => r.status === "onaylandi" && r.type !== "IADE");
+        const sales = shown.filter((r) => r.type !== "IADE");
         const kinds = [
-          { label: "Faturalı satış", rows: sold.filter((r) => r.scenario !== proformaScenario) },
-          { label: "Proforma satış", rows: sold.filter((r) => r.scenario === proformaScenario) },
-        ];
+          { label: "Faturalı satış", all: sales.filter((r) => r.scenario !== proformaScenario) },
+          { label: "Proforma satış", all: sales.filter((r) => r.scenario === proformaScenario) },
+        ].map((k) => ({ ...k, rows: k.all.filter((r) => r.status === "onaylandi"), waiting: k.all.filter((r) => r.status !== "onaylandi") }));
         return (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {kinds.map((k) => (
@@ -196,6 +196,11 @@ function SalesLabels({ table }: { table: ReactTable<DataTableFeatures, InvoiceRo
                 <span className="text-muted-foreground text-xs tabular-nums">
                   KDV hariç · {tl(k.rows.reduce((t, r) => t + Number(r.totalAmount), 0))} KDV dahil · {k.rows.length.toLocaleString("tr-TR")} satış
                 </span>
+                {k.waiting.length > 0 && (
+                  <span className="text-xs text-amber-700 tabular-nums dark:text-amber-400">
+                    Onay bekleyen: {tl(k.waiting.reduce((t, r) => t + Number(r.netAmount), 0))} KDV hariç · {k.waiting.length.toLocaleString("tr-TR")} fatura; onaylanınca satışa eklenir
+                  </span>
+                )}
               </div>
             ))}
           </div>
