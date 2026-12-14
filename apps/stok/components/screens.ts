@@ -30,6 +30,7 @@ export const screens: Screen[] = [
   { group: "Satış", label: "Yapılamadı sebepleri", href: "/musteriler/sebepler", requires: "crm", under: "/satis" },
   { group: "Finans", label: "Genel bakış", title: "Finans · Genel bakış", href: "/finans", requires: "finance" },
   { group: "Finans", label: "Faturalar", href: "/faturalar", requires: "finance" },
+  { group: "Finans", label: "Hedefler", href: "/finans/hedefler", requires: "finance" },
   { group: "Finans", label: "Fiyat hesapla", href: "/finans/fiyat-hesapla", requires: "finance", sub: "Hesaplama" },
   { group: "Finans", label: "KDV", href: "/finans/kdv", requires: "finance", sub: "Hesaplama" },
   { group: "Finans", label: "Tahsilat", href: "/finans/tahsilat", requires: "finance", under: "/finans" },

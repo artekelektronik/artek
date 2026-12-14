@@ -8,15 +8,17 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { ProductImage } from "@/components/product-image";
 import { StatCard } from "@/components/stat-card";
+import { GoalOverview } from "@/components/goal-overview";
 import { BelowMinimumList, OpeningAlert } from "@/components/stock-notes";
 import { CategoryBadge, MovementTypeBadge } from "@/components/stock-badges";
 import { getDashboard, getStockSummary } from "@/lib/dashboard";
-import { salesForMonths, tl, tlShort, day, usdShort } from "@/lib/finance";
+import { day, tl, tlShort, usdShort } from "@/lib/finance";
+import { getGoalBoard } from "@/lib/goals";
 import { Forbidden, loadActor } from "@/lib/guard";
 import { displayQuantity, formatDateTime, movementTypeLabels } from "@/lib/labels";
 import { unitLabels, type Unit } from "@/lib/quantity";
 import { getWeekStockOuts, perUnitText } from "@/lib/stock-out-report";
-import { addDays, formatIstanbulTime, istanbulDate } from "@/lib/time";
+import { formatIstanbulTime, istanbulDate } from "@/lib/time";
 import { MovementChart } from "./movement-chart";
 
 export const metadata = { title: "Ana sayfa | Artek" };
@@ -43,15 +45,15 @@ export default async function HomePage() {
   await connection();
   const requestHeaders = await headers();
   const now = new Date();
-  const thisMonth = istanbulDate(now).slice(0, 7);
-  const lastMonth = addDays(`${thisMonth}-01`, -1).slice(0, 7);
-  const [actor, d, s, week, sales] = await Promise.all([
+  const today = istanbulDate(now);
+  const thisMonth = today.slice(0, 7);
+  const [actor, d, s, week, goals] = await Promise.all([
     loadActor(requestHeaders),
     getDashboard(requestHeaders),
     getStockSummary(requestHeaders),
     getWeekStockOuts(requestHeaders),
     // null without finance.view
-    salesForMonths(requestHeaders, thisMonth, lastMonth).catch((error) => {
+    getGoalBoard(requestHeaders, today.slice(0, 4), today).catch((error) => {
       if (error instanceof Forbidden) return null;
       throw error;
     }),
@@ -88,6 +90,8 @@ export default async function HomePage() {
 
       <OpeningAlert lokasyon={d.lokasyon} />
 
+      {goals && <GoalOverview board={goals} />}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           icon={Package}
@@ -116,13 +120,7 @@ export default async function HomePage() {
               note={[s.rates && o.purchaseCounted ? usdShort(o.purchase / s.rates.USD) : null, "A / B / C fiyatlarıyla gör"].filter(Boolean).join(" · ")}
               href="/finans/stok-degeri"
             />
-            <StatCard
-              icon={ChartColumn}
-              label="Bu ay satış"
-              value={tlShort(sales?.thisMonth ?? 0)}
-              note={`Geçen ay: ${tlShort(sales?.lastMonth ?? 0)}${sales?.asOf ? ` · Son fatura ${day(sales.asOf)}` : ""}`}
-              href="/finans"
-            />
+            <StatCard icon={ArrowLeftRight} label="Yoldaki transfer" value={String(d.transfersOnTheWay)} note={`${d.openCounts} açık sayım`} href="/transfer" />
           </>
         ) : (
           <>

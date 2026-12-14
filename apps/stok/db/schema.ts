@@ -988,3 +988,34 @@ export const exchangeRate = pgTable("exchange_rate", {
   eur: numeric("eur", { precision: 12, scale: 4 }).notNull(),
   bulletinOn: date("bulletin_on", { mode: "string" }).notNull(), // the bulletin it came from
 });
+
+// Hedefler: one month's goals, set in Finans. An empty field is no goal for that metric.
+export const monthlyGoal = pgTable("monthly_goal", {
+  month: text("month").primaryKey(), // YYYY-MM
+  revenue: numeric("revenue", { precision: 14, scale: 2 }), // Ciro, TL KDV hariç
+  coverage: numeric("coverage", { precision: 5, scale: 2 }), // Ciro ÷ Gider, e.g. 1.5
+  growth: numeric("growth", { precision: 6, scale: 2 }), // % Ciro over the month before
+  margin: numeric("margin", { precision: 5, scale: 2 }), // % Brüt kâr of confirmed sales
+  receivables: numeric("receivables", { precision: 14, scale: 2 }), // the most Bekleyen tahsilat, TL
+  trafoUnits: integer("trafo_units"), // Özel trafo sold
+  updatedBy: text("updated_by")
+    .notNull()
+    .references(() => user.id),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Kredi: a bank loan Artek pays off; its balance is kept up to date by hand.
+export const loan = pgTable("loan", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  bank: text("bank").notNull(),
+  description: text("description").notNull().default(""),
+  balance: numeric("balance", { precision: 14, scale: 2 }).notNull(), // kalan anapara, TL
+  annualRate: numeric("annual_rate", { precision: 6, scale: 2 }).notNull(), // yıllık faiz, %
+  monthlyPayment: numeric("monthly_payment", { precision: 14, scale: 2 }).notNull(),
+  endsOn: date("ends_on", { mode: "string" }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  createdBy: text("created_by")
+    .notNull()
+    .references(() => user.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
