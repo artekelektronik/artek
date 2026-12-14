@@ -38,11 +38,12 @@ const screens: Screen[] = [
   { group: "Stok", label: "Transfer", href: "/transfer", under: "/stok" },
   { group: "Stok", label: "Stok girişi", href: "/stok-girisi", under: "/stok" },
   { group: "Stok", label: "Sayım", href: "/sayim", under: "/stok" },
+  { group: "Satış", label: "Genel bakış", href: "/satis", requires: "crm" },
   { group: "Satış", label: "Bugün", href: "/bugun", requires: "crm" },
-  { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm" },
   { group: "Satış", label: "Müşteriler", href: "/musteriler", requires: "crm" },
-  { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm" },
-  { group: "Satış", label: "Talepler", href: "/musteriler/talepler", requires: "crm" },
+  { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm", under: "/satis" },
+  { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm", under: "/satis" },
+  { group: "Satış", label: "Talepler", href: "/musteriler/talepler", requires: "crm", under: "/satis" },
   { group: "Finans", label: "Finansal özet", href: "/finans", requires: "finance" },
   { group: "Finans", label: "Ürün satışları", href: "/finans/urunler", requires: "finance" },
   { group: "Finans", label: "Trafo kârlılığı", href: "/finans/trafo", requires: "finance" },
@@ -170,7 +171,9 @@ function NavSection({ title, color, items, active }: { title: string; color: str
 
 export function useScreenTitle() {
   const pathname = usePathname();
-  return current(pathname)?.label ?? "Artek";
+  const screen = current(pathname);
+  // Each section has a Genel bakış; the header names whose.
+  return screen?.label === "Genel bakış" ? `${screen.group} · Genel bakış` : (screen?.label ?? "Artek");
 }
 
 // The longest matching link wins, so /musteriler/bugun marks Takipler and not Müşteriler.

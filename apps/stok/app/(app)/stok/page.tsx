@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@artek/ui/components/alert"
 import { Button } from "@artek/ui/components/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@artek/ui/components/card";
+import { HorizontalBarChart } from "@/components/horizontal-bar-chart";
 import { PanelShell } from "@/components/panel";
 import { StatCard } from "@/components/stat-card";
 import { MovementTypeBadge } from "@/components/stock-badges";
@@ -20,7 +21,6 @@ import { ReceiptSheet } from "../mal-kabul/receipt-sheet";
 import { MovementChart } from "../movement-chart";
 import { StockOutSheet } from "../stok-cikisi/stock-out-sheet";
 import { TransferSheet } from "../transfer/transfer-sheet";
-import { CategoryChart } from "./category-chart";
 import { CountDialog } from "./count-dialog";
 
 export const metadata = { title: "Stok | Artek" };
@@ -39,8 +39,8 @@ export default async function StockDashboardPage() {
   const notOpened = d.lokasyon.filter((l) => !l.openedAt);
   const adet = (units: (typeof s.categories)[number]["units"], id: string) => Number(units.find((u) => u.unit === "adet")?.physical[id] ?? 0);
   const byCategory = s.categories
-    .map((c) => ({ category: c.category, quantities: s.lokasyon.map((l) => adet(c.units, l.id)) }))
-    .filter((c) => c.quantities.some((q) => q > 0));
+    .map((c) => ({ label: c.category, values: s.lokasyon.map((l) => adet(c.units, l.id)) }))
+    .filter((c) => c.values.some((q) => q > 0));
 
   return (
     <PanelShell
@@ -126,7 +126,7 @@ export default async function StockDashboardPage() {
             </CardAction>
           </CardHeader>
           <CardContent>
-            {byCategory.length === 0 ? <p className="text-muted-foreground text-sm">Henüz stok yok.</p> : <CategoryChart lokasyon={s.lokasyon.map((l) => l.name)} rows={byCategory} />}
+            {byCategory.length === 0 ? <p className="text-muted-foreground text-sm">Henüz stok yok.</p> : <HorizontalBarChart series={s.lokasyon.map((l) => l.name)} rows={byCategory} unit="adet" />}
           </CardContent>
         </Card>
       </div>
