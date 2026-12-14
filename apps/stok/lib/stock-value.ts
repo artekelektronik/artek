@@ -9,6 +9,20 @@ export type Currency = (typeof currency.enumValues)[number];
 // salePrice is B (Normal); salePriceA is A (Toptan), the lowest, and salePriceC is C (Perakende), all in saleCurrency.
 export type Price = { purchasePrice: string | null; purchaseCurrency: Currency; salePrice: string | null; salePriceA?: string | null; salePriceC?: string | null; saleCurrency: Currency };
 
+type PriceFields = { purchasePrice: string | null; salePriceA?: string | null; salePrice: string | null; salePriceC?: string | null };
+export type PriceState = "yok" | "alis_eksik" | "satis_eksik" | "tamam";
+
+// A sale price is complete only with all of A, B and C.
+export function priceState(p: PriceFields | undefined): PriceState {
+  const purchase = Boolean(p?.purchasePrice);
+  const sale = Boolean(p?.salePriceA && p.salePrice && p.salePriceC);
+  return purchase && sale ? "tamam" : !purchase && !sale ? "yok" : purchase ? "satis_eksik" : "alis_eksik";
+}
+
+// What /urunler?fiyat=yok,satis_eksik lists, among the given products.
+export const missingSalePrice = (productIds: string[], prices: Map<string, PriceFields>) =>
+  productIds.filter((id) => ["yok", "satis_eksik"].includes(priceState(prices.get(id)))).length;
+
 // Empty is no price. "12,50", "12.50" and "1.234,50" are all accepted; returns the string the numeric column stores.
 export function parsePrice(raw: string): string | null {
   if (!raw.trim()) return null;

@@ -25,14 +25,14 @@ import { ProductImage } from "@/components/product-image";
 import { currencyLabel, displayQuantity } from "@/lib/labels";
 import { unitLabels, type Unit } from "@/lib/quantity";
 import { archiveProductAction, restoreProductAction, setShowOnSiteAction } from "./actions";
+import type { PriceState } from "@/lib/stock-value";
 import { PriceSheet } from "./price-sheet";
 import { ProductSheet } from "./product-sheet";
 import { TierBadge, tiers } from "./sale-tiers";
 
 export type ProductStatus = "stokta" | "kritik" | "yok" | "arsiv";
 
-export const priceStates = { yok: "Fiyat yok", alis_eksik: "Alış eksik", satis_eksik: "Satış eksik", tamam: "Tamam" } as const;
-export type PriceState = keyof typeof priceStates;
+export const priceStates: Record<PriceState, string> = { yok: "Fiyat yok", alis_eksik: "Alış eksik", satis_eksik: "Satış eksik", tamam: "Tamam" };
 // Shown only to the Finans paneli; null for everyone else.
 export type PriceInfo = {
   state: PriceState;
