@@ -24,8 +24,8 @@ import { NavUser } from "./nav-user";
 
 // shadcn sidebar-07; `requires` only hides links, the server checks every action.
 type Need = "notifications" | "users" | "finance" | "crm" | "activity";
-// `under`: reached from that screen, not listed; it marks that link while open.
-type Screen = { group: string; label: string; href: string; requires?: Need; under?: string };
+// `under`: reached from that screen, not listed; it marks that link while open. `sub`: a small heading inside the section.
+type Screen = { group: string; label: string; href: string; requires?: Need; under?: string; sub?: string };
 const screens: Screen[] = [
   { group: "Ana sayfa", label: "Ana sayfa", href: "/" },
   { group: "Stok", label: "Genel bakış", href: "/stok" },
@@ -44,16 +44,16 @@ const screens: Screen[] = [
   { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm", under: "/satis" },
   { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm", under: "/satis" },
   { group: "Satış", label: "Talepler", href: "/musteriler/talepler", requires: "crm", under: "/satis" },
-  { group: "Finans", label: "Finansal özet", href: "/finans", requires: "finance" },
-  { group: "Finans", label: "Ürün satışları", href: "/finans/urunler", requires: "finance" },
-  { group: "Finans", label: "Trafo kârlılığı", href: "/finans/trafo", requires: "finance" },
-  { group: "Finans", label: "Stok değeri", href: "/finans/stok-degeri", requires: "finance" },
-  { group: "Finans", label: "Fiyatlar", href: "/finans/fiyatlar", requires: "finance" },
-  { group: "Finans", label: "Fiyat hesapla", href: "/finans/fiyat-hesapla", requires: "finance" },
+  { group: "Finans", label: "Genel bakış", href: "/finans", requires: "finance" },
   { group: "Finans", label: "Faturalar", href: "/faturalar", requires: "finance" },
-  { group: "Finans", label: "Tahsilat", href: "/finans/tahsilat", requires: "finance" },
-  { group: "Finans", label: "Giderler", href: "/finans/giderler", requires: "finance" },
-  { group: "Finans", label: "KDV", href: "/finans/kdv", requires: "finance" },
+  { group: "Finans", label: "Fiyatlar", href: "/finans/fiyatlar", requires: "finance" },
+  { group: "Finans", label: "Fiyat hesapla", href: "/finans/fiyat-hesapla", requires: "finance", sub: "Hesaplama" },
+  { group: "Finans", label: "KDV", href: "/finans/kdv", requires: "finance", sub: "Hesaplama" },
+  { group: "Finans", label: "Tahsilat", href: "/finans/tahsilat", requires: "finance", under: "/finans" },
+  { group: "Finans", label: "Giderler", href: "/finans/giderler", requires: "finance", under: "/finans" },
+  { group: "Finans", label: "Ürün satışları", href: "/finans/urunler", requires: "finance", under: "/finans" },
+  { group: "Finans", label: "Trafo kârlılığı", href: "/finans/trafo", requires: "finance", under: "/finans" },
+  { group: "Finans", label: "Stok değeri", href: "/finans/stok-degeri", requires: "finance", under: "/finans" },
   { group: "Yönetim", label: "İşlem geçmişi", href: "/islem-gecmisi", requires: "activity" },
   { group: "Yönetim", label: "Bildirimler", href: "/bildirimler", requires: "notifications" },
   { group: "Yönetim", label: "Kullanıcılar", href: "/kullanicilar", requires: "users" },
@@ -153,8 +153,9 @@ function NavSection({ title, color, items, active }: { title: string; color: str
         </CollapsibleTrigger>
         <CollapsibleContent>
           <SidebarMenuSub>
-            {items.map((s) => (
+            {items.map((s, i) => (
               <SidebarMenuSubItem key={s.href}>
+                {s.sub && s.sub !== items[i - 1]?.sub && <span className="text-muted-foreground block px-2 pt-2 pb-1 text-xs">{s.sub}</span>}
                 <SidebarMenuSubButton asChild isActive={s === active}>
                   <Link href={s.href}>
                     <span>{s.label}</span>

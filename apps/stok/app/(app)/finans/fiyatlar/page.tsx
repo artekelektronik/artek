@@ -8,7 +8,7 @@ import { can } from "@/lib/permissions";
 import { listPrices } from "@/lib/prices";
 import { unitLabels } from "@/lib/quantity";
 import { displayPrice } from "@/lib/stock-value";
-import { PricesForm } from "./prices-form";
+import { PricesTable } from "./prices-table";
 
 export const metadata = { title: "Fiyatlar | Artek" };
 
@@ -20,8 +20,8 @@ export default async function PricesPage() {
   const { rows, prices, lokasyon } = await listPrices(requestHeaders);
 
   return (
-    <PanelShell title="Fiyatlar" lede="Alış fiyatını ve üç müşteri sınıfı için satış fiyatını girip Kaydet'e basın. Para birimi hazır USD seçili gelir. Ana sayfadaki stok değeri alış ve B fiyatından, günün TCMB kuruyla hesaplanır. Yalnızca Finans paneli izni olanlar görür.">
-      <PricesForm
+    <PanelShell title="Fiyatlar" lede="Alış fiyatı ve üç müşteri sınıfı için satış fiyatı. Fiyat girmek için satıra tıklayın; açılan pencerede Kaydet ve sonraki ile listede sırayla ilerleyin. Stok değeri alış ve B fiyatından, günün TCMB kuruyla hesaplanır.">
+      <PricesTable
         readOnly={!can(actor, "finance.edit")}
         canEditProducts={can(actor, "products.manage")}
         lokasyon={lokasyon}

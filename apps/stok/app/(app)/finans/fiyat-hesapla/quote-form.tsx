@@ -13,7 +13,7 @@ import { Combobox } from "@/components/combobox";
 import { PanelCard } from "@/components/panel";
 import type { ActionState } from "@/lib/action-result";
 import { decimalValue, normalizeDecimal } from "@/lib/decimal";
-import { day, usd } from "@/lib/finance-calc";
+import { usd } from "@/lib/finance-calc";
 import { unitLabels } from "@/lib/quantity";
 import type { QuoteOptions } from "@/lib/quote";
 import { laborPerUnit, minutesPerUnit, priceAt, profitPctOf, unitCost } from "@/lib/quote-calc";
@@ -28,7 +28,7 @@ const typed = (v: number) => v.toLocaleString("tr-TR", { useGrouping: false, max
 const steps = [20, 30, 40, 50, 60];
 const path = "/finans/fiyat-hesapla";
 
-export function QuoteForm({ products, recipes, labor: usual, hourlyRate, rates, quotes, open, canEdit }: Props) {
+export function QuoteForm({ products, recipes, labor: usual, hourlyRate, rates, open, canEdit }: Props) {
   const router = useRouter();
   const [title, setTitle] = useState(open?.title ?? "");
   const [customer, setCustomer] = useState(open?.customer ?? "");
@@ -94,32 +94,7 @@ export function QuoteForm({ products, recipes, labor: usual, hourlyRate, rates, 
 
   return (
     <div className="flex flex-col gap-6">
-      {quotes.length > 0 && (
-        <PanelCard title="Kayıtlı çalışmalar" note="Açıp değiştirin ya da benzer bir iş için kopyalayın.">
-          <ul className="flex flex-col divide-y text-sm">
-            {quotes.map((q) => (
-              <li key={q.id} className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2", q.id === open?.id && "font-medium")}>
-                <Link href={`${path}?calisma=${q.id}`} className="underline-offset-4 hover:underline">
-                  {q.title}
-                </Link>
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {[q.customer, `${q.quantity} adet`, day(q.updatedOn)].filter(Boolean).join(" · ")}
-                  {q.id === open?.id && " · açık"}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {open && (
-            <Button asChild variant="outline" size="sm" className="self-start">
-              <Link href={path}>
-                <Plus /> Yeni çalışma
-              </Link>
-            </Button>
-          )}
-        </PanelCard>
-      )}
-
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-6">
           <PanelCard title="1. İş" note="Daha önce yapılmış bir trafoyu seçerseniz reçetesi ve süresi başlangıç olarak gelir; bu iş için istediğiniz gibi değiştirin.">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -264,7 +239,7 @@ export function QuoteForm({ products, recipes, labor: usual, hourlyRate, rates, 
           )}
         </div>
 
-        <PanelCard title="Fiyat ve kâr" className="xl:sticky xl:top-6" note="Kâr oranını ya da satış fiyatını değiştirin; diğeri kendiliğinden hesaplanır.">
+        <PanelCard title="Fiyat ve kâr" className="lg:sticky lg:top-0" note="Kâr oranını ya da satış fiyatını değiştirin; diğeri kendiliğinden hesaplanır.">
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm tabular-nums">
             <dt className="text-muted-foreground">Malzeme</dt>
             <dd className="text-right">{money(cost.material)}</dd>
