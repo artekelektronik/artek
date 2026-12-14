@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
 import { loadActor } from "./guard";
-import { createLokasyon, defaultFirst, listLokasyon, setDefaultLokasyon } from "./lokasyon";
+import { createLokasyon, defaultFirst, deleteLokasyon, listLokasyon, renameLokasyon, setDefaultLokasyon } from "./lokasyon";
 import { lokasyonFor } from "./pickers";
 import { lokasyonIdsByName, openTestDatabase, resetTestDatabase, signedInAs, skipWithoutDatabase } from "./test-database";
 
@@ -45,6 +45,36 @@ describe("Varsayılan Lokasyon", () => {
         assert.equal((await listLokasyon()).length, 4);
       } finally {
         await db.delete(table).where(eq(table.id, id)); // resetTestDatabase keeps lokasyon
+      }
+    });
+
+    test("an admin renames one; only an unused, unopened, non-default one can be deleted", async () => {
+      const { db } = await import("../db");
+      const { lokasyon: table } = await import("../db/schema");
+      const { eq, inArray } = await import("drizzle-orm");
+      const admin = await signedInAs(["admin"]);
+      const { id } = await createLokasyon(admin.headers, { name: "Ankara Depo" });
+      const { id: used } = await createLokasyon(admin.headers, { name: "İzmir Depo" });
+      try {
+        await renameLokasyon(admin.headers, id, { name: "Ankara Mağaza" });
+        assert.ok((await listLokasyon()).some((l) => l.name === "Ankara Mağaza"));
+        await assert.rejects(renameLokasyon(admin.headers, id, { name: "Yedek" }), /zaten var/);
+
+        await signedInAs(["depo_sorumlusu"], [used]); // a user's permission points at it
+        await assert.rejects(deleteLokasyon(admin.headers, used), /bağlı kayıtlar/);
+        await assert.rejects(deleteLokasyon(admin.headers, lokasyon["Çekmeköy İmalathane"]), /silinemez/);
+        await setDefaultLokasyon(admin.headers, id);
+        await assert.rejects(deleteLokasyon(admin.headers, id), /Varsayılan/);
+        await setDefaultLokasyon(admin.headers, lokasyon["Yedek"]);
+        const someone = await signedInAs(["muhendis"]);
+        await assert.rejects(deleteLokasyon(someone.headers, id));
+
+        await deleteLokasyon(admin.headers, id);
+        assert.ok(!(await listLokasyon()).some((l) => l.id === id));
+      } finally {
+        const { userLokasyon } = await import("../db/schema");
+        await db.delete(userLokasyon).where(eq(userLokasyon.lokasyonId, used));
+        await db.delete(table).where(inArray(table.id, [id, used]));
       }
     });
 
