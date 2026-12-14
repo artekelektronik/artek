@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { runAction, runStockAction, type ActionState } from "@/lib/action-result";
 import { archiveInvoice, restoreInvoice } from "@/lib/archive";
 import { invoicesChanged } from "@/lib/finance";
+import { smartMatchInvoice, type SmartMatch } from "@/lib/invoice-smart-match";
 import { attachToProforma, confirmInvoice, correctInvoiceMaterials, createManualInvoice, deleteInvoice, type ConfirmInvoiceInput, type ManualInvoiceInput, type MaterialsCorrection } from "@/lib/invoices";
 import type { PaymentInput } from "@/lib/payment-state";
 import { addPayment, deletePayment } from "@/lib/payments";
@@ -58,4 +59,14 @@ export async function addPaymentAction(invoiceId: string, input: PaymentInput): 
 
 export async function deletePaymentAction(paymentId: string): Promise<ActionState> {
   return done(await runAction(async () => deletePayment(await headers(), paymentId)));
+}
+
+// Claude's picks for a waiting invoice's open fields; null when it can't help, so the form just stays as it was.
+export async function smartMatchAction(id: string): Promise<SmartMatch | null> {
+  try {
+    return await smartMatchInvoice(await headers(), id);
+  } catch (error) {
+    console.error("Fatura eşleştirme:", error);
+    return null;
+  }
 }
