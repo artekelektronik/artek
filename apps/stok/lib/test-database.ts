@@ -11,6 +11,10 @@ export async function openTestDatabase() {
   const url = process.env.TEST_DATABASE_URL!;
   // Tests delete data; refuse anything that isn't plainly a test database.
   if (!new URL(url).pathname.includes("test")) throw new Error(`TEST_DATABASE_URL must name a test database: ${new URL(url).pathname}`);
+  // A db already loaded is bound to DATABASE_URL, which may be the live database: stop before anything is deleted.
+  if (Object.keys(require.cache).some((file) => file.endsWith(path.join("db", "index.ts")))) {
+    throw new Error("db was imported before openTestDatabase; import it inside the tests instead.");
+  }
   process.env.DATABASE_URL = url;
   const { db } = await import("../db");
   await migrate(db, { migrationsFolder: path.join(__dirname, "../drizzle") });
