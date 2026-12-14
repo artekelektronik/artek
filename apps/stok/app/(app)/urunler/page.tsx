@@ -9,18 +9,15 @@ import { getOverview } from "@/lib/overview";
 import { can } from "@/lib/permissions";
 import { loadPrices } from "@/lib/prices";
 import { listCategories, listProducts } from "@/lib/products";
-import { displayPrice } from "@/lib/stock-value";
+import { displayPrice, priceState } from "@/lib/stock-value";
 import { ProductSheet } from "./product-sheet";
-import { ProductsTable, type PriceState, type ProductRow, type ProductStatus } from "./products-table";
+import { ProductsTable, type ProductRow, type ProductStatus } from "./products-table";
 
 export const metadata = { title: "Ürünler | Artek" };
 
 function priceInfo(p: ReturnType<Awaited<ReturnType<typeof loadPrices>>["get"]>) {
-  const purchase = Boolean(p?.purchasePrice);
-  const sale = Boolean(p?.salePriceA && p.salePrice && p.salePriceC);
-  const state: PriceState = purchase && sale ? "tamam" : !purchase && !sale ? "yok" : purchase ? "satis_eksik" : "alis_eksik";
   return {
-    state,
+    state: priceState(p),
     purchasePrice: displayPrice(p?.purchasePrice ?? null),
     purchaseCurrency: p?.purchaseCurrency ?? "USD",
     salePriceA: displayPrice(p?.salePriceA ?? null),
