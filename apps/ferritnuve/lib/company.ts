@@ -25,7 +25,7 @@ export function businessStructuredData(siteUrl: string, locale: string, descript
     email: company.email,
     address: {"@type": "PostalAddress", streetAddress: "Erişteci Sokak Abed Han No: 7/1", addressLocality: "Karaköy", addressRegion: "İstanbul", addressCountry: "TR"},
     hasMap: company.map,
-    knowsAbout: productGroups.map(group => groupName(group, locale)),
+    knowsAbout: [...productGroups.map(group => groupName(group, locale)), ...(locale === "en" ? ["Custom transformer manufacturing", "Custom inductor and coil manufacturing"] : ["Özel transformatör üretimi", "Özel bobin ve indüktör üretimi"])],
     hasOfferCatalog: {"@type": "OfferCatalog", name: locale === "en" ? "Product catalog" : "Ürün kataloğu", url: `${siteUrl}${getLocalizedPath(locale, "/products")}`},
   };
 }

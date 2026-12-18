@@ -57,7 +57,7 @@ Discuss how samples will be accepted. Where specified, include inductance, turns
 
 ## How to send your request to Artek
 
-[Send the completed checklist to Artek](https://www.ferritnuve.com/en/contact) with the documents you have. Visit the [transformer page](https://www.ferritnuve.com/en/transformator) for service information. Manufacturing suitability, test scope and delivery terms are assessed for your request.
+Since 2008 Artek Elektronik has produced transformers and coils to customers' specifications: SMPS and high-frequency ferrite transformers, laminated 50/60 Hz power transformers, and isolation and current transformers, from 1 W to 10 kVA. You receive a quote within 2 days at the latest; a paid sample is made for your approval first, and series production starts once it is approved. See the [custom production page](https://www.ferritnuve.com/en/ozel-uretim) and the [custom transformer manufacturing guide](https://www.ferritnuve.com/en/blog/custom-transformer-manufacturing) for the process, and [send the completed checklist to Artek](https://www.ferritnuve.com/en/contact) with the documents you have. Test scope and lead time are stated in the quote for your request.
 
 The related products below are EE and ETD cores that may arise during transformer assessment. They are components, not completed custom transformers; suitability for a particular design needs separate review.
 
