@@ -281,7 +281,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
                   <FormItem>
                     <FormLabel>Müşteri</FormLabel>
                     <FormControl>
-                      <Combobox options={customerOptions} value={field.value} onChange={field.onChange} disabled={field.disabled} placeholder="Müşteri ara" className="w-full" />
+                      <Combobox ref={field.ref} options={customerOptions} value={field.value} onChange={field.onChange} disabled={field.disabled} placeholder="Müşteri ara" className="w-full" />
                     </FormControl>
                     {review.customerMatch.customerId ? (
                       <MatchNote badge={`${review.buyer.taxIdType} eşleşti`}>Faturadaki {review.buyer.taxIdType} ile kayıtlı müşteri.</MatchNote>
@@ -289,6 +289,10 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
                       <MatchNote badge="Claude">Eşleştiriyor…</MatchNote>
                     ) : editable && smart.match?.customer && field.value === smart.match.customer.choice ? (
                       <MatchNote badge="Claude">{smart.match.customer.why}</MatchNote>
+                    ) : editable && field.value === newCustomer ? (
+                      <MatchNote badge="Yeni müşteri">
+                        Onaylayınca {review.buyer.name} {review.buyer.taxIdType} {review.buyer.taxId} ile Müşteriler’e eklenir.
+                      </MatchNote>
                     ) : (
                       editable && (
                         <FormDescription className="text-amber-700 dark:text-amber-300">
@@ -512,7 +516,7 @@ function LineFields({
             <FormItem>
               <FormLabel className="sr-only">{line.seq}. satırın ürünü</FormLabel>
               <FormControl>
-                <Combobox options={options} value={field.value} onChange={pickProduct} disabled={field.disabled} placeholder="Ürün ara" className="w-full" />
+                <Combobox ref={field.ref} options={options} value={field.value} onChange={pickProduct} disabled={field.disabled} placeholder="Ürün ara" className="w-full" />
               </FormControl>
               {!field.disabled && (
                 <>
