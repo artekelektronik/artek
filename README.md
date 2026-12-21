@@ -185,6 +185,7 @@ TEST_DATABASE_URL=postgres://localhost/artek_stok_test pnpm --filter stok test
 
 - Vercel project **`artek-stok`** (team *Merve's projects*). It deploys from `main`, and every pull request gets a preview. Previews may share the production database, so don't save anything there either.
 - **Neon** (database), **Resend** (email) and **Vercel Blob** (product images) are attached to this project only. The website's project has none of these credentials.
+- Each Vercel project builds only when its own app or a shared package changed (`turbo-ignore`, set in each app's `vercel.json`).
 - More detail (deploys, migrations, images, permissions): [apps/stok/README.md](apps/stok/README.md).
 
 ## Main routes
