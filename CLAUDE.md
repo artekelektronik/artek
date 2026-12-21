@@ -22,6 +22,15 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Reading the live database is for when the user asks, and only reads. Anything that writes to it, the user does themselves.
 - If something touches the live database by mistake, stop at once and tell the user what happened and when, so they can restore it in Neon (history is kept only 6 hours on the Free plan).
 
+## Vercel builds only the app that changed
+
+The site (Vercel project `artek`, `apps/ferritnuve`) and Artek Stok (`artek-stok`, `apps/stok`) deploy from the same repo. Each app's `vercel.json` sets `"ignoreCommand": "npx turbo-ignore"`, so a push builds a project only if its app, or a package it uses (`@artek/ui`, `@artek/catalog`), changed since that project's last deployment.
+
+- Keep `ignoreCommand` in both `vercel.json` files. A new app deployed on Vercel gets the same line.
+- An app that starts using a workspace package lists it in its `package.json` dependencies (`workspace:*`). Otherwise turbo-ignore won't rebuild that app when the package changes.
+- A push that only changes docs (`README.md`, `CLAUDE.md`, `docs/`) builds neither app. To force a deploy, redeploy from the Vercel dashboard.
+- Build time doesn't count toward Fluid Active CPU. CPU comes from functions serving requests, so keep pages cached.
+
 ## Coding guidelines
 
 Adapted from [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT).

@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "npx turbo-ignore",
   "buildCommand": "[ \"$VERCEL_ENV\" != production ] || pnpm db:migrate && pnpm build",
   "regions": [
     "fra1"
