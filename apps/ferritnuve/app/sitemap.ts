@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getProducts } from "@/lib/catalog";
 import { blogPosts, englishBlogPosts } from "@/lib/blog";
+import { productionPages, productionPath } from "@/lib/production-pages";
 import { generateProductSlug } from "@/lib/utils";
 
 export const dynamic = "force-static";
@@ -144,6 +145,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       },
     },
+    ...productionPages.map(page => ({
+      url: `${siteUrl}${productionPath(page)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+      alternates: {
+        languages: {
+          tr: `${siteUrl}${productionPath(page)}`,
+          en: `${siteUrl}/en${productionPath(page)}`,
+        },
+      },
+    })),
   ];
 
   const products = await getProducts();

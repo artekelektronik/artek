@@ -58,7 +58,7 @@ The Artek catalog lists ferrite toroids used as cores for such chokes (for examp
 - The problem frequency band and the target inductance or impedance.
 - Required quantity.
 
-[Browse ferrite toroid cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit&productTypes=TOROID) or [send Artek your request and application details](https://www.ferritnuve.com/en/contact). For a wound part, see the [custom inductor RFQ guide](https://www.ferritnuve.com/en/blog/custom-inductor-rfq-guide).
+[Browse ferrite toroid cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit&productTypes=TOROID) or [send Artek your request and application details](https://www.ferritnuve.com/en/contact). We also make the wound part to order: see [choke and inductor production](https://www.ferritnuve.com/en/ozel-uretim/sok-bobini-imalati). For the specification, see the [custom inductor RFQ guide](https://www.ferritnuve.com/en/blog/custom-inductor-rfq-guide).
 
 ## Frequently asked questions
 

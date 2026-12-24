@@ -1,5 +1,6 @@
 import { blogPosts, englishBlogPosts } from "./blog";
 import { company } from "./company";
+import { productionPages, productionPath } from "./production-pages";
 import { groupName, productGroups } from "./product-taxonomy";
 
 // llms.txt (llmstxt.org): a plain Markdown summary of the site for AI assistants, built from the same data as the pages.
@@ -14,12 +15,13 @@ export function llmsText(siteUrl: string) {
     "",
     "## Custom transformer and coil production",
     "",
-    "- Produced to order: SMPS and high-frequency ferrite transformers, laminated 50/60 Hz power transformers, isolation transformers, current transformers, common-mode chokes, toroid and rod-core power inductors, air-core coils.",
+    "- Produced to order: SMPS and high-frequency ferrite transformers, laminated 50/60 Hz power transformers, toroidal mains transformers, isolation transformers, current transformers, common-mode chokes, toroid and rod-core power inductors, air-core coils.",
     "- Power range 1 W to 10 kVA; higher powers on request.",
     "- Quote within 2 days at the latest; no fixed minimum quantity; lead time depends on the materials and is stated in the quote.",
     "- A paid sample is made first; series production starts after the customer approves it.",
     "- Customers include defence industry projects, universities and large R&D projects such as robotics.",
     `- [Custom production](${siteUrl}/en/ozel-uretim) (Turkish: ${siteUrl}/ozel-uretim)`,
+    ...productionPages.map(page => `- [${page.en.name}](${siteUrl}/en${productionPath(page)}) (Turkish: ${siteUrl}${productionPath(page)}): ${page.en.description}`),
     `- [Transformers](${siteUrl}/en/transformator) and [bobbins](${siteUrl}/en/bobin)`,
     `- [What to send for a custom transformer quote](${siteUrl}/en/blog/custom-transformer-rfq-guide)`,
     "",

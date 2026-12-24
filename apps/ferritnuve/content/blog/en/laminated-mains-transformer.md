@@ -77,7 +77,7 @@ Artek Elektronik has been active since 1987 and has produced to order since 2008
 - Ambient temperature, required insulation class and thermal protection.
 - The standard and part to meet; sample and series quantities.
 
-The related products shown below are catalogue ferrite cores for high-frequency transformers and inductors, not finished transformers. For a general checklist see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide), for the process see the [custom production page](https://www.ferritnuve.com/en/ozel-uretim), or [send Artek an enquiry](https://www.ferritnuve.com/en/contact) directly.
+The related products shown below are catalogue ferrite cores for high-frequency transformers and inductors, not finished transformers. For a general checklist see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide), for the process see the [custom production page](https://www.ferritnuve.com/en/ozel-uretim), for a ring core see [toroidal transformer production](https://www.ferritnuve.com/en/ozel-uretim/toroid-trafo-imalati), or [send Artek an enquiry](https://www.ferritnuve.com/en/contact) directly.
 
 ## Frequently asked questions
 

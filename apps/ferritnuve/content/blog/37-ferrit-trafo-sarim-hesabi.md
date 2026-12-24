@@ -88,7 +88,7 @@ Talebinizde şunları belirtin:
 - İzolasyon gereksinimi ve istenen sargı düzeni.
 - Ortam sıcaklığı ve izin verilen sıcaklık artışı.
 
-[Özel üretim sayfasına](https://www.ferritnuve.com/ozel-uretim) ve [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakabilir, bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Yazının altındaki ilgili ürünler kutusundaki ferrit nüveler tamamlanmış trafo değil, nüvedir; örnekteki Ae, AL ve kayıp değerleri Ferroxcube ve TDK'nın kendi parçalarına aittir.
+[SMPS trafo üretimi sayfasına](https://www.ferritnuve.com/ozel-uretim/smps-trafo-uretimi) ve [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakabilir, bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Yazının altındaki ilgili ürünler kutusundaki ferrit nüveler tamamlanmış trafo değil, nüvedir; örnekteki Ae, AL ve kayıp değerleri Ferroxcube ve TDK'nın kendi parçalarına aittir.
 
 ## Sık sorulan sorular
 

@@ -345,3 +345,29 @@ test('quote form is forwarded to Artek Stok with the token; bots and a missing t
     assert.equal((await send({name: 'Deneme'})).status, 502);
   } finally { globalThis.fetch = realFetch; console.error = realError; delete process.env.TALEPLER_TOKEN; }
 });
+test('each production page is complete in both languages, links to real guides and is listed in llms.txt', () => {
+  const {productionPages, productionPath, productionPageForGuide, productionStructuredData} = require('../lib/production-pages.ts');
+  const {getBlogPost} = require('../lib/blog.ts');
+  const {llmsText} = require('../lib/llms.ts');
+  const site = 'https://www.ferritnuve.com';
+  const llms = llmsText(site);
+  const {blogPosts, englishBlogPosts} = require('../lib/blog.ts');
+  assert.equal(productionPageForGuide('izolasyon-trafosu-nedir').slug, 'izolasyon-trafosu-imalati');
+  assert.equal(productionPageForGuide('ozel-trafo-teklif-rehberi'), undefined); // a general guide keeps /ozel-uretim
+  for (const page of productionPages) {
+    assert.ok(fs.existsSync(__dirname + '/../public' + page.image), page.image);
+    for (const guide of page.guides) assert.ok(getBlogPost(guide), guide);
+    for (const key of ['made', 'steps', 'send', 'faq']) assert.equal(page.tr[key].length, page.en[key].length, `${page.slug}: ${key}`);
+    for (const [locale, prefix, posts] of [['tr', '', blogPosts], ['en', '/en', englishBlogPosts]]) {
+      const copy = page[locale];
+      assert.ok(copy.metaTitle.length <= 70 && copy.description.length <= 165, `${page.slug} ${locale}`);
+      assert.doesNotMatch(JSON.stringify(copy), /sarar[ıi]|\d\s?(TL|USD|EUR|₺|\$|€)/i);
+      const url = `${site}${prefix}${productionPath(page)}`;
+      assert.ok(llms.includes(`(${url})`) || llms.includes(`Turkish: ${url})`), url);
+      assert.ok(posts.some(post => post.html.includes(`href="${prefix}${productionPath(page)}"`)), `no guide links to ${url}`);
+      const graph = productionStructuredData(page, locale, site)['@graph'];
+      assert.equal(graph[1].itemListElement.at(-1).item, url);
+      assert.deepEqual(graph[2].mainEntity.map(entry => entry.name), copy.faq.map(entry => entry.question));
+    }
+  }
+});
