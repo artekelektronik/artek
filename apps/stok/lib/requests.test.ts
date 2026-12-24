@@ -21,6 +21,7 @@ describe("Talepler", { skip: skipWithoutDatabase }, () => {
     const rows = await listRequests();
     assert.equal(rows.length, 2); // the same person twice is two requests
     assert.ok(rows.every((r) => r.status === "yeni"));
+    assert.ok(rows.every((r) => r.channel === "form" && r.source === null)); // the site form is the channel; nobody has asked where they found us
 
     const emails = await db.select().from(schema.notification);
     assert.equal(emails.length, 2);
@@ -59,6 +60,48 @@ describe("Talepler", { skip: skipWithoutDatabase }, () => {
     const wrongFile = await POST(new Request("http://x/api/talepler", { method: "POST", body: photo, headers: { authorization: "Bearer test-token" } }));
     assert.match((await wrongFile.json()).error, /JPEG, PNG veya WebP/);
     assert.equal((await db.select().from(schema.quoteRequest)).length, 0);
+  });
+
+  test("a request taken by phone is added by the Müşteri paneli with how it came and where they found us, logged, and not emailed", async () => {
+    const { addRequest, listRequests } = await import("./requests");
+    const { Forbidden } = await import("./guard");
+    const { UserError } = await import("./errors");
+    const admin = await signedInAs(["admin"]);
+    const input = { name: "Deneme Firma", contact: "0555 111 11 11", message: "ETD44 flyback trafo, 2 adet.", subject: "ETD44", channel: "telefon" as const, source: "site" as const };
+    await assert.rejects(addRequest(admin.headers, input), Forbidden);
+
+    await db.insert(schema.userPanel).values({ userId: admin.user.id, panel: "musteri", level: "duzenler" });
+    await assert.rejects(addRequest(admin.headers, { ...input, channel: "form" as never }), UserError); // the form is the site's own channel
+    await addRequest(admin.headers, input);
+    await addRequest(admin.headers, { ...input, name: "İkinci Firma", channel: "whatsapp", source: undefined });
+
+    const rows = await listRequests();
+    assert.deepEqual(
+      rows.map((r) => [r.name, r.channel, r.source, r.status]),
+      [
+        ["İkinci Firma", "whatsapp", null, "yeni"],
+        ["Deneme Firma", "telefon", "site", "yeni"],
+      ],
+    );
+    assert.equal((await db.select().from(schema.notification)).length, 0);
+    const log = await db.select().from(schema.activityLog);
+    assert.deepEqual(log.map((l) => [l.action, l.detail, l.userId]), [["eklendi", "Telefon", admin.user.id], ["eklendi", "WhatsApp", admin.user.id]]);
+  });
+
+  test("the answer to 'Bize nereden ulaştınız?' is recorded once per change and logged", async () => {
+    const { createRequest, listRequests, setRequestSource } = await import("./requests");
+    const { Forbidden } = await import("./guard");
+    const id = await createRequest({ name: "Deneme Kişi", contact: "a@ornek.example", message: "Toroid nüve arıyorum." });
+    const admin = await signedInAs(["admin"]);
+    await assert.rejects(setRequestSource(admin.headers, { id, source: "tavsiye" }), Forbidden);
+
+    await db.insert(schema.userPanel).values({ userId: admin.user.id, panel: "musteri", level: "duzenler" });
+    await setRequestSource(admin.headers, { id, source: "tavsiye" });
+    await setRequestSource(admin.headers, { id, source: "tavsiye" }); // same answer again changes nothing
+    const [row] = await listRequests();
+    assert.equal(row.source, "tavsiye");
+    const log = (await db.select().from(schema.activityLog)).filter((l) => l.action === "duzenlendi");
+    assert.deepEqual(log.map((l) => [l.detail, l.userId]), [["Kaynak: Tavsiye", admin.user.id]]);
   });
 
   test("only the Müşteri paneli can mark a request, and each change is logged with who did it", async () => {

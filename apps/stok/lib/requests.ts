@@ -6,9 +6,11 @@ import { logActivity } from "./activity";
 import { parseInput, UserError } from "./errors";
 import { appUrl } from "./finance-reminders";
 import { requirePermission } from "./guard";
+import { requestChannelLabels, requestChannels, requestSourceLabels, requestSources } from "./request-source";
 import { requestStatusLabels } from "./request-status";
 
-// Talepler: quote requests from the ferritnuve.com form. Each lands here and is emailed to whoever answers them.
+// Talepler: quote requests. Those from the ferritnuve.com form land here and are emailed to whoever answers them; those that came by
+// phone, WhatsApp or email are typed in by whoever took them, so that one list says how many requests the site brings.
 export const requestsTo = "merve@ferritnuve.com";
 
 const optional = (max: number) =>
@@ -28,6 +30,8 @@ const requestInput = z.object({
   pageUrl: optional(1000),
   locale: z.enum(["tr", "en"]).default("tr"),
   photoUrl: optional(1000),
+  channel: z.enum(requestChannels).default("form"),
+  source: z.enum(requestSources).optional(),
 });
 export type RequestInput = z.input<typeof requestInput>;
 
@@ -64,6 +68,23 @@ export async function createRequest(input: RequestInput) {
   });
 }
 
+// A request that came by phone, WhatsApp or email. Not emailed: the person entering it already has it.
+const manualInput = requestInput.pick({ name: true, contact: true, message: true, subject: true }).extend({
+  channel: z.enum(["telefon", "whatsapp", "eposta"], { error: "Nasıl geldiğini seçin." }),
+  source: z.enum(requestSources).optional(),
+});
+export type ManualRequestInput = z.input<typeof manualInput>;
+
+export async function addRequest(headers: Headers, input: ManualRequestInput) {
+  const actor = await requirePermission(headers, "crm.edit");
+  const data = parseInput(manualInput, input);
+  return db.transaction(async (tx) => {
+    const [row] = await tx.insert(quoteRequest).values(data).returning({ id: quoteRequest.id });
+    await logActivity(tx, { entity: "talep", entityId: row.id, label: data.name, action: "eklendi", detail: requestChannelLabels[data.channel], userId: actor.userId });
+    return row.id;
+  });
+}
+
 export async function listRequests() {
   return db
     .select({
@@ -76,6 +97,8 @@ export async function listRequests() {
       pageUrl: quoteRequest.pageUrl,
       locale: quoteRequest.locale,
       photoUrl: quoteRequest.photoUrl,
+      channel: quoteRequest.channel,
+      source: quoteRequest.source,
       status: quoteRequest.status,
       statusBy: user.name,
       statusAt: quoteRequest.statusAt,
@@ -98,5 +121,20 @@ export async function setRequestStatus(headers: Headers, input: z.input<typeof s
     if (row.status === data.status) return;
     await tx.update(quoteRequest).set({ status: data.status, statusBy: actor.userId, statusAt: new Date() }).where(eq(quoteRequest.id, data.id));
     await logActivity(tx, { entity: "talep", entityId: row.id, label: row.name, action: "duzenlendi", detail: `${requestStatusLabels[row.status]} → ${requestStatusLabels[data.status]}`, userId: actor.userId });
+  });
+}
+
+const sourceInput = z.object({ id: z.uuid(), source: z.enum(requestSources, { error: "Kaynak seçin." }) });
+
+// Records the customer's answer to "Bize nereden ulaştınız?".
+export async function setRequestSource(headers: Headers, input: z.input<typeof sourceInput>) {
+  const actor = await requirePermission(headers, "crm.edit");
+  const data = parseInput(sourceInput, input);
+  await db.transaction(async (tx) => {
+    const [row] = await tx.select().from(quoteRequest).where(eq(quoteRequest.id, data.id)).for("update");
+    if (!row) throw new UserError("Talep bulunamadı.");
+    if (row.source === data.source) return;
+    await tx.update(quoteRequest).set({ source: data.source }).where(eq(quoteRequest.id, data.id));
+    await logActivity(tx, { entity: "talep", entityId: row.id, label: row.name, action: "duzenlendi", detail: `Kaynak: ${requestSourceLabels[data.source]}`, userId: actor.userId });
   });
 }

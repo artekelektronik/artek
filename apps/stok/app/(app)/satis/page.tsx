@@ -60,7 +60,7 @@ export default async function SalesDashboardPage() {
         <StatCard icon={CalendarCheck} label="Takipler" value={String(d.openFollowUps)} note="bugün aranacak ya da yazılacak" href="/musteriler/bugun" />
         <StatCard icon={RotateCcw} label="Geri kazanılacak" value={String(d.winBackCount)} note={`${d.customerCount} müşteriden, 3 aydır almayan`} href="/musteriler" />
         <StatCard icon={UserPlus} label="Adaylar" value={String(d.newLeads)} note={`bu hafta görülen · ${liveLeads} açık aday`} href="/musteriler/adaylar" />
-        <StatCard icon={Inbox} label="Talepler" value={String(d.waitingRequests.length)} note="sitedeki formdan, yanıt bekliyor" href="/musteriler/talepler" />
+        <StatCard icon={Inbox} label="Talepler" value={String(d.waitingRequests.length)} note="siteden, telefondan ve WhatsApp'tan, yanıt bekliyor" href="/musteriler/talepler" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -149,7 +149,7 @@ export default async function SalesDashboardPage() {
 
       <DashCard
         title="Yanıt bekleyen talepler"
-        description="Sitedeki teklif formundan gelenler"
+        description="Site formu, telefon, WhatsApp ve e-posta ile gelenler"
         action={<CardLink href="/musteriler/talepler">Tümü</CardLink>}
       >
         {d.waitingRequests.length === 0 ? (

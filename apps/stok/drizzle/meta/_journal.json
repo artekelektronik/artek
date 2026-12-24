@@ -281,6 +281,13 @@
       "when": 1797244518999,
       "tag": "0039_hedefler",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798096906028,
+      "tag": "0040_talep-kaynak",
+      "breakpoints": true
     }
   ]
 }
