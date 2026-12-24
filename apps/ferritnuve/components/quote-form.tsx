@@ -23,6 +23,9 @@ async function shrinkPhoto(file: File): Promise<File> {
 
 const field = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-artek-violet focus:ring-2 focus:ring-artek-violet/20";
 
+// The confirmation is much shorter than the form it replaces, so without this it ends up above the visible part of the page.
+const showOnScreen = (element: HTMLElement | null) => element?.scrollIntoView({block: "center"});
+
 // The short quote form. `subject` and `productCode` say which product or guide it was opened from; `example` replaces the sample request in the message box.
 export function QuoteForm({subject, productCode, example}: {subject?: string; productCode?: string; example?: string}) {
   const tr = useLocale() !== "en";
@@ -55,7 +58,7 @@ export function QuoteForm({subject, productCode, example}: {subject?: string; pr
     setState("idle");
   }
 
-  if (state === "sent") return <div role="status" className="rounded-xl bg-artek-mist p-6">
+  if (state === "sent") return <div ref={showOnScreen} role="status" className="rounded-xl bg-artek-mist p-6">
     <h3 className="text-xl font-semibold text-artek-ink">{tr ? "Talebiniz bize ulaştı" : "We have your request"}</h3>
     <p className="mt-2 leading-7 text-slate-700">{tr ? "Yazdığınız e-posta veya telefondan size dönüş yapacağız. Acil ise bizi arayabilirsiniz: " : "We will reply to the email or phone number you gave. If it is urgent, call us: "}<a href={company.phones[0].href} className="font-semibold underline underline-offset-4">{company.phones[0].label}</a></p>
   </div>;
