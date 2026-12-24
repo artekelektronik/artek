@@ -88,7 +88,10 @@ test('WhatsApp and email drafts contain name, unchanged code and localized produ
 test('guide quote drafts name the guide and its URL, not a product', () => {
   const url='https://www.ferritnuve.com/blog/smps-nedir';
   const text=new URL(inquiryLinks('SMPS nedir?',undefined,url,'tr','guide').whatsapp).searchParams.get('text');
-  assert.equal(text,`Teklif talebi\nSMPS nedir?\n${url}`);
+  assert.equal(text,`Merhaba, ferritnuve.com'da şu rehberi okudum:\nSMPS nedir?\nŞu konuda teklif istiyorum: \n\n${url}`);
+  const custom=new URL(inquiryLinks('Projenize özel transformatör ve bobin üretimi',undefined,'https://www.ferritnuve.com/ozel-uretim','tr','custom').whatsapp).searchParams.get('text');
+  assert.match(custom,/^Merhaba, projeme özel transformatör veya bobin için teklif istiyorum\.\n/);
+  assert.match(custom,/Güç, giriş ve çıkış gerilimi, frekans, adet: \n\nhttps:\/\/www\.ferritnuve\.com\/ozel-uretim$/);
   assert.match(inquiryLinks('What is an SMPS?',undefined,url,'en','guide').email,/Quote%20request/);
 });
 test('catalog products keep their old ids, so existing URLs and translations still work', () => {

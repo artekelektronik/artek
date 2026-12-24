@@ -1,9 +1,10 @@
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getBlogPost } from "@/lib/blog";
 import { productionCopy, productionPages, productionPath } from "@/lib/production-pages";
+import { inquiryLinks } from "@/lib/inquiry";
 import { getLanguageAlternates, getLocalizedPath, getOgImageUrl, getSiteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -30,6 +31,12 @@ export default async function CustomProductionPage({ params }: Props) {
   const terms = t.raw("terms") as {title: string; text: string}[];
   const rfqGuide = getBlogPost("ozel-trafo-teklif-rehberi")!.translations[locale === "en" ? "en" : "tr"];
   const steps = [1, 2, 3, 4].map(n => ({ title: t(`step${n}Title`), text: t(`step${n}Text`) }));
+  const whatsapp = inquiryLinks(t("title"), undefined, `${await getSiteUrl()}${getLocalizedPath(locale, "/ozel-uretim")}`, locale, "custom").whatsapp;
+  const whatsappButton = (cta: string) => (
+    <a href={whatsapp} data-cta={cta} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-artek-electric px-6 text-sm font-semibold text-white transition hover:bg-artek-violet">
+      <MessageCircle className="size-4" aria-hidden /> {t("whatsappCta")}
+    </a>
+  );
 
   return (
     <main className="bg-artek-porcelain pt-14">
@@ -39,8 +46,9 @@ export default async function CustomProductionPage({ params }: Props) {
           <h1 className="mt-4 max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl">{t("title")}</h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">{t("intro")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/contact" className="inline-flex h-12 items-center gap-2 rounded-full bg-artek-electric px-6 text-sm font-semibold text-white transition hover:bg-artek-violet">
-              {t("cta")} <ArrowRight className="size-4" />
+            {whatsappButton("ozel-uretim-hero")}
+            <Link href="/contact" className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition hover:border-white">
+              {t("formCta")} <ArrowRight className="size-4" />
             </Link>
             <Link href="/products" className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition hover:border-white">
               {t("catalog")}
@@ -119,9 +127,12 @@ export default async function CustomProductionPage({ params }: Props) {
       <section className="px-6 pb-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start gap-5 rounded-3xl bg-artek-navy p-8 text-white sm:p-12">
           <h2 className="text-2xl font-semibold tracking-tight">{t("blogText")}</h2>
-          <Link href="/contact" className="inline-flex h-12 items-center gap-2 rounded-full bg-artek-electric px-6 text-sm font-semibold text-white transition hover:bg-artek-violet">
-            {t("cta")} <ArrowRight className="size-4" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {whatsappButton("ozel-uretim-bottom")}
+            <Link href="/contact" className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition hover:border-white">
+              {t("formCta")} <ArrowRight className="size-4" />
+            </Link>
+          </div>
         </div>
       </section>
     </main>
