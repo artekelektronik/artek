@@ -1,5 +1,6 @@
 import { blogPosts, englishBlogPosts } from "./blog";
 import { company } from "./company";
+import { productionPages, productionPath } from "./production-pages";
 import { groupName, productGroups } from "./product-taxonomy";
 
 // llms.txt (llmstxt.org): a plain Markdown summary of the site for AI assistants, built from the same data as the pages.
@@ -20,6 +21,7 @@ export function llmsText(siteUrl: string) {
     "- A paid sample is made first; series production starts after the customer approves it.",
     "- Customers include defence industry projects, universities and large R&D projects such as robotics.",
     `- [Custom production](${siteUrl}/en/ozel-uretim) (Turkish: ${siteUrl}/ozel-uretim)`,
+    ...productionPages.map(page => `- [${page.en.name}](${siteUrl}/en${productionPath(page)}) (Turkish: ${siteUrl}${productionPath(page)}): ${page.en.description}`),
     `- [Transformers](${siteUrl}/en/transformator) and [bobbins](${siteUrl}/en/bobin)`,
     `- [What to send for a custom transformer quote](${siteUrl}/en/blog/custom-transformer-rfq-guide)`,
     "",

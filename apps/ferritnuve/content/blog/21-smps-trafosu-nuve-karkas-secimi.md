@@ -58,7 +58,7 @@ Sarıma başlamadan veya teklif istemeden önce şunları yazın:
 - İzolasyon beklentisi, uygulanan standart ve sargı sırası.
 - İzin verilen sıcaklık artışı ve adet.
 
-Artek kataloğunda EE 13'ten EE 110'a kadar EE ferrit nüveler (örneğin EE 25 / 13 / 7 - CF139 ve EE 42 / 21 / 15 - CF139) ile ETD 29, 39, 44, 49, 54 ve 59 nüveler (örneğin ETD 39 / 20 / 13- CF139) bulunur. Karkaslar katalogda verileriyle listelenmez; uygun karkası talebinizde ayrıca sorun. Katalogdaki [EE ve ETD nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit&productTypes=EE,ETD) veya bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Trafo teklifi için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakın.
+Artek kataloğunda EE 13'ten EE 110'a kadar EE ferrit nüveler (örneğin EE 25 / 13 / 7 - CF139 ve EE 42 / 21 / 15 - CF139) ile ETD 29, 39, 44, 49, 54 ve 59 nüveler (örneğin ETD 39 / 20 / 13- CF139) bulunur. Karkaslar katalogda verileriyle listelenmez; uygun karkası talebinizde ayrıca sorun. Katalogdaki [EE ve ETD nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit&productTypes=EE,ETD) veya bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Trafonun tamamını ürettirmek için [SMPS trafo üretimi sayfasına](https://www.ferritnuve.com/ozel-uretim/smps-trafo-uretimi), teklif hazırlığı için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakın.
 
 ## Sık sorulan sorular
 

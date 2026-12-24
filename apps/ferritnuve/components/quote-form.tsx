@@ -23,8 +23,8 @@ async function shrinkPhoto(file: File): Promise<File> {
 
 const field = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-base outline-none focus:border-artek-violet focus:ring-2 focus:ring-artek-violet/20";
 
-// The short quote form. `subject` and `productCode` say which product or guide it was opened from.
-export function QuoteForm({subject, productCode}: {subject?: string; productCode?: string}) {
+// The short quote form. `subject` and `productCode` say which product or guide it was opened from; `example` replaces the sample request in the message box.
+export function QuoteForm({subject, productCode, example}: {subject?: string; productCode?: string; example?: string}) {
   const tr = useLocale() !== "en";
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -69,7 +69,7 @@ export function QuoteForm({subject, productCode}: {subject?: string; productCode
       <input name="contact" required minLength={5} maxLength={200} inputMode="email" autoComplete="email" className={field} />
     </label>
     <label className="block text-sm font-semibold">{tr ? "Neye ihtiyacınız var?" : "What do you need?"}
-      <textarea name="message" required minLength={5} maxLength={4000} rows={4} placeholder={tr ? "Örn. ETD39 nüve ve karkas, 200 adet" : "e.g. ETD39 core and bobbin, 200 pcs"} className={field} />
+      <textarea name="message" required minLength={5} maxLength={4000} rows={4} placeholder={example ?? (tr ? "Örn. ETD39 nüve ve karkas, 200 adet" : "e.g. ETD39 core and bobbin, 200 pcs")} className={field} />
     </label>
     <label className="block text-sm font-semibold">{tr ? "Fotoğraf (isteğe bağlı)" : "Photo (optional)"}
       <span className="block font-normal text-slate-600">{tr ? "Parçanın adını bilmiyorsanız fotoğrafını ekleyin." : "If you don't know the part's name, add a photo of it."}</span>

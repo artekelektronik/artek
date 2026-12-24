@@ -58,7 +58,7 @@ Artek kataloğunda bu tür bobinlerde nüve olarak kullanılan ferrit toroidler 
 - Sorunlu frekans bandı ve hedef endüktans veya empedans.
 - İstenen adet.
 
-Katalogdaki [ferrit toroid nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit&productTypes=TOROID) veya bilgilerinizle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Sarımlı parça şartnamesi için [özel indüktör teklif rehberi](https://www.ferritnuve.com/blog/ozel-induktor-teklif-rehberi) yol gösterir.
+Katalogdaki [ferrit toroid nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit&productTypes=TOROID) veya bilgilerinizle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Sarımlı parçayı sipariş üzerine üretiyoruz: [şok bobini imalatı](https://www.ferritnuve.com/ozel-uretim/sok-bobini-imalati). Şartname için [özel indüktör teklif rehberi](https://www.ferritnuve.com/blog/ozel-induktor-teklif-rehberi) yol gösterir.
 
 ## Sık sorulan sorular
 
