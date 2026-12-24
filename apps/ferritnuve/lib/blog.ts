@@ -92,7 +92,7 @@ export function getBlogPost(slug: string, locale = "tr") {
 const chapters = [
   {key: "basics", tr: "Temel bilgiler", en: "Basics",
     trIntro: "Ferrit nüvenin ne olduğu, hangi biçimlerde bulunduğu ve endüktans, doyma gibi temel kavramlar.", enIntro: "What a ferrite core is, which shapes it comes in, and basic concepts such as inductance and saturation.",
-    slugs: ["ferrit-nuve-nedir", "ferrit-nuve-cesitleri", "smps-nedir", "manyetik-gecirgenlik-nedir", "al-degeri-sarim-sayisi-hesabi", "nuve-doymasi-hava-araligi", "histerezis-cekirdek-kaybi-bakir-kaybi", "deri-etkisi-litz-teli"]},
+    slugs: ["ferrit-nuve-nedir", "ferrit-nuve-cesitleri", "smps-nedir", "manyetik-gecirgenlik-nedir", "al-degeri-sarim-sayisi-hesabi", "nuve-doymasi-hava-araligi", "kacak-enduktans-nedir", "histerezis-cekirdek-kaybi-bakir-kaybi", "deri-etkisi-litz-teli"]},
   {key: "shapes", tr: "Nüve biçimleri", en: "Core shapes",
     trIntro: "Her nüve biçimi için ölçü, malzeme ve kullanım yerine göre seçim adımları.", enIntro: "Selection steps for each core shape by size, material and application.",
     slugs: ["ee-nuve-secimi", "etd-nuve-secimi", "uu-nuve-secimi", "ferrit-toroid-nuve-secimi", "toroid-bobin-sarimi", "ferrit-cubuk-nuve-secimi", "makara-ferrit-nuve-secimi", "smps-trafosu-nuve-karkas-secimi", "trafo-karkasi-secimi", "flyback-trafosu-nuve-hava-araligi"]},
@@ -104,7 +104,7 @@ const chapters = [
     slugs: ["emi-emc-rfi-nedir", "ortak-mod-diferansiyel-mod-gurultu", "ferrit-boncuk-sok-bobini-farki", "ferrit-halka-nedir", "kablo-ferriti-secimi", "yassi-kablo-ferriti-secimi", "ortak-mod-sok-bobini-secimi", "emi-filtre-devresi", "tek-fazli-emi-filtre-secimi", "emi-filtre-baglantisi"]},
   {key: "transformers", tr: "Transformatör ve bobin türleri", en: "Transformer and coil types",
     trIntro: "Ferrit trafoda sarım hesabı; şebeke, izolasyon ve akım transformatörleri ile hava nüveli bobinler: ne işe yararlar, nasıl tanımlanırlar.", enIntro: "Turns calculation for a ferrite transformer; mains, isolation and current transformers and air-core coils: what they do and how to specify them.",
-    slugs: ["ferrit-trafo-sarim-hesabi", "sac-nuveli-sebeke-trafosu", "izolasyon-trafosu-nedir", "akim-trafosu-nedir", "hava-nuveli-bobin-nedir"]},
+    slugs: ["ferrit-trafo-sarim-hesabi", "sac-nuveli-sebeke-trafosu", "izolasyon-trafosu-nedir", "akim-trafosu-nedir", "gate-surucu-trafosu-nedir", "trafo-neden-ses-yapar", "pfc-bobini-nedir", "yassi-tel-bobin-nedir", "hava-nuveli-bobin-nedir"]},
   {key: "rfq", tr: "Özel üretim ve teklif", en: "Custom production and enquiries",
     trIntro: "Özel trafo ve bobin üretiminin nasıl işlediği ve talepte hangi bilgilerin verilmesi gerektiği.", enIntro: "How custom transformer and coil production works and what to include in an enquiry.",
     slugs: ["ozel-transformator-uretimi", "ozel-trafo-teklif-rehberi", "ozel-induktor-teklif-rehberi"]},
@@ -156,6 +156,7 @@ export function blogStructuredData(post: typeof blogPosts[number], siteUrl: stri
 
 export function productGuideSlug(category?: string, productTypes?: string[], name = "") {
   if (category === "PEM") return "tek-fazli-emi-filtre-secimi";
+  if (category === "YASSI-TEL") return "yassi-tel-bobin-nedir";
   if (category === "IRON-POWDER") return "ferrit-demir-tozu-toroid";
   if (productTypes?.includes("TOROID")) return "ferrit-toroid-nuve-secimi";
   if (productTypes?.includes("CUBUK")) return "ferrit-cubuk-nuve-secimi";
@@ -199,6 +200,10 @@ export const guideShapes: Record<string, string[]> = {
   "izolasyon-trafosu-nedir": ["EE", "ETD"],
   "akim-trafosu-nedir": ["TOROID"],
   "hava-nuveli-bobin-nedir": ["TOROID", "CUBUK"],
+  "pfc-bobini-nedir": ["EE", "ETD"],
+  "kacak-enduktans-nedir": ["EE", "ETD"],
+  "gate-surucu-trafosu-nedir": ["TOROID", "EE"],
+  "trafo-neden-ses-yapar": ["EE", "ETD"],
 };
 
 export function relatedProducts(products: AirtableProduct[], guideSlug: string, limit = 4) {

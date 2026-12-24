@@ -695,5 +695,90 @@
       "alt": "Ferrite rod core from the catalog",
       "description": "What is an air-core coil? Advantages, uses, inductance with Wheeler's formula, self-resonant frequency and Q, and when a ferrite-core inductor is better."
     }
+  },
+  {
+    "file": "48-yassi-tel-bobin-nedir.md",
+    "slug": "yassi-tel-bobin-nedir",
+    "category": "Bobinler / Yassı tel bobin",
+    "image": "/products/yassi-tel/dikdortgen.webp",
+    "alt": "Katalogdaki dikdörtgen yassı tel bobin numunesi",
+    "description": "Yassı tel bobin nedir? Dik sarım (edgewise) ve yatık sarım farkı, doldurma oranı, DC direnç hesabı, yüksek frekans sınırları ve teklif bilgileri.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/flat-wire-coils.md",
+      "slug": "flat-wire-coils",
+      "category": "Coils / Flat wire coils",
+      "alt": "Rectangular flat wire coil sample from the catalog",
+      "description": "What is a flat wire coil? Edgewise vs flatwise winding, flat vs round wire, a worked DC resistance example, high-frequency limits and what to specify."
+    }
+  },
+  {
+    "file": "49-pfc-bobini-nedir.md",
+    "slug": "pfc-bobini-nedir",
+    "category": "Bobinler / PFC bobini",
+    "image": "/products-images/ir184.jpg",
+    "alt": "Katalogdaki toroid nüve",
+    "description": "PFC bobini nedir? Aktif PFC'de CCM ve CrCM farkı, örnek endüktans ve tepe akım hesabı, ferrit veya toz nüve seçimi ve teklif için gereken bilgiler.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/pfc-inductor.md",
+      "slug": "pfc-inductor",
+      "category": "Coils / PFC inductors",
+      "alt": "Toroid core from the catalog",
+      "description": "PFC inductor basics: CCM versus CrCM, a worked inductance and peak current example, gapped ferrite or powder core, ZCD winding and what to put in an RFQ."
+    }
+  },
+  {
+    "file": "50-kacak-enduktans-nedir.md",
+    "slug": "kacak-enduktans-nedir",
+    "category": "Transformatörler / Kaçak endüktans",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Kaçak endüktans nedir? k formülü, sekonder kısa devreyle ölçümü, flyback ve LLC devrelerindeki etkisi, iç içe sarım ve şartnameye yazılışı.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/transformer-leakage-inductance.md",
+      "slug": "transformer-leakage-inductance",
+      "category": "Transformers / Leakage inductance",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "What is transformer leakage inductance? Coupling coefficient formula, measurement, flyback and LLC effects, interleaved windings and how to specify it."
+    }
+  },
+  {
+    "file": "51-gate-surucu-trafosu-nedir.md",
+    "slug": "gate-surucu-trafosu-nedir",
+    "category": "Transformatörler / Gate sürücü trafosu",
+    "image": "/products-images/f2906219-02.webp",
+    "alt": "Katalogdaki ferrit toroid nüve",
+    "description": "Gate sürücü trafosu nedir? Volt-saniye ve sarım hesabı, DC bloke kondansatörü, kaçak endüktans, izolasyon ve gate sürücü entegresiyle farkı.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/gate-drive-transformer.md",
+      "slug": "gate-drive-transformer",
+      "category": "Transformers / Gate drive transformers",
+      "alt": "Ferrite toroid core from the catalog",
+      "description": "What is a gate drive transformer? Volt-second and turns calculation, blocking capacitor, leakage inductance, isolation, and how it compares with ICs."
+    }
+  },
+  {
+    "file": "52-trafo-neden-ses-yapar.md",
+    "slug": "trafo-neden-ses-yapar",
+    "category": "Transformatörler / Trafo sesi",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Trafo neden ses yapar? 50 Hz uğultusu, SMPS cızırtısı ve bobin sesinin nedenleri, tehlikeli sesin belirtileri ve sesi azaltan tasarım önlemleri.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/why-transformers-hum.md",
+      "slug": "why-transformers-hum",
+      "category": "Transformers / Transformer noise",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "Why does a transformer hum? Mains hum, SMPS buzzing and coil whine: causes, how to tell them apart, when to switch off, and how design cuts the noise."
+    }
   }
 ]
