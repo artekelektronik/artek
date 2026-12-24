@@ -14,7 +14,8 @@ import { gramsToKg, kgToGrams, toNumber, type Mode } from "./options";
 type WithLines = { lines: { mode: Mode; components: { productId: string; quantity: string }[] }[] };
 type Option = { value: string; label: string; keywords?: string[]; unit?: Unit };
 
-export function ModeField({ index, isReturn, disabled }: { index: number; isReturn: boolean; disabled: boolean }) {
+// stockKept is false while the chosen Lokasyon awaits its Açılış sayımı: a line can't leave stock that isn't kept yet.
+export function ModeField({ index, isReturn, disabled, stockKept = true }: { index: number; isReturn: boolean; disabled: boolean; stockKept?: boolean }) {
   const { control } = useFormContext<WithLines>();
   return (
     <FormField
@@ -30,7 +31,9 @@ export function ModeField({ index, isReturn, disabled }: { index: number; isRetu
               </SelectTrigger>
             </FormControl>
             <SelectContent>
-              <SelectItem value="stok">{isReturn ? "Stoğa geri al" : "Stoktan düş"}</SelectItem>
+              <SelectItem value="stok" disabled={!stockKept}>
+                {isReturn ? "Stoğa geri al" : "Stoktan düş"}
+              </SelectItem>
               {!isReturn && <SelectItem value="uretim">Malzemeden üret</SelectItem>}
               <SelectItem value="yok">Stoğa dokunma</SelectItem>
             </SelectContent>

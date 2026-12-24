@@ -6,7 +6,7 @@ import { runAction, runStockAction, type ActionState } from "@/lib/action-result
 import { archiveInvoice, restoreInvoice } from "@/lib/archive";
 import { invoicesChanged } from "@/lib/finance";
 import { smartMatchInvoice, type SmartMatch } from "@/lib/invoice-smart-match";
-import { attachToProforma, confirmInvoice, correctInvoiceMaterials, createManualInvoice, deleteInvoice, type ConfirmInvoiceInput, type ManualInvoiceInput, type MaterialsCorrection } from "@/lib/invoices";
+import { attachToProforma, confirmInvoice, correctInvoiceMaterials, createManualInvoice, deleteInvoice, setInvoiceLokasyon, type ConfirmInvoiceInput, type ManualInvoiceInput, type MaterialsCorrection } from "@/lib/invoices";
 import type { PaymentInput } from "@/lib/payment-state";
 import { addPayment, deletePayment } from "@/lib/payments";
 
@@ -35,6 +35,10 @@ export async function correctMaterialsAction(input: MaterialsCorrection): Promis
 
 export async function confirmInvoiceAction(input: ConfirmInvoiceInput): Promise<ActionState> {
   return done(await runStockAction(async () => confirmInvoice(await headers(), input)));
+}
+
+export async function setInvoiceLokasyonAction(id: string, lokasyonId: string): Promise<ActionState> {
+  return done(await runAction(async () => setInvoiceLokasyon(await headers(), { id, lokasyonId })));
 }
 
 export async function deleteInvoiceAction(id: string): Promise<ActionState> {

@@ -592,7 +592,8 @@ export const invoice = pgTable(
     uploadedBy: text("uploaded_by")
       .notNull()
       .references(() => user.id),
-    lokasyonId: uuid("lokasyon_id").references(() => lokasyon.id), // where its stock left from (or came back to)
+    // Where the sale was made (or the return came back to). Its stock moved only if that Lokasyon was opened (ADR-0011).
+    lokasyonId: uuid("lokasyon_id").references(() => lokasyon.id),
     materialsLokasyonId: uuid("materials_lokasyon_id").references(() => lokasyon.id), // where Özel trafo materials were used from
     stockDocumentId: uuid("stock_document_id").references(() => stockDocument.id), // null: no line moved stock
     // Documents posted when a confirmed invoice's materials were corrected later; their movements belong to it too.

@@ -20,7 +20,7 @@ import { DataTable } from "@/components/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { FilteredRows } from "@/components/data-table/filtered-rows";
-import { columnHelperFor, option, searchColumn, useClientDataTable } from "@/components/data-table/columns";
+import { columnHelperFor, option, options, searchColumn, useClientDataTable } from "@/components/data-table/columns";
 import { FormDialog } from "@/components/form-dialog";
 import { toastResult } from "@/components/form-status";
 import type { DataTableFeatures } from "@/lib/data-table-features";
@@ -43,12 +43,14 @@ export type InvoiceRow = {
   manual: boolean;
   customerId: string | null;
   customer: string;
+  lokasyon: string | null; // where the sale was made; null until someone picks it
   hasFile: boolean;
   archivedAt: string | null;
   archiveReason: string | null;
 };
 
 const column = columnHelperFor<InvoiceRow>();
+const noLokasyon = "Seçilmedi";
 export const pdfUrl = (id: string) => `/api/faturalar/${id}/pdf`;
 
 export function InvoiceTable({ rows: all, linkCustomers, canEdit }: { rows: InvoiceRow[]; linkCustomers: boolean; canEdit: boolean }) {
@@ -118,6 +120,14 @@ export function InvoiceTable({ rows: all, linkCustomers, canEdit }: { rows: Invo
       header: ({ column }) => <DataTableColumnHeader column={column} label="Tür" />,
       enableColumnFilter: true,
       meta: { label: "Tür", variant: "multiSelect", options: invoiceKinds.map(option) },
+    }),
+    column.accessor((r) => r.lokasyon ?? noLokasyon, {
+      id: "lokasyon",
+      size: 170,
+      header: ({ column }) => <DataTableColumnHeader column={column} label="Lokasyon" />,
+      cell: ({ row }) => (row.original.lokasyon ? <span className="whitespace-nowrap">{row.original.lokasyon}</span> : <span className="text-muted-foreground">{noLokasyon}</span>),
+      enableColumnFilter: true,
+      meta: { label: "Lokasyon", variant: "multiSelect", options: options(all.map((r) => r.lokasyon ?? noLokasyon)) },
     }),
     column.accessor((r) => invoiceStatusLabels[r.status], {
       id: "durum",
