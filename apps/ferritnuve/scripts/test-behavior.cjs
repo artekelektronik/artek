@@ -103,8 +103,8 @@ test('the site receives no stock, prices or internal fields from the catalog', (
 
 test('published blog guides have working source anchors and safe rendered markup', () => {
   const {blogPosts, englishBlogPosts, getBlogPost, renderBlogMarkdown, blogStructuredData, productGuideSlug} = require('../lib/blog.ts');
-  assert.equal(blogPosts.length, 41);
-  assert.equal(new Set(blogPosts.map(post => post.slug)).size, 41);
+  assert.equal(blogPosts.length, 46);
+  assert.equal(new Set(blogPosts.map(post => post.slug)).size, 46);
   for (const post of [...blogPosts, ...englishBlogPosts]) {
     const ids = [...post.html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length);
@@ -151,8 +151,9 @@ test('the guides read as one library: every guide sits in exactly one chapter, w
 });
 test('every blog guide lists its own catalog products and links to them in the catalog', () => {
   const {blogPosts, productGuideSlug, relatedProducts, guideShapes} = require('../lib/blog.ts');
+  const catalog = withSamples(products);
   for (const post of blogPosts) {
-    const related = relatedProducts(products, post.slug);
+    const related = relatedProducts(catalog, post.slug);
     assert.ok(related.products.length > 0 && related.products.length <= 4, post.slug);
     for (const product of related.products) {
       if (post.slug === 'ozel-trafo-teklif-rehberi') {
@@ -225,7 +226,7 @@ test('every blog guide lists its own catalog products and links to them in the c
   const unrelated = [{...products[0], fields: {...products[0].fields, Category: 'IRON-POWDER', 'Product Name': 'Unknown mix'}}];
   assert.deepEqual(relatedProducts(unrelated, '26-52-toroid-karsilastirmasi').products, []);
   for (const post of blogPosts) {
-    assert.ok(products.some(p => p.fields.Photo?.some(photo => photo.url === post.image)), `${post.slug}: cover must be a catalog photo`);
+    assert.ok(catalog.some(p => p.fields.Photo?.some(photo => photo.url === post.image)), `${post.slug}: cover must be a catalog photo`);
     assert.ok(fs.existsSync(`public${post.image}`), post.image);
   }
 });
