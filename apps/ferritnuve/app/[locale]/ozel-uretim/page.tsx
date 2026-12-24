@@ -2,6 +2,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { getBlogPost } from "@/lib/blog";
 import { getLanguageAlternates, getLocalizedPath, getOgImageUrl, getSiteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -26,6 +27,7 @@ export default async function CustomProductionPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "ozelUretim" });
   const whatGroups = t.raw("whatGroups") as {title: string; items: string[]}[];
   const terms = t.raw("terms") as {title: string; text: string}[];
+  const rfqGuide = getBlogPost("ozel-trafo-teklif-rehberi")!.translations[locale === "en" ? "en" : "tr"];
   const steps = [1, 2, 3, 4].map(n => ({ title: t(`step${n}Title`), text: t(`step${n}Text`) }));
 
   return (
@@ -79,7 +81,7 @@ export default async function CustomProductionPage({ params }: Props) {
               </li>
             ))}
           </ol>
-          <Link href="/blog/ozel-trafo-teklif-rehberi" className="mt-8 inline-block py-2 font-medium text-artek-navy underline underline-offset-4">
+          <Link href={`/blog/${rfqGuide}`} className="mt-8 inline-block py-2 font-medium text-artek-navy underline underline-offset-4">
             {t("guideLink")} →
           </Link>
         </div>

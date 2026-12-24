@@ -75,7 +75,7 @@ function HomeContent() {
 
   const secondaryProducts = [
     { group: productGroup.inductors, key: "inductors", image: "/products/inductors.png", href: "/bobin#applications" },
-    { group: productGroup.inductors, key: "powerInductors", image: "/products/power-inductors.png", href: "/bobin#applications" },
+    { group: productGroup.inductors, key: "powerInductors", image: "/products/yassi-tel/ikili-silindir.webp", href: "/bobin#applications" },
     { group: productGroup.emi, key: "emcFilters", image: "/products/emc-filters.png", href: productCatalogPaths.pem },
     { group: productGroup.inductors, key: "airCoreCoils", image: "/products/air-core-coils.png", href: "/contact" },
   ] as const;
@@ -197,7 +197,7 @@ function HomeContent() {
                     alt={t(`home.grid.${product.key}.title`)}
                     fill
                     sizes="(max-width: 640px) 100vw, 25vw"
-                    className="object-contain p-8 transition duration-500 group-hover:scale-105"
+                    className="object-contain p-8 mix-blend-multiply transition duration-500 group-hover:scale-105"
                   />
                 </div>
                 <div className="p-6">

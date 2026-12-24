@@ -230,6 +230,12 @@ test('every blog guide lists its own catalog products and links to them in the c
     assert.ok(fs.existsSync(`public${post.image}`), post.image);
   }
 });
+test('pages never link a guide by a fixed Turkish slug, which is a 404 on the English site', () => {
+  const pages = fs.readdirSync('app', {recursive: true}).filter(file => file.endsWith('.tsx'));
+  assert.ok(pages.length > 5);
+  for (const page of pages) assert.doesNotMatch(fs.readFileSync(`app/${page}`, 'utf8'), /href="\/blog\/[^"#]/, page);
+});
+
 test('guides expose their FAQ as FAQPage data and name Artek as one linked organisation', () => {
   const {blogPosts, englishBlogPosts, blogStructuredData} = require('../lib/blog.ts');
   for (const post of [...blogPosts, ...englishBlogPosts]) {
