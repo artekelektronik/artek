@@ -1,21 +1,26 @@
-import { useTranslations } from "next-intl";
-import { ArrowRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { productionPageForGuide, productionPath } from "@/lib/production-pages";
+import { QuoteForm } from "@/components/quote-form";
+import { productionCopy, productionPageForGuide, productionPath } from "@/lib/production-pages";
 
-// Steers readers to a custom transformer or inductor enquiry: Artek's main line of work.
-// `guide` is the Turkish slug; a guide about one product goes to that product's own production page.
-export default function CustomProductionCta({ guide }: { guide: string }) {
+// The quote form at the end of every guide, so a reader can ask without leaving the page.
+// `guide` is the Turkish slug; a guide about one product also links to that product's own production page.
+export default function CustomProductionCta({ guide, title }: { guide: string; title: string }) {
   const t = useTranslations("ozelUretim");
+  const locale = useLocale();
   const page = productionPageForGuide(guide);
   return (
-    <section className="mt-12 rounded-2xl bg-artek-navy p-8 text-white sm:p-10" aria-labelledby="custom-production">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-artek-sky">{t("eyebrow")}</p>
-      <h2 id="custom-production" className="mt-3 text-2xl font-semibold tracking-tight">{t("blogTitle")}</h2>
-      <p className="mt-4 max-w-2xl leading-7 text-slate-300">{t("blogText")}</p>
-      <Link href={page ? productionPath(page) : "/ozel-uretim"} className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-artek-electric px-6 text-sm font-semibold text-white transition hover:bg-artek-violet">
-        {t("cta")} <ArrowRight className="size-4" />
-      </Link>
+    <section id="teklif" className="mt-12 grid scroll-mt-20 overflow-hidden rounded-2xl border border-slate-200 bg-white lg:grid-cols-[0.8fr_1.2fr]" aria-labelledby="custom-production">
+      <div className="bg-artek-navy p-6 text-white sm:p-8">
+        <h2 id="custom-production" className="text-2xl font-semibold tracking-tight">{t("blogTitle")}</h2>
+        <p className="mt-4 leading-7 text-slate-300">{t("blogText")}</p>
+        <Link href={page ? productionPath(page) : "/ozel-uretim"} className="mt-4 inline-block py-2 font-medium underline underline-offset-4">
+          {page ? productionCopy(page, locale).name : t("blogLink")} →
+        </Link>
+      </div>
+      <div className="min-w-0 p-6 sm:p-8">
+        <QuoteForm subject={title} example={page && productionCopy(page, locale).example} />
+      </div>
     </section>
   );
 }

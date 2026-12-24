@@ -104,7 +104,7 @@ export const productionPages: ProductionPage[] = [
   {
     slug: "toroid-trafo-imalati",
     image: "/products/yassi-tel/toroid.webp",
-    guides: ["sac-nuveli-sebeke-trafosu", "ozel-trafo-teklif-rehberi", "ozel-transformator-uretimi"],
+    guides: ["toroid-trafo-nedir", "sac-nuveli-sebeke-trafosu", "ozel-trafo-teklif-rehberi", "ozel-transformator-uretimi"],
     tr: {
       name: "Toroid trafo imalatı",
       metaTitle: "Toroid Trafo İmalatı, Siparişe Özel | Artek Elektronik",
@@ -266,7 +266,7 @@ export const productionPages: ProductionPage[] = [
   {
     slug: "sok-bobini-imalati",
     image: "/products/yassi-tel/toroid.webp",
-    guides: ["ortak-mod-sok-bobini-secimi", "ozel-induktor-teklif-rehberi", "toroid-bobin-sarimi", "ferrit-boncuk-sok-bobini-farki", "emi-filtre-devresi"],
+    guides: ["toroid-nedir", "ortak-mod-sok-bobini-secimi", "ozel-induktor-teklif-rehberi", "toroid-bobin-sarimi", "ferrit-boncuk-sok-bobini-farki", "emi-filtre-devresi"],
     tr: {
       name: "Şok bobini imalatı",
       metaTitle: "Şok Bobini ve İndüktör İmalatı, Siparişe Özel | Artek Elektronik",

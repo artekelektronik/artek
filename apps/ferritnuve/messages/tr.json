@@ -542,8 +542,9 @@
     "step4Title": "Seri üretim",
     "step4Text": "Numune onaylandıktan sonra seri üretime geçilir.",
     "guideLink": "Teklif için hangi bilgiler gerekir? Özel trafo teklif rehberi",
-    "blogTitle": "Bu rehberdeki nüveyle çalışan bir transformatör veya bobin mi ihtiyacınız var?",
-    "blogText": "Artek Elektronik, teknik şartnamenize göre özel transformatör ve bobin üretir. Çalışma koşullarınızı paylaşın, teknik ekibimiz size dönüş yapsın.",
+    "blogTitle": "İhtiyacınızı yazın, teklif verelim",
+    "blogText": "Katalogdaki bir parçayı veya teknik şartnamenize göre üretilecek bir trafo ya da bobini sorabilirsiniz. Bilmediğiniz değerleri boş bırakın; teknik ekibimiz sizinle netleştirir. Özel üretim teklifleri en geç 2 gün içinde verilir.",
+    "blogLink": "Özel üretim nasıl işliyor?",
     "termsTitle": "Çalışma koşulları",
     "terms": [
       {

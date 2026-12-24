@@ -697,6 +697,108 @@
     }
   },
   {
+    "file": "42-transformator-nedir-nasil-calisir.md",
+    "slug": "transformator-nedir-nasil-calisir",
+    "category": "Transformatörler / Temel bilgiler",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Transformatör nedir, nasıl çalışır? Sarım oranı hesabı, mıknatıslanma akımı, kaçak endüktans, sac ve ferrit nüve farkı, kayıplar ve trafo türleri.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/how-a-transformer-works.md",
+      "slug": "how-a-transformer-works",
+      "category": "Transformers / Basics",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "What is a transformer and how does it work? Turns ratio example, magnetizing current, leakage inductance, steel vs ferrite cores, losses and types."
+    }
+  },
+  {
+    "file": "43-bobin-nedir-enduktans-nedir.md",
+    "slug": "bobin-nedir-enduktans-nedir",
+    "category": "Bobinler / Temel bilgiler",
+    "image": "/products-images/screenshot-2025-10-31-at-11.53.54-am.png",
+    "alt": "Katalogdaki ferrit çubuk nüve",
+    "description": "Bobin (indüktör) nedir, endüktans nedir? Henry, reaktans ve enerji hesabı, AL değeri, DCR, anma ve doyma akımı, SRF, Q ve nüve seçiminin etkisi.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-an-inductor.md",
+      "slug": "what-is-an-inductor",
+      "category": "Coils / Basics",
+      "alt": "Ferrite rod core from the catalog",
+      "description": "What is an inductor and what is inductance? Henry, reactance and energy examples, AL value, DCR, rated and saturation current, SRF, Q and core choice."
+    }
+  },
+  {
+    "file": "44-toroid-trafo-nedir.md",
+    "slug": "toroid-trafo-nedir",
+    "category": "Transformatörler / Toroid trafo",
+    "image": "/products-images/ferrite_toroid_green_coated.jpg",
+    "alt": "Katalogdaki kaplamalı ferrit toroid nüve",
+    "description": "Toroid trafo nedir? E-I saclı trafodan farkı, verim ve kaçak alan, kalkış akımı hesabı ve sigorta seçimi, montajda kısa devre sarımı uyarısı.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-a-toroidal-transformer.md",
+      "slug": "what-is-a-toroidal-transformer",
+      "category": "Transformers / Toroidal transformers",
+      "alt": "Coated ferrite toroid core from the catalog",
+      "description": "What is a toroidal transformer? How it differs from E-I types, efficiency, stray field, inrush current example, fusing and the shorted-turn mounting rule."
+    }
+  },
+  {
+    "file": "45-transformator-neden-isinir.md",
+    "slug": "transformator-neden-isinir",
+    "category": "Transformatörler / Isınma ve yalıtım",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Transformatör ve bobin neden ısınır? Nüve ve bakır kaybı, sıcaklık artışı hesabı, yalıtım sınıfı, en sıcak nokta ve ısınmayı azaltma yolları.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/why-transformers-get-hot.md",
+      "slug": "why-transformers-get-hot",
+      "category": "Transformers / Heating and insulation",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "Why do transformers and inductors get hot? Core and copper loss, temperature rise calculation, insulation class, the hot spot and ways to cut heating."
+    }
+  },
+  {
+    "file": "46-bobin-teli-secimi.md",
+    "slug": "bobin-teli-secimi",
+    "category": "Temel bilgiler / Bobin teli",
+    "image": "/products-images/f2906219-02.webp",
+    "alt": "Katalogdaki ferrit toroid nüve",
+    "description": "Bobin teli nasıl seçilir? Akım yoğunluğundan tel çapı, sargı direnci ve bakır kaybı hesabı, deri etkisi, emaye derecesi, ısıl sınıf ve sığma.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/magnet-wire-selection.md",
+      "slug": "magnet-wire-selection",
+      "category": "Basics / Magnet wire",
+      "alt": "Ferrite toroid core from the catalog",
+      "description": "How to choose magnet wire: diameter from current density, winding resistance and copper loss, skin effect, enamel grade, thermal class and bobbin fit."
+    }
+  },
+  {
+    "file": "47-transformator-ve-bobin-nasil-test-edilir.md",
+    "slug": "transformator-ve-bobin-nasil-test-edilir",
+    "category": "Transformatörler / Ölçüm ve test",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Transformatör ve bobin nasıl test edilir? Multimetreyle sargı direnci, LCR metreyle endüktans, kısa devre sarım, sarım oranı ve hipot testi.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/how-to-test-a-transformer-or-inductor.md",
+      "slug": "how-to-test-a-transformer-or-inductor",
+      "category": "Transformers / Measurement and testing",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "How to test a transformer or inductor: winding resistance, inductance and Q, shorted turns, turns ratio, and who should carry out the hipot test."
+    }
+  },
+  {
     "file": "48-yassi-tel-bobin-nedir.md",
     "slug": "yassi-tel-bobin-nedir",
     "category": "Bobinler / Yassı tel bobin",
@@ -779,6 +881,74 @@
       "category": "Transformers / Transformer noise",
       "alt": "EE ferrite core group from the catalog",
       "description": "Why does a transformer hum? Mains hum, SMPS buzzing and coil whine: causes, how to tell them apart, when to switch off, and how design cuts the noise."
+    }
+  },
+  {
+    "file": "53-nuve-nedir.md",
+    "slug": "nuve-nedir",
+    "category": "Temel bilgiler / Manyetik nüveler",
+    "image": "/products-images/ee-cores.jpg",
+    "alt": "Katalogdaki EE ferrit nüve grubu",
+    "description": "Nüve nedir, trafo ve bobinde ne işe yarar? Silisli sac, ferrit, demir tozu ve hava nüve; hangi frekansta hangisi kullanılır, demir ve ferrit nüve farkı.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-a-magnetic-core.md",
+      "slug": "what-is-a-magnetic-core",
+      "category": "Basics / Magnetic cores",
+      "alt": "EE ferrite core group from the catalog",
+      "description": "What is a magnetic core? What it does in transformers and inductors, how silicon steel, ferrite and iron powder compare, and which frequency suits each."
+    }
+  },
+  {
+    "file": "54-ferrit-nedir.md",
+    "slug": "ferrit-nedir",
+    "category": "Malzemeler / Ferrit malzemeler",
+    "image": "/products-images/i-bar-cores.jpg",
+    "alt": "Katalogdaki I biçimli ferrit nüve",
+    "description": "Ferrit nedir, neyden yapılır, nasıl üretilir? Bileşimi, sinterleme ve küçülme, kırılganlık, özdirenç, sert ve yumuşak ferrit farkı.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-ferrite.md",
+      "slug": "what-is-ferrite",
+      "category": "Materials / Ferrite materials",
+      "alt": "I-bar ferrite core from the catalog",
+      "description": "What is ferrite made of and how is it produced? Composition, sintering, shrinkage and tolerances, brittleness, resistivity, hard vs soft ferrite."
+    }
+  },
+  {
+    "file": "55-toroid-nedir.md",
+    "slug": "toroid-nedir",
+    "category": "Bobinler / Toroid",
+    "image": "/products-images/ferrite_toroid_green_coated.jpg",
+    "alt": "Halka biçimli, yeşil kaplamalı ferrit toroid nüve",
+    "description": "Toroid nedir? Halka nüvenin kapalı manyetik yolu, düşük kaçak alanı, DC akımda doyma, sarım zorluğu, kullanım yerleri ve AL değeriyle örnek hesap.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/what-is-a-toroidal-inductor.md",
+      "slug": "what-is-a-toroidal-inductor",
+      "category": "Inductors / Toroids",
+      "alt": "Ring-shaped ferrite toroid core with green coating",
+      "description": "What is a toroidal inductor? How the ring core works, why stray field is low, when it saturates, where toroid coils are used, and a worked AL example."
+    }
+  },
+  {
+    "file": "56-klipsli-ferrit-olcu-secimi.md",
+    "slug": "klipsli-ferrit-olcu-secimi",
+    "category": "EMI / Kablo ferritleri",
+    "image": "/products-images/screenshot-2025-10-31-at-10.33.11-am.png",
+    "alt": "Yuvarlak kablolar için klipsli ferrit parazit önleyiciler",
+    "description": "Klipsli ferrit ve kablo parazit önleyici için kablo dış çapını ölçün, doğru iç çapı seçin. Uzunluk, tur sayısı ve frekansın etkisi örneklerle.",
+    "publishedAt": "2026-12-24T00:00:00+03:00",
+    "modifiedAt": "2026-12-24T00:00:00+03:00",
+    "en": {
+      "file": "en/clip-on-ferrite-size-guide.md",
+      "slug": "clip-on-ferrite-size-guide",
+      "category": "EMI / Cable ferrites",
+      "alt": "Clip-on ferrite noise suppressors for round cables",
+      "description": "Measure the cable, then choose the clip-on ferrite's inner diameter. How core length, extra passes and frequency change impedance, with examples."
     }
   }
 ]
