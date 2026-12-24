@@ -870,6 +870,8 @@ export const quoteRequest = pgTable(
     pageUrl: text("page_url"),
     locale: text("locale").notNull().default("tr"),
     photoUrl: text("photo_url"),
+    channel: text("channel").notNull().default("form"), // how it reached us: form, telefon, whatsapp or eposta
+    source: text("source"), // the customer's answer to "Bize nereden ulaştınız?"; null until someone asks
     status: requestStatus("status").notNull().default("yeni"),
     statusBy: text("status_by").references(() => user.id),
     statusAt: timestamp("status_at", { withTimezone: true }),
