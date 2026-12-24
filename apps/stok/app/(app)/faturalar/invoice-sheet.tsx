@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useForm, useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
@@ -28,7 +28,7 @@ import type { InvoiceReview } from "@/lib/invoices";
 import { invoiceKind } from "@/lib/labels";
 import { unitLabels } from "@/lib/quantity";
 import { istanbulDate } from "@/lib/time";
-import { confirmInvoiceAction, smartMatchAction } from "./actions";
+import { confirmInvoiceAction, setInvoiceLokasyonAction, smartMatchAction } from "./actions";
 import { AttachProforma } from "./attach-proforma";
 import { DeleteInvoiceDialog } from "./invoice-delete";
 import { InvoiceStatusBadge } from "./invoice-status";
@@ -67,13 +67,22 @@ const soldBeforeOpening = (review: InvoiceReview, lokasyonId: string) => {
   const openedOn = review.lokasyon.find((l) => l.id === lokasyonId)?.openedOn;
   return Boolean(openedOn && review.issuedOn < openedOn);
 };
-const lokasyonLike = (review: InvoiceReview, pattern: RegExp) => (review.lokasyon.find((l) => pattern.test(l.name)) ?? review.lokasyon[0])?.id ?? "";
+// The chosen Lokasyon has no Açılış sayımı yet (Karaköy): the sale is recorded as its sale, but no stock is kept there to leave.
+const awaitingOpening = (review: InvoiceReview, lokasyonId: string) => {
+  const chosen = review.lokasyon.find((l) => l.id === lokasyonId);
+  return Boolean(chosen && !chosen.openedOn);
+};
+// A starting choice is an opened Lokasyon; one awaiting its Açılış sayımı is picked by hand.
+const lokasyonLike = (review: InvoiceReview, pattern: RegExp) => {
+  const opened = review.lokasyon.filter((l) => l.openedOn);
+  return (opened.find((l) => pattern.test(l.name)) ?? opened[0] ?? review.lokasyon[0])?.id ?? "";
+};
 const recipeFor = (review: InvoiceReview, productId: string, quantity: string) => scaledRecipe(review.recipes[productId], quantity);
 
-// A stocked line sold before the Lokasyon's Açılış sayımı starts as untouched.
+// A stocked line starts as untouched where stock isn't kept yet, or when sold before the Lokasyon's Açılış sayımı.
 function defaultMode(review: InvoiceReview, line: InvoiceReview["lines"][number], productId: string, lokasyonId: string): Mode {
   const mode = modeFor(productId, { recipes: review.recipes, builtToOrder: line.builtToOrder, isReturn: review.isReturn });
-  return mode === "stok" && soldBeforeOpening(review, lokasyonId) ? "yok" : mode;
+  return mode === "stok" && (awaitingOpening(review, lokasyonId) || soldBeforeOpening(review, lokasyonId)) ? "yok" : mode;
 }
 
 // What was chosen before (on confirm, or on a manual draft) wins over the defaults.
@@ -308,7 +317,7 @@ function InvoiceReviewBody({ review, canEdit, onDone }: { review: InvoiceReview;
                 )}
               />
 
-              <LokasyonFields review={review} />
+              <LokasyonFields review={review} canEdit={canEdit} />
 
               <section className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-4">
@@ -388,10 +397,21 @@ function NetTotal() {
   return <p className="text-muted-foreground text-xs tabular-nums">KDV hariç {tl(lineNet(lines))}</p>;
 }
 
-function LokasyonFields({ review }: { review: InvoiceReview }) {
-  const { control } = useFormContext<FormValues>();
+const lokasyonLabel = (review: InvoiceReview) => (review.isReturn ? "Ürünlerin geri gireceği Lokasyon" : "Ürünlerin çıktığı Lokasyon");
+
+function LokasyonFields({ review, canEdit }: { review: InvoiceReview; canEdit: boolean }) {
+  const { control, getValues, setValue } = useFormContext<FormValues>();
   const [lokasyonId, lines] = useWatch({ control, name: ["lokasyonId", "lines"] });
   const chosen = review.lokasyon.find((l) => l.id === lokasyonId);
+  // Materials leave only an opened Lokasyon; a sale may also be recorded on one awaiting its Açılış sayımı.
+  const choices = (name: "lokasyonId" | "materialsLokasyonId") => (name === "lokasyonId" ? review.lokasyon : review.lokasyon.filter((l) => l.openedOn));
+  // Another Lokasyon changes how each line leaves stock: nothing leaves one awaiting its Açılış sayımı.
+  const changeLokasyon = (value: string) => {
+    setValue("lokasyonId", value, { shouldValidate: true });
+    getValues("lines").forEach((l, i) => {
+      if (l.productId && l.productId !== notInCatalogue && l.mode !== "uretim") setValue(`lines.${i}.mode`, defaultMode(review, review.lines[i], l.productId, value));
+    });
+  };
   const select = (name: "lokasyonId" | "materialsLokasyonId", label: string, children?: React.ReactNode) => (
     <FormField
       control={control}
@@ -399,14 +419,14 @@ function LokasyonFields({ review }: { review: InvoiceReview }) {
       render={({ field }) => (
         <FormItem>
           <FormLabel>{label}</FormLabel>
-          <Select value={field.value} onValueChange={field.onChange} disabled={field.disabled}>
+          <Select value={field.value} onValueChange={name === "lokasyonId" ? changeLokasyon : field.onChange} disabled={field.disabled}>
             <FormControl>
               <SelectTrigger className="w-full sm:w-72">
                 <SelectValue placeholder="Lokasyon seçin" />
               </SelectTrigger>
             </FormControl>
             <SelectContent>
-              {review.lokasyon.map((l) => (
+              {choices(name).map((l) => (
                 <SelectItem key={l.id} value={l.id}>
                   {l.name}
                 </SelectItem>
@@ -421,20 +441,62 @@ function LokasyonFields({ review }: { review: InvoiceReview }) {
   );
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {select(
-        "lokasyonId",
-        review.isReturn ? "Ürünlerin geri gireceği Lokasyon" : "Ürünlerin çıktığı Lokasyon",
-        chosen?.openedOn && review.issuedOn < chosen.openedOn && (
-          <Alert className="mt-1">
-            <TriangleAlert />
-            <AlertDescription>
-              Bu fatura {chosen.name} açılış sayımından ({day(chosen.openedOn)}) önce kesilmiş; o satış sayımda zaten düşülmüş olabilir.
-            </AlertDescription>
-          </Alert>
-        ),
+      {canEdit && review.canChangeLokasyon ? (
+        <LokasyonCorrection review={review} />
+      ) : (
+        select(
+          "lokasyonId",
+          lokasyonLabel(review),
+          chosen &&
+            (!chosen.openedOn ? (
+              <Alert className="mt-1">
+                <TriangleAlert />
+                <AlertDescription>
+                  {chosen.name} açılış sayımı henüz yapılmadı: ürünler stoktan düşülmez, satış yine {chosen.name} satışı olarak kaydedilir.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              review.issuedOn < chosen.openedOn && (
+                <Alert className="mt-1">
+                  <TriangleAlert />
+                  <AlertDescription>
+                    Bu fatura {chosen.name} açılış sayımından ({day(chosen.openedOn)}) önce kesilmiş; o satış sayımda zaten düşülmüş olabilir.
+                  </AlertDescription>
+                </Alert>
+              )
+            )),
+        )
       )}
       {lines.some((l) => l.mode === "uretim") && select("materialsLokasyonId", "Malzemelerin çıktığı Lokasyon")}
     </div>
+  );
+}
+
+// On a confirmed sale none of whose lines left stock: its Lokasyon, changed on the spot. Nothing in stock moves.
+function LokasyonCorrection({ review }: { review: InvoiceReview }) {
+  const router = useRouter();
+  const [saving, start] = useTransition();
+  const change = (value: string) =>
+    start(async () => {
+      if (toastResult(await setInvoiceLokasyonAction(review.id, value), "Lokasyon kaydedildi.")) router.refresh();
+    });
+  return (
+    <FormItem>
+      <FormLabel>{lokasyonLabel(review)}</FormLabel>
+      <Select value={review.lokasyonId ?? ""} onValueChange={change} disabled={saving}>
+        <SelectTrigger className="w-full sm:w-72">
+          <SelectValue placeholder="Lokasyon seçin" />
+        </SelectTrigger>
+        <SelectContent>
+          {review.lokasyon.map((l) => (
+            <SelectItem key={l.id} value={l.id}>
+              {l.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <FormDescription>Ürünler stoktan düşülmediği için Lokasyon sonradan da değiştirilebilir; seçim hemen kaydedilir.</FormDescription>
+    </FormItem>
   );
 }
 
@@ -471,9 +533,9 @@ function LineFields({
   const line = review.lines[index];
   const form = useFormContext<FormValues>();
   const { control } = form;
-  const [productId, mode, quantity, unitPrice] = useWatch({
+  const [productId, mode, quantity, unitPrice, lokasyonId] = useWatch({
     control,
-    name: [`lines.${index}.productId`, `lines.${index}.mode`, `lines.${index}.quantity`, `lines.${index}.unitPrice`],
+    name: [`lines.${index}.productId`, `lines.${index}.mode`, `lines.${index}.quantity`, `lines.${index}.unitPrice`, "lokasyonId"],
   });
   const product = review.products.find((p) => p.id === productId);
   const options = useMemo(
@@ -548,7 +610,7 @@ function LineFields({
             </FormItem>
           )}
         />
-        <ModeField index={index} isReturn={review.isReturn} disabled={!productId || productId === notInCatalogue} />
+        <ModeField index={index} isReturn={review.isReturn} disabled={!productId || productId === notInCatalogue} stockKept={!awaitingOpening(review, lokasyonId)} />
         {mode === "stok" && (
           <FormField
             control={control}

@@ -315,6 +315,45 @@ describe("invoice import, CRM and reminders", { skip: skipWithoutDatabase }, () 
       assert.equal(await stockOf(core), "15.000");
     });
 
+    test("a sale at a Lokasyon awaiting its Açılış sayımı is recorded as its sale, and nothing leaves its stock", async () => {
+      await db.update(schema.lokasyon).set({ openedAt: null }).where(eq(schema.lokasyon.id, lokasyon["Karaköy Mağaza"]));
+      const r = await upload(admin.headers, 1);
+      assert.ok("id" in r);
+      const review = await invoices.invoiceReview(admin.headers, r.id);
+      assert.equal(review?.lokasyon.find((l) => l.id === lokasyon["Karaköy Mağaza"])?.openedOn, null, "offered although not opened");
+      assert.equal(review?.defaultLokasyonId, null);
+      await assert.rejects(
+        invoices.confirmInvoice(admin.headers, { id: r.id, customerId: "yeni", lokasyonId: lokasyon["Karaköy Mağaza"], lines: lines(core, "10") }),
+        /açılış sayımı henüz yapılmadı/,
+      );
+      await invoices.confirmInvoice(admin.headers, { id: r.id, customerId: "yeni", lokasyonId: lokasyon["Karaköy Mağaza"], lines: lines(core) });
+      const [inv] = await db.select().from(schema.invoice);
+      assert.deepEqual([inv.status, inv.lokasyonId, inv.stockDocumentId], ["onaylandi", lokasyon["Karaköy Mağaza"], null]);
+      assert.equal(await stockOf(core), "25.000");
+      assert.equal((await invoices.invoiceList(admin.headers)).rows[0].lokasyon, "Karaköy Mağaza");
+      const [logged] = await db.select().from(schema.activityLog).where(eq(schema.activityLog.action, "onaylandi"));
+      assert.equal(logged.detail, "Stok değişmedi · Lokasyon: Karaköy Mağaza");
+    });
+
+    test("a confirmed sale's Lokasyon can change later while none of its lines left stock", async () => {
+      const [a, b, draft] = [await upload(admin.headers, 1), await upload(admin.headers, 2), await upload(admin.headers, 3)];
+      assert.ok("id" in a && "id" in b && "id" in draft);
+      await invoices.confirmInvoice(admin.headers, { id: a.id, customerId: "yeni", lokasyonId: null, lines: lines(null) });
+      await invoices.confirmInvoice(admin.headers, { id: b.id, customerId: "yeni", lokasyonId: lokasyon["Karaköy Mağaza"], lines: lines(core, "1") });
+      assert.equal((await invoices.invoiceReview(admin.headers, a.id))?.canChangeLokasyon, true);
+      assert.equal((await invoices.invoiceReview(admin.headers, b.id))?.canChangeLokasyon, false);
+
+      await invoices.setInvoiceLokasyon(admin.headers, { id: a.id, lokasyonId: lokasyon["Karaköy Mağaza"] });
+      const [moved] = await db.select().from(schema.invoice).where(eq(schema.invoice.id, a.id));
+      assert.deepEqual([moved.lokasyonId, moved.stockDocumentId], [lokasyon["Karaköy Mağaza"], null]);
+      const [logged] = await db.select().from(schema.activityLog).where(eq(schema.activityLog.action, "duzenlendi"));
+      assert.equal(logged.detail, "Lokasyon: seçilmemiş → Karaköy Mağaza");
+
+      await assert.rejects(invoices.setInvoiceLokasyon(admin.headers, { id: b.id, lokasyonId: lokasyon.Yedek }), /stoktan düşülmüş/);
+      await assert.rejects(invoices.setInvoiceLokasyon(admin.headers, { id: draft.id, lokasyonId: lokasyon.Yedek }), /onaylı/);
+      assert.equal(await stockOf(core), "24.000");
+    });
+
     test("not enough stock refuses the whole confirmation; the invoice stays a draft", async () => {
       const r = await upload(admin.headers, 1);
       assert.ok("id" in r);

@@ -159,6 +159,7 @@ export async function invoiceList(headers: Headers) {
       customerId: invoice.customerId,
       // A draft whose VKN is not a Müşteri yet shows the buyer as printed.
       customer: sql<string>`coalesce(${customer.name}, ${invoice.buyer}->>'name')`,
+      lokasyon: lokasyon.name,
       uploadedAt: invoice.uploadedAt,
       archivedAt: invoice.archivedAt,
       archiveReason: invoice.archiveReason,
@@ -166,6 +167,7 @@ export async function invoiceList(headers: Headers) {
     })
     .from(invoice)
     .leftJoin(customer, eq(customer.id, invoice.customerId))
+    .leftJoin(lokasyon, eq(lokasyon.id, invoice.lokasyonId))
     .orderBy(desc(invoice.issuedOn), desc(invoice.number));
   const lastUpload = rows.reduce<Date | null>((m, r) => (!m || r.uploadedAt > m ? r.uploadedAt : m), null);
   return { rows, lastUpload, gaps: missingNumbers(rows) };
@@ -298,8 +300,9 @@ export async function invoiceReview(headers: Headers, id: string) {
   const isReturn = row.type === "IADE";
   const costOf = confirmed && !isReturn ? await lineCosts(row.issuedOn, lines) : undefined;
   const stockAction = isReturn ? "stock.receive" : "stock.out";
-  // Only opened Lokasyon where this user may move stock.
-  const usable = places.filter((l) => l.id === row.lokasyonId || (l.openedAt && can(actor, stockAction, l.id)));
+  // Lokasyon where this user may move stock. One still awaiting its Açılış sayımı (Karaköy) is offered too: the sale
+  // is recorded as its sale, nothing moves in its stock (ADR-0011).
+  const usable = places.filter((l) => l.id === row.lokasyonId || can(actor, stockAction, l.id));
 
   return {
     ...row,
@@ -314,6 +317,8 @@ export async function invoiceReview(headers: Headers, id: string) {
     products,
     lokasyon: usable.map((l) => ({ id: l.id, name: l.name, openedOn: l.openedAt ? istanbulDate(l.openedAt) : null })),
     defaultLokasyonId: usable.find((l) => l.id === preferred)?.id ?? null,
+    // The Lokasyon of a confirmed sale can still change while none of its lines left stock (ADR-0011).
+    canChangeLokasyon: confirmed && !row.archivedAt && lines.every((l) => !l.stockQuantity),
     lines: lines.map((l) => ({
       seq: l.seq,
       description: l.description,
@@ -374,9 +379,13 @@ export async function confirmInvoice(headers: Headers, input: ConfirmInvoiceInpu
     if (inv.archivedAt) throw new UserError("Arşivdeki fatura onaylanamaz; önce geri alın.");
     if (inv.status === "onaylandi") throw new UserError("Bu fatura zaten onaylandı.");
     const isReturn = inv.type === "IADE";
+    const place = data.lokasyonId ? await tx.query.lokasyon.findFirst({ where: eq(lokasyon.id, data.lokasyonId) }) : null;
+    if (data.lokasyonId && !place) throw new UserError("Lokasyon bulunamadı.");
     if (fromStock.length) {
-      if (!data.lokasyonId) throw new UserError(isReturn ? "İade gelen ürünler için Lokasyon seçin." : "Stoktan düşülecek satır var; Lokasyon seçin.");
-      await requirePermission(headers, isReturn ? "stock.receive" : "stock.out", data.lokasyonId);
+      if (!place) throw new UserError(isReturn ? "İade gelen ürünler için Lokasyon seçin." : "Stoktan düşülecek satır var; Lokasyon seçin.");
+      // Stock is not kept there yet: the sale is still recorded as that Lokasyon's, but no line may leave its stock.
+      if (!place.openedAt) throw new UserError(`${place.name} açılış sayımı henüz yapılmadı; satırlar stoktan düşülemez. Satırlarda “Stoğa dokunma” seçin.`);
+      await requirePermission(headers, isReturn ? "stock.receive" : "stock.out", data.lokasyonId!);
     }
     if (built.length) {
       if (isReturn) throw new UserError("İade faturasında malzemeden üretim seçilemez.");
@@ -392,7 +401,7 @@ export async function confirmInvoice(headers: Headers, input: ConfirmInvoiceInpu
       const reason = `${isReturn ? "İade faturası" : "Fatura"} ${inv.number} · ${c.name}`;
       const posted = await postDocumentIn(
         tx,
-        { kind: "fatura", lokasyonId: data.lokasyonId ?? data.materialsLokasyonId, reference: inv.number, reason, userId: actor.userId, idempotencyKey: `fatura:${inv.id}` },
+        { kind: "fatura", lokasyonId: fromStock.length ? data.lokasyonId : data.materialsLokasyonId, reference: inv.number, reason, userId: actor.userId, idempotencyKey: `fatura:${inv.id}` },
         [
           ...fromStock.map((l) => ({
             productId: l.productId!,
@@ -449,7 +458,7 @@ export async function confirmInvoice(headers: Headers, input: ConfirmInvoiceInpu
       .set({
         status: "onaylandi",
         customerId: c.id,
-        lokasyonId: fromStock.length ? data.lokasyonId : null,
+        lokasyonId: data.lokasyonId, // kept even when nothing left stock: it says where the sale was made
         materialsLokasyonId: built.length ? data.materialsLokasyonId : null,
         stockDocumentId,
         confirmedAt: new Date(),
@@ -466,10 +475,37 @@ export async function confirmInvoice(headers: Headers, input: ConfirmInvoiceInpu
       entityId: inv.id,
       label: `${inv.number} · ${c.name}`,
       action: "onaylandi",
-      detail: moved.filter(Boolean).join(", ") || "Stok değişmedi",
+      detail: [moved.filter(Boolean).join(", ") || "Stok değişmedi", place && `Lokasyon: ${place.name}`].filter(Boolean).join(" · "),
       userId: actor.userId,
     });
     return { stockDocumentId };
+  });
+}
+
+// A confirmed sale's Lokasyon, changed after the fact (e.g. an older Karaköy sale confirmed as "stoğa dokunma" with
+// no Lokasyon). Allowed only while none of its lines left stock, so nothing has to be reversed.
+export async function setInvoiceLokasyon(headers: Headers, input: { id: string; lokasyonId: string }) {
+  const data = parseInput(z.object({ id: z.uuid(), lokasyonId: z.uuid({ error: "Lokasyon seçin." }) }), input);
+  const actor = await requirePermission(headers, "finance.edit");
+  return db.transaction(async (tx) => {
+    const [inv] = await tx.select().from(invoice).where(eq(invoice.id, data.id)).for("update");
+    if (!inv) throw new UserError("Fatura bulunamadı.");
+    if (inv.status !== "onaylandi" || inv.archivedAt) throw new UserError("Yalnızca onaylı, arşivde olmayan bir faturanın Lokasyonu değiştirilebilir.");
+    const lines = await tx.select({ stockQuantity: invoiceLine.stockQuantity }).from(invoiceLine).where(eq(invoiceLine.invoiceId, inv.id));
+    if (lines.some((l) => l.stockQuantity)) throw new UserError("Bu faturanın ürünleri stoktan düşülmüş; Lokasyonu değiştirmek için faturayı silip yeniden onaylayın.");
+    const place = await tx.query.lokasyon.findFirst({ where: eq(lokasyon.id, data.lokasyonId) });
+    if (!place) throw new UserError("Lokasyon bulunamadı.");
+    if (inv.lokasyonId === place.id) return;
+    const was = inv.lokasyonId ? await tx.query.lokasyon.findFirst({ where: eq(lokasyon.id, inv.lokasyonId) }) : null;
+    await tx.update(invoice).set({ lokasyonId: place.id }).where(eq(invoice.id, inv.id));
+    await logActivity(tx, {
+      entity: "fatura",
+      entityId: inv.id,
+      label: `${inv.number} · ${inv.buyer.name}`,
+      action: "duzenlendi",
+      detail: `Lokasyon: ${was?.name ?? "seçilmemiş"} → ${place.name}`,
+      userId: actor.userId,
+    });
   });
 }
 
@@ -492,7 +528,7 @@ export async function deleteInvoice(headers: Headers, id: string) {
       if (open.length) {
         await postDocumentIn(
           tx,
-          { kind: "ters_kayit", lokasyonId: inv.lokasyonId ?? inv.materialsLokasyonId, reference: inv.number, reason, userId: actor.userId, idempotencyKey: `fatura-sil:${id}` },
+          { kind: "ters_kayit", lokasyonId: open[0].lokasyonId ?? inv.lokasyonId ?? inv.materialsLokasyonId, reference: inv.number, reason, userId: actor.userId, idempotencyKey: `fatura-sil:${id}` },
           open.map((m) => reversalLine(m, reason)),
         );
       }

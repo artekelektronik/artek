@@ -21,7 +21,8 @@ export function MaterialsCorrection({ review, line, options }: { review: Invoice
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>(() => (line.components ?? []).map((c, key) => ({ key, productId: c.productId, quantity: decimal(c.quantity) })));
   const [hours, setHours] = useState(line.laborHours ? decimal(line.laborHours) : "");
-  const [lokasyonId, setLokasyonId] = useState(review.materialsLokasyonId ?? (review.lokasyon.find((l) => /imalat/i.test(l.name)) ?? review.lokasyon[0])?.id ?? "");
+  const opened = review.lokasyon.filter((l) => l.openedOn);
+  const [lokasyonId, setLokasyonId] = useState(review.materialsLokasyonId ?? (opened.find((l) => /imalat/i.test(l.name)) ?? opened[0])?.id ?? "");
   const [error, setError] = useState<string>();
   const [saving, start] = useTransition();
   const unitOf = (id: string) => review.products.find((p) => p.id === id)?.unit;
@@ -77,7 +78,7 @@ export function MaterialsCorrection({ review, line, options }: { review: Invoice
               <SelectValue placeholder="Lokasyon seçin" />
             </SelectTrigger>
             <SelectContent>
-              {review.lokasyon.map((l) => (
+              {review.lokasyon.filter((l) => l.openedOn).map((l) => (
                 <SelectItem key={l.id} value={l.id}>
                   {l.name}
                 </SelectItem>
