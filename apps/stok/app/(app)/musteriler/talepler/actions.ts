@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
 import type { RequestSource } from "@/lib/request-source";
-import { addRequest, setRequestSource, setRequestStatus, type ManualRequestInput } from "@/lib/requests";
+import { addRequest, deleteRequest, setRequestSource, setRequestStatus, type ManualRequestInput } from "@/lib/requests";
 
 function done(state: ActionState) {
   revalidatePath("/musteriler/talepler");
@@ -22,4 +22,8 @@ export async function setRequestSourceAction(id: string, source: RequestSource):
 
 export async function addRequestAction(input: ManualRequestInput): Promise<ActionState> {
   return done(await runAction(async () => addRequest(await headers(), input)));
+}
+
+export async function deleteRequestAction(id: string): Promise<ActionState> {
+  return done(await runAction(async () => deleteRequest(await headers(), id)));
 }
