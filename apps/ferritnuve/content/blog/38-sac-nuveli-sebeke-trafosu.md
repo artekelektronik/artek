@@ -77,7 +77,7 @@ Artek Elektronik 1987'den beri faaliyettedir ve 2008'den beri sipariş üzerine 
 - Ortam sıcaklığı, istenen yalıtım sınıfı ve termik koruma.
 - Uyulacak standart ve bölümü; numune ve seri adet.
 
-Sayfanın altındaki ilgili ürünler katalogdaki ferrit nüvelerdir; bunlar yüksek frekanslı trafo ve bobinler içindir, hazır trafo değildir. Genel kontrol listesi için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi), süreç için [özel üretim sayfasına](https://www.ferritnuve.com/ozel-uretim) bakabilir veya doğrudan [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact).
+Sayfanın altındaki ilgili ürünler katalogdaki ferrit nüvelerdir; bunlar yüksek frekanslı trafo ve bobinler içindir, hazır trafo değildir. Genel kontrol listesi için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi), süreç için [özel üretim sayfasına](https://www.ferritnuve.com/ozel-uretim), halka nüveli trafo için [toroid trafo imalatı sayfasına](https://www.ferritnuve.com/ozel-uretim/toroid-trafo-imalati) bakabilir veya doğrudan [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact).
 
 ## Sık sorulan sorular
 

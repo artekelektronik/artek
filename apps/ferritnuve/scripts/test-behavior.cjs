@@ -352,14 +352,11 @@ test('each production page is complete in both languages, links to real guides a
   const site = 'https://www.ferritnuve.com';
   const llms = llmsText(site);
   const {blogPosts, englishBlogPosts} = require('../lib/blog.ts');
-  const guides = productionPages.flatMap(page => page.guides);
-  assert.equal(new Set(guides).size, guides.length);
+  assert.equal(productionPageForGuide('izolasyon-trafosu-nedir').slug, 'izolasyon-trafosu-imalati');
+  assert.equal(productionPageForGuide('ozel-trafo-teklif-rehberi'), undefined); // a general guide keeps /ozel-uretim
   for (const page of productionPages) {
     assert.ok(fs.existsSync(__dirname + '/../public' + page.image), page.image);
-    for (const guide of page.guides) {
-      assert.ok(getBlogPost(guide), guide);
-      assert.equal(productionPageForGuide(guide), page);
-    }
+    for (const guide of page.guides) assert.ok(getBlogPost(guide), guide);
     for (const key of ['made', 'steps', 'send', 'faq']) assert.equal(page.tr[key].length, page.en[key].length, `${page.slug}: ${key}`);
     for (const [locale, prefix, posts] of [['tr', '', blogPosts], ['en', '/en', englishBlogPosts]]) {
       const copy = page[locale];

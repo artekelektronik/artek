@@ -15,7 +15,7 @@ export function llmsText(siteUrl: string) {
     "",
     "## Custom transformer and coil production",
     "",
-    "- Produced to order: SMPS and high-frequency ferrite transformers, laminated 50/60 Hz power transformers, isolation transformers, current transformers, common-mode chokes, toroid and rod-core power inductors, air-core coils.",
+    "- Produced to order: SMPS and high-frequency ferrite transformers, laminated 50/60 Hz power transformers, toroidal mains transformers, isolation transformers, current transformers, common-mode chokes, toroid and rod-core power inductors, air-core coils.",
     "- Power range 1 W to 10 kVA; higher powers on request.",
     "- Quote within 2 days at the latest; no fixed minimum quantity; lead time depends on the materials and is stated in the quote.",
     "- A paid sample is made first; series production starts after the customer approves it.",

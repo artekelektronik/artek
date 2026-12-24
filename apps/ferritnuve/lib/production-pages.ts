@@ -102,6 +102,87 @@ export const productionPages: ProductionPage[] = [
     },
   },
   {
+    slug: "toroid-trafo-imalati",
+    image: "/products/yassi-tel/toroid.webp",
+    guides: ["sac-nuveli-sebeke-trafosu", "ozel-trafo-teklif-rehberi", "ozel-transformator-uretimi"],
+    tr: {
+      name: "Toroid trafo imalatı",
+      metaTitle: "Toroid Trafo İmalatı, Siparişe Özel | Artek Elektronik",
+      description: "Siparişe özel toroid trafo imalatı. 220 V şebeke girişi, istediğiniz çıkış gerilimleri, 10 kVA'ya kadar, minimum adet yok, en geç 2 günde teklif.",
+      title: "Siparişe özel toroid trafo imalatı",
+      lead: "Artek Elektronik, ses sistemi, ölçüm cihazı ve endüstriyel cihaz üreten firmalar için sipariş üzerine toroid şebeke trafosu üretir. 50/60 Hz toroid trafonuzu; istediğiniz giriş ve çıkış gerilimlerine, güce ve kasanızdaki yere göre hazırlarız.",
+      madeTitle: "Hangi toroid trafoları üretiyoruz",
+      made: [
+        {title: "Tek çıkışlı", text: "220 V şebeke gerilimini cihazınızın ihtiyacı olan tek bir gerilime dönüştürür."},
+        {title: "Çift ve çok çıkışlı", text: "Simetrik besleme isteyen devreler veya aynı trafodan birkaç ayrı gerilim alan cihazlar için."},
+        {title: "Ölçüye göre", text: "Toroid gövdenin çapı ve yüksekliği aynı güçte farklı oranlarda seçilebilir; alçak kasalarda bu fark önemlidir."},
+      ],
+      imageAlt: "Halka nüve üzerinde üç ayrı yassı tel sargısı bulunan bobin numunesi",
+      imageCaption: "Toroid nüve üzerine sarım örneği: üç sargılı bobin numunemiz. Şebeke trafosunda sargılar halkanın çevresine yayılır.",
+      steps: [
+        {title: "Gerilimleri yazın", text: "Giriş gerilimini, her çıkışın gerilimini ve akımını, bir de ayırabildiğiniz çap ve yüksekliği bildirin."},
+        {title: "Nüve ve sargılar", text: "Teknik ekibimiz nüve ölçüsünü, tel kesitini ve sargılar arası yalıtımı değerlendirir; teklifiniz en geç 2 günde gelir."},
+        {title: "Cihazınızda deneyin", text: "Ücretli numuneyi kasanıza takar; ilk açılışı, ısınmayı ve ses seviyesini kendi cihazınızda görürsünüz."},
+        {title: "Seri üretim", text: "Seri üretim, numuneyi onaylamanızla başlar. Teslim süresi nüve ve tele göre teklifte yazılır."},
+      ],
+      sendIntro: "Çıkış gerilimini boşta mı, yük altında mı istediğinizi belirtin; ikisi aynı değildir.",
+      send: [
+        "Giriş gerilimi ve frekansı",
+        "Her çıkışın gerilimi ve akımı",
+        "Çıkışlar ayrı mı, orta uçlu mu olacak",
+        "Yükün türü: doğrultucu, ses yükselteci, motor, ısıtıcı",
+        "En fazla çap ve yükseklik",
+        "Montaj ve kablo uçlarının uzunluğu",
+        "Uyulması gereken standart, numune ve seri adet",
+      ],
+      example: "Örn. 230 V giriş, 2 x 24 V 5 A çıkış, en fazla 60 mm yükseklik, 50 adet",
+      faq: [
+        {question: "Toroid trafo fiyatı neye göre belirlenir?", answer: "Güç, çıkış sayısı, tel kesiti, yalıtım isteği, montaj ve adet belirler. Her trafo siparişe özel hazırlandığı için liste fiyatı yoktur; değerlerinizi gönderdiğinizde en geç 2 gün içinde teklif veririz."},
+        {question: "En fazla kaç VA toroid trafo üretiyorsunuz?", answer: "Genel çalışma aralığımız 1 W ile 10 kVA arasıdır. Daha yüksek güçler için talebinizi iletin; teknik ekibimiz değerlendirip yanıt verir."},
+        {question: "Toroid trafo ilk açılışta sigorta attırır mı?", answer: "Attırabilir. Toroid nüvede hava aralığı olmadığı için ilk çalıştırma akımı yüksek olabilir. Gecikmeli sigorta veya primere seri NTC termistör bunun için kullanılır. Kullandığınız sigortayı talebinize yazın, trafo buna göre değerlendirilsin."},
+        {question: "Mevcut EI trafomun yerine toroid yaptırabilir miyim?", answer: "Talep gönderebilirsiniz. Mevcut trafonun etiketindeki gerilim ve akımları, bağlantı şemasını ve kasadaki boş yeri yazın. Montaj deliği farklı olacağı için yerin fotoğrafı da işe yarar."},
+      ],
+    },
+    en: {
+      name: "Toroidal transformer production",
+      metaTitle: "Custom Toroidal Transformer Manufacturer | Artek Elektronik",
+      description: "Toroidal mains transformers made to order: 220 V input, the output voltages you need, up to 10 kVA, no minimum quantity, quote within 2 days.",
+      title: "Custom toroidal transformer manufacturing",
+      lead: "Artek Elektronik makes toroidal mains transformers to order for companies that build audio systems, measuring instruments and industrial equipment. We prepare your 50/60 Hz toroidal transformer to the input and output voltages, power and enclosure space you specify.",
+      madeTitle: "Toroidal transformers we make",
+      made: [
+        {title: "Single output", text: "Converts the 220 V mains to the one voltage your equipment needs."},
+        {title: "Dual and multiple outputs", text: "For circuits with a symmetrical supply, or equipment that takes several separate voltages from one transformer."},
+        {title: "Sized to fit", text: "For the same power, a toroid's diameter and height can be chosen in different proportions, which matters in low enclosures."},
+      ],
+      imageAlt: "Sample coil with three separate flat wire windings on a ring core",
+      imageCaption: "Winding on a toroidal core: our sample coil with three windings. In a mains transformer the windings are spread around the ring.",
+      steps: [
+        {title: "State the voltages", text: "Give the input voltage, the voltage and current of each output, and the diameter and height you can spare."},
+        {title: "Core and windings", text: "Our technical team reviews core size, wire cross-section and insulation between windings. You get a quote within 2 days."},
+        {title: "Try it in your equipment", text: "You fit the paid sample in your enclosure and check switch-on, heating and noise in your own equipment."},
+        {title: "Series production", text: "Series production starts when you approve the sample. The quote states the lead time, which depends on core and wire."},
+      ],
+      sendIntro: "Say whether you mean the output voltage at no load or under load; they are not the same.",
+      send: [
+        "Input voltage and frequency",
+        "Voltage and current of each output",
+        "Separate outputs or a centre tap",
+        "Type of load: rectifier, audio amplifier, motor, heater",
+        "Maximum diameter and height",
+        "Mounting and lead length",
+        "The standard to be met, sample and series quantities",
+      ],
+      example: "e.g. 230 V in, 2 x 24 V 5 A out, 60 mm maximum height, 50 pcs",
+      faq: [
+        {question: "What determines the price of a toroidal transformer?", answer: "Power, number of outputs, wire cross-section, insulation requirements, mounting and quantity. Every transformer is made to order, so there is no list price; send your values and we will quote within 2 days."},
+        {question: "What is the largest toroidal transformer you make?", answer: "Our general working range is 1 W to 10 kVA. For higher ratings, send us your requirement and our technical team will review it and reply."},
+        {question: "Can a toroidal transformer blow the fuse at switch-on?", answer: "It can. A toroidal core has no air gap, so the switch-on current can be high. A slow-blow fuse or an NTC thermistor in series with the primary is used to deal with this. Tell us which fuse you use so it can be taken into account."},
+        {question: "Can I replace my EI transformer with a toroidal one?", answer: "You can send a request. Include the voltages and currents on the present transformer's label, the wiring diagram and the free space in the enclosure. The mounting holes will differ, so a photo of the space helps too."},
+      ],
+    },
+  },
+  {
     slug: "izolasyon-trafosu-imalati",
     image: "/products/karkaslar.jpg",
     guides: ["izolasyon-trafosu-nedir", "sac-nuveli-sebeke-trafosu", "ozel-trafo-teklif-rehberi", "ozel-transformator-uretimi"],
@@ -269,7 +350,11 @@ export const productionPath = (page: ProductionPage) => `/ozel-uretim/${page.slu
 export const productionCopy = (page: ProductionPage, locale: string) => locale === "en" ? page.en : page.tr;
 
 // The production page a guide should send its readers to, by the guide's Turkish slug.
-export const productionPageForGuide = (guide: string) => productionPages.find(page => page.guides.includes(guide));
+// A guide listed on several pages is a general one and has no single page of its own.
+export function productionPageForGuide(guide: string) {
+  const pages = productionPages.filter(page => page.guides.includes(guide));
+  return pages.length === 1 ? pages[0] : undefined;
+}
 
 export function productionStructuredData(page: ProductionPage, locale: string, siteUrl: string) {
   const en = locale === "en";
