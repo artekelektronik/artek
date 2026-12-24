@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artek · KDV ve bobin tasarım denemeleri</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1e21);--ink:light-dark(#19191b,#f4f5f6);--muted:light-dark(#60656c,#b4bac2);--line:light-dark(#e0e2e5,#3d4044);--soft:light-dark(#f5f6f7,#282a2d);--accent:light-dark(#08766a,#61daca);--wash:light-dark(#edf9f5,#123830);--warn:light-dark(#934400,#ffc488)}
+body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.row,.switch,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.line{justify-content:space-between}
+header{padding:16px max(5vw,18px);border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{font-size:17px;font-weight:680;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.brand svg{background:var(--ink);color:var(--bg);border-radius:9px;padding:6px}
+main{max-width:1160px;margin:auto;padding:32px 24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.8px}
+h2{font-size:18px;letter-spacing:-.4px}
+h3{font-size:15px}
+small,.hint,footer{font-size:13px;color:var(--muted)}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 14px;min-height:42px}
+button,select{cursor:pointer;font-weight:550}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.switch{gap:5px}
+nav{margin:24px 0 18px}
+nav button{background:transparent;border-color:transparent}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--accent);border-color:var(--line);box-shadow:0 1px 3px #00000009}
+.panel,article{background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.panel{padding:24px}
+.grid,.choices{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:20px;align-items:start}
+.choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{padding:20px;min-width:0}
+article.selected{box-shadow:0 0 0 2px var(--accent);background:var(--wash);border-color:transparent}
+.choices button{width:100%;margin-top:14px}
+.big{font-size:clamp(24px,3vw,36px);font-weight:650;letter-spacing:-1px;margin:6px 0;overflow-wrap:anywhere}
+.line{font-size:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line strong{margin-left:auto}
+strong{font-weight:630}
+.tag{background:var(--wash);color:var(--accent);padding:4px 10px;border-radius:7px;font-size:12px;font-weight:650}
+.bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;margin:5px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.bar.cost i{background:var(--muted)}
+.info{margin-top:18px;background:var(--soft);border-radius:10px;padding:14px 16px}
+footer{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+footer b{display:block;color:var(--ink);margin-bottom:4px}
+label{display:flex;align-items:center;gap:8px;font-weight:550;flex-wrap:wrap}
+input{width:96px;text-align:right}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600}
+.error{color:var(--warn);font-weight:600}
+[hidden]{display:none!important}
+#controls{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0;padding:16px;background:var(--soft);border-radius:10px}
+#controls label{flex:1;justify-content:space-between;min-width:195px}
+@media(max-width:730px){
+main{padding:18px 12px}
+header{padding:12px 16px}
+.panel,article{padding:15px}
+.grid,.choices,footer{grid-template-columns:1fr;gap:14px}
+nav{gap:4px;margin:16px 0}
+nav button{flex:1;padding:8px 5px;font-size:13px}
+h1{font-size:22px}
+.big{font-size:26px}
+#controls{gap:10px}
+}
+</style>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5m-10 5v10M7 4.5l10 5"/></svg>Artek <small> / Tasarım incelemesi</small></div>
+  <span class="tag">Örnek veriler · Kayıt yapılmaz</span>
+</header>
+<main>
+  <div class="row">
+    <h1 id="heading">KDV tahmini</h1>
+    <div class="switch" aria-label="İşlem" role="group">
+      <button id="vat" aria-pressed="true">KDV</button>
+      <button id="coil" aria-pressed="false">Bobin</button>
+    </div>
+  </div>
+  <nav aria-label="Tasarım seçenekleri"></nav>
+  <section class="panel">
+    <div class="row">
+      <h2 id="question"></h2>
+      <label id="period">Dönem
+        <select id="month"><option value="0">Ekim 2026</option><option value="1">Kasım 2026</option><option value="2" selected>Aralık 2026</option></select>
+      </label>
+    </div>
+    <div id="controls" hidden>
+      <label>Adet <input id="count" inputmode="numeric" value="100"></label>
+      <label>Tel / adet <span><input id="wire" aria-label="Bir bobin için tel" inputmode="decimal" value="15">
+        <select id="unit" aria-label="Tel birimi"><option>g</option><option>kg</option></select></span></label>
+      <label>İşçilik (dk / adet) <input id="minutes" inputmode="decimal" value="4"></label>
+    </div>
+    <div id="output" aria-live="polite"></div>
+    <p class="info" id="note"></p>
+  </section>
+  <footer><div><b>Bu düzen ne zaman işe yarar?</b><p id="why"></p></div><div><b>Deneyin</b><p id="test"></p></div></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const formats = new Intl.NumberFormat("tr-TR",{maximumFractionDigits:3})
+const money = new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",minimumFractionDigits:2})
+const fmt = n => formats.format(n)
+const tl = n => money.format(n)
+const line = (name,value) => '<div class="line"><span>'+name+'</span><strong>'+value+'</strong></div>'
+const big = value => '<div class="big">'+value+'</div>'
+const grid = (a,b) => '<div class="grid"><article>'+a+'</article><article>'+b+'</article></div>'
+const badge = name => '<span class="tag">'+name+'</span>'
+const demos = [
+  [
+    ["A · Ay özeti","Bu ay tahmini fark ne?","Hızlı ay kapanışı için öneri. Tek bir dönem seçimi bütün sayıları değiştirir.","Aralık ve Kasım arasında geçiş yapın. Eksi farkın ne anlama geldiğini renge bakmadan okuyun."],
+    ["B · Belgeler","Bu tutar nereden geldi?","Muhasebeyle karşılaştırırken fatura ve gider kalemlerini ayrı ayrı inceleyin.","Satışları açıp iadenin işaretini kontrol edin. Hangi belgelerin dışarıda kaldığını bulun."],
+    ["C · Karşılaştır","Fark hangi ayda değişti?","Üç ayı aynı ekranda karşılaştırın. Bir ayı seçip değişimin nedenini okuyun.","Kasım ve Aralık aylarını seçin. Satış ve giderdeki değişimin farka etkisini karşılaştırın."]
+  ],
+  [
+    ["A · Hızlı hesap","Bir bobin ve tüm iş ne tutar?","Tekrarlanan işler için öneri. Birim giriş ve toplam tüketim yan yana kalır.","15 g değerini kg olarak görüntüleyin. 100 adedi 120 yapın. Toplam 1,8 kg olmalı."],
+    ["B · Reçete kontrolü","Standart reçeteden ne değişti?","Özel sarım için kayıtlı değer ile yeni isteği karşılaştırın. Değişikliği bu işle sınırlayın.","Teli 18 g yapın. Standartla farkı ve fatura onayında hangi malzemenin çıkacağını bulun."],
+    ["C · Fiyat seçenekleri","Hangi fiyatı teklif edelim?","Müşteriyle görüşürken aynı maliyet için üç fiyatı karşılaştırın. Oran maliyet üzerine eklenir.","%40 ek fiyatı seçin. Adedi değiştirin. Birim satış ve toplam satışın nasıl değiştiğini kontrol edin."]
+  ]
+]
+let topic=0, view=0, markup=40
+const months=[
+  ["Ekim",16000,1000,15000],
+  ["Kasım",14000,2000,15500],
+  ["Aralık",20000,2000,12000]
+].map(([name,billed,credit,expense]) => ({name,billed,credit,expense,sales:billed-credit,diff:billed-credit-expense}))
+const status = d => d>0 ? "Ödenecek tahmini fark" : d<0 ? "Gider KDV’si daha yüksek" : "Fark yok"
+function vat(){
+  const i=Number($("month").value), m=months[i]
+  const summary=badge(m.name+" 2026")+big(tl(m.diff))+"<strong>"+status(m.diff)+"</strong>"
+  const formula=line("Satış KDV’si",tl(m.sales))+line("− Gider KDV’si",tl(m.expense))+line("Tahmini fark",tl(m.diff))
+  $("note").textContent="Yalnız bu ayın kayıtları hesaba katıldı. Önceki dönemden devir uygulanmadı. Bu tahmini muhasebeyle karşılaştırın."
+  if(view===0){
+    const bar=(name,n,cls)=>line(name,tl(n))+'<div class="bar '+cls+'"><i style="width:'+100*n/Math.max(m.sales,m.expense)+'%"></i></div>'
+    return grid(summary+line("Satıştan düşülen iade",tl(m.credit)),bar("Satış KDV’si",m.sales,"")+bar("Gider KDV’si",m.expense,"cost")+line("Satış − gider",tl(m.diff)))
+  }
+  if(view===1){
+    const group=(title,lines)=>'<details><summary>'+title+'</summary>'+lines+'</details>'
+    return grid('<h3>Belge dökümü · '+m.name+'</h3>'+
+      group("Satışlar · "+tl(m.sales),line("F-0"+(i+1)+" · Onaylı",tl(m.billed))+line("İ-0"+(i+1)+" · İade",tl(-m.credit)))+
+      group("Giderler · "+tl(m.expense),line("G-0"+(i+1)+" · Kayıtlı gider",tl(m.expense)))+
+      group("Hariç tutulanlar",line("Proforma","1 belge")+line("Onay bekliyor","2 belge")), summary+formula)
+  }
+  const prev=months[i-1]
+  return '<div class="choices">'+months.map((a,j)=>'<article class="'+(i===j?'selected':'')+'"><h3>'+a.name+'</h3>'+big(tl(a.diff))+status(a.diff)+line("Satış",tl(a.sales))+line("Gider",tl(a.expense))+'<button data-month="'+j+'" aria-label="'+a.name+' ayını seç" aria-pressed="'+(i===j)+'">'+(i===j?"Seçili ay":"Ayı seç")+'</button></article>').join("")+'</div>'+
+    (prev?line(m.name+" − "+prev.name+" · Satış değişimi "+tl(m.sales-prev.sales)+" · Gider değişimi "+tl(m.expense-prev.expense),"Fark değişimi "+tl(m.diff-prev.diff)):'<p class="info">Örnekte Ekim öncesi veri yok.</p>')
+}
+function number(id){
+  const value=$(id).value.trim().replace(",",".")
+  return /^\d+(\.\d+)?$/.test(value)?Number(value):NaN
+}
+function coil(){
+  const n=number("count"), minutes=number("minutes"), w=number("wire")
+  const grams=$("unit").value==="g"?w:w*1000
+  const wholeGrams=Math.round(grams)
+  const bad = [
+    ["count",!Number.isSafeInteger(n)||n<1,"Adedi pozitif tam sayı olarak girin."],
+    ["wire",!Number.isSafeInteger(wholeGrams)||wholeGrams<1||Math.abs(wholeGrams-grams)>1e-8,"Teli pozitif tam gram olarak girin. 15 g için 0,015 kg yazabilirsiniz."],
+    ["minutes",!Number.isFinite(minutes)||minutes<0,"İşçilik süresini sıfır veya pozitif bir sayı olarak girin."]
+  ]
+  $("note").textContent="Örnek birim fiyatlar · Bakır tel 800 TL/kg, karkas 8 TL/adet, işçilik 300 TL/saat. Satış tutarları KDV hariç. Bu çalışma stoğu değiştirmez."
+  for(const [id,error] of bad) $(id).setAttribute("aria-invalid",String(error))
+  const problem=bad.find(b=>b[1])
+  if(problem) return '<p class="error">'+problem[2]+'</p>'
+  const kg=wholeGrams/1000, cost=kg*800+8+minutes*5, price=cost*(1+markup/100)
+  const unit=line("Bakır tel · "+fmt(wholeGrams)+" g",tl(kg*800))+line("Karkas · 1 adet",tl(8))+line("İşçilik · "+fmt(minutes)+" dk",tl(minutes*5))+line("Birim maliyet",tl(cost))
+  const total=badge(fmt(n)+" adet · KDV hariç")+big(tl(price*n))+"<strong>Toplam satış</strong>"+line("Toplam tel",fmt(kg*n)+" kg")+line("Toplam işçilik",fmt(minutes*n/60)+" saat")+line("Toplam maliyet",tl(cost*n))
+  if(view===0) return grid("<h3>Bir bobin</h3>"+unit+line("Satış · maliyet + %"+markup,tl(price)),total)
+  if(view===1) return grid("<h3>Standart → Bu çalışma</h3>"+line("Tel / adet","15 g → "+fmt(wholeGrams)+" g")+line("Süre / adet","4 dk → "+fmt(minutes)+" dk")+line("Birim maliyet",tl(40)+" → "+tl(cost))+line("Satış / adet · +%"+markup,tl(price))+line("Toplam satış",tl(n*price)),
+    badge("Malzemeden üret")+"<h3 style='margin-top:12px'>Onayda öngörülen çıkış</h3>"+line("Bakır tel","−"+fmt(n*kg)+" kg")+line("Karkas","−"+fmt(n)+" adet")+line("Standarda göre tel farkı",fmt(n*(kg-0.015))+" kg")+'<p class="hint">Bu çalışma standart reçeteyi değiştirmez.</p>')
+  return '<div class="choices">'+[20,40,60].map(rate=>{
+    const sale=cost*(1+rate/100)
+    return '<article class="'+(rate===markup?'selected':'')+'"><h3>Maliyet + %'+rate+'</h3>'+big(tl(sale))+"Birim satış"+line("Birim maliyet",tl(cost))+line("Toplam satış",tl(sale*n))+line("Toplam kâr",tl((sale-cost)*n))+'<button data-rate="'+rate+'" aria-label="Yüzde '+rate+' seç" aria-pressed="'+(rate===markup)+'">'+(rate===markup?"Seçili fiyat":"Fiyatı seç")+'</button></article>'
+  }).join("")+'</div>'+line("Toplam tel · "+fmt(n*kg)+" kg","Seçilen teklif "+tl(price*n))
+}
+function refresh(){
+  $("output").innerHTML=topic?coil():vat()
+}
+function render(){
+  const [,question,why,test]=demos[topic][view]
+  $("heading").textContent=topic?"Bobin fiyatı":"KDV tahmini"
+  $("question").textContent=question
+  $("why").textContent=why
+  $("test").textContent=test
+  $("controls").hidden=!topic
+  $("period").hidden=!!topic
+  $("coil").setAttribute("aria-pressed",String(!!topic))
+  $("vat").setAttribute("aria-pressed",String(!topic))
+  document.querySelector("nav").innerHTML=demos[topic].map(([title],i)=>'<button data-view="'+i+'" aria-pressed="'+(view===i)+'">'+title+'</button>').join("")
+  refresh()
+}
+$("controls").addEventListener("input",e=>{if(e.target.id!=="unit")refresh()})
+$("unit").onchange=()=>{
+  const value=number("wire")
+  if(Number.isFinite(value)) $("wire").value=Number((value*($("unit").value==="kg"?0.001:1000)).toFixed(9)).toString().replace(".",",")
+  else $("wire").value=""
+  refresh()
+}
+$("month").onchange=refresh
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button")
+  if(!b)return
+  if(b.id){ topic=Number(b.id==="coil");view=0;render();return }
+  const [k,v]=Object.entries(b.dataset)[0]
+  if(k==="view"){view=Number(v);render()}
+  if(k==="rate"){markup=Number(v);refresh()}
+  if(k==="month"){$("month").value=v;refresh()}
+  document.querySelector('[data-'+k+'="'+v+'"]').focus({preventScroll:true})
+})
+render()
+</script>
+</html>
