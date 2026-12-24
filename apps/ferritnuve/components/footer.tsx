@@ -19,6 +19,7 @@ interface MenuItem {
   links: {
     text: string;
     url: string;
+    external?: boolean;
   }[];
   subsections?: SubSection[];
 }
@@ -87,7 +88,8 @@ const Footer = ({
       title: t("links.contact"),
       links: [...company.phones.map(p => ({text:p.label, url:p.href})),
         {text:company.email, url:`mailto:${company.email}`},
-        {text:company.address, url:company.map}],
+        {text:company.address, url:company.map},
+        {text:t("links.instagram"), url:company.instagram, external:true}],
     },
   ];
   const defaultBottomLinks: {text: string; url: string}[] = [];
@@ -118,7 +120,9 @@ const Footer = ({
                       key={linkIdx}
                       className="hover:text-primary font-medium break-words"
                     >
-                      <Link href={link.url}>{link.text}</Link>
+                      {"external" in link && link.external
+                        ? <a href={link.url} target="_blank" rel="noopener noreferrer">{link.text}</a>
+                        : <Link href={link.url}>{link.text}</Link>}
                     </li>
                   ))}
                 </ul>
