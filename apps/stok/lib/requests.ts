@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "../db";
 import { notification, quoteRequest, requestStatus, user } from "../db/schema";
 import { logActivity } from "./activity";
-import { parseInput, UserError } from "./errors";
+import { isUuid, parseInput, UserError } from "./errors";
 import { appUrl } from "./finance-reminders";
 import { requirePermission } from "./guard";
 import { requestChannelLabels, requestChannels, requestSourceLabels, requestSources } from "./request-source";
@@ -136,5 +136,16 @@ export async function setRequestSource(headers: Headers, input: z.input<typeof s
     if (row.source === data.source) return;
     await tx.update(quoteRequest).set({ source: data.source }).where(eq(quoteRequest.id, data.id));
     await logActivity(tx, { entity: "talep", entityId: row.id, label: row.name, action: "duzenlendi", detail: `Kaynak: ${requestSourceLabels[data.source]}`, userId: actor.userId });
+  });
+}
+
+// Removes a request for good, for test entries and mistakes; the İşlem geçmişi keeps the trace.
+export async function deleteRequest(headers: Headers, id: string) {
+  const actor = await requirePermission(headers, "crm.edit");
+  if (!isUuid(id)) throw new UserError("Talep bulunamadı.");
+  await db.transaction(async (tx) => {
+    const [row] = await tx.delete(quoteRequest).where(eq(quoteRequest.id, id)).returning();
+    if (!row) throw new UserError("Talep bulunamadı.");
+    await logActivity(tx, { entity: "talep", entityId: id, label: row.name, action: "silindi", detail: row.subject ?? requestChannelLabels[row.channel as keyof typeof requestChannelLabels] ?? null, userId: actor.userId });
   });
 }

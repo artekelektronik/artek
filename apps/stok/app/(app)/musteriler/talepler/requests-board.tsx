@@ -2,18 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { Button } from "@artek/ui/components/button";
 import { Input } from "@artek/ui/components/input";
 import { Label } from "@artek/ui/components/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@artek/ui/components/select";
 import { Textarea } from "@artek/ui/components/textarea";
 import { cn } from "@artek/ui/lib/utils";
+import { FormDialog } from "@/components/form-dialog";
 import { FormSheet, SheetActions } from "@/components/form-sheet";
 import { toastResult } from "@/components/form-status";
 import { monthLabel, requestChannelLabels, requestSourceLabels, requestSources, type RequestChannel, type RequestSource } from "@/lib/request-source";
 import { requestStatusLabels } from "@/lib/request-status";
 import type { ManualRequestInput } from "@/lib/requests";
-import { addRequestAction, setRequestSourceAction, setRequestStatusAction } from "./actions";
+import { addRequestAction, deleteRequestAction, setRequestSourceAction, setRequestStatusAction } from "./actions";
 
 type Status = keyof typeof requestStatusLabels;
 export type RequestRow = {
@@ -54,6 +56,8 @@ const channelLabel = (channel: string) => requestChannelLabels[channel as Reques
 export function RequestsBoard({ rows, canEdit, months }: { rows: RequestRow[]; canEdit: boolean; months: MonthSummary[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["key"]>("yeni");
   const [pending, startTransition] = useTransition();
+  const [deleting, setDeleting] = useState<RequestRow | null>(null);
+  const router = useRouter();
   const shown = filter === "yeni" ? rows.filter((r) => r.status === "yeni") : rows;
   const mark = (id: string, status: Status) => startTransition(async () => void toastResult(await setRequestStatusAction(id, status)));
   const setSource = (id: string, source: RequestSource) => startTransition(async () => void toastResult(await setRequestSourceAction(id, source), "Kaynak kaydedildi."));
@@ -141,12 +145,34 @@ export function RequestsBoard({ rows, canEdit, months }: { rows: RequestRow[]; c
                       Yeniden aç
                     </Button>
                   )}
+                  <Button size="sm" variant="ghost" className="text-destructive" disabled={pending} onClick={() => setDeleting(r)} aria-label="Talebi sil">
+                    <Trash2 /> Sil
+                  </Button>
                 </span>
               )}
             </div>
           </li>
         ))}
       </ul>
+      <FormDialog
+        open={deleting !== null}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        className="sm:max-w-md"
+        title="Talep silinsin mi?"
+        description={deleting ? `${deleting.name} · ${deleting.createdAt}. Deneme kayıtları ve yanlış girişler için; kalıcı olarak silinir, aylık sayımdan düşer, İşlem geçmişinde izi kalır.` : ""}
+        submitLabel="Sil"
+        pendingLabel="Siliniyor…"
+        destructive
+        onSubmit={async () => {
+          if (!deleting) return false;
+          const ok = toastResult(await deleteRequestAction(deleting.id), "Talep silindi.");
+          if (ok) {
+            setDeleting(null);
+            router.refresh();
+          }
+          return ok;
+        }}
+      />
     </div>
   );
 }

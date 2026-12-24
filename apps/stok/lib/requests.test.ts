@@ -104,6 +104,22 @@ describe("Talepler", { skip: skipWithoutDatabase }, () => {
     assert.deepEqual(log.map((l) => [l.detail, l.userId]), [["Kaynak: Tavsiye", admin.user.id]]);
   });
 
+  test("a test entry can be deleted by the Müşteri paneli, leaves the month's count and keeps a trace in the log", async () => {
+    const { createRequest, deleteRequest, listRequests } = await import("./requests");
+    const { Forbidden } = await import("./guard");
+    const { UserError } = await import("./errors");
+    const id = await createRequest({ name: "DENEME - site testi", contact: "deneme@example.com", message: "Gerçek talep değil.", subject: "Nüve nedir?" });
+    const admin = await signedInAs(["admin"]);
+    await assert.rejects(deleteRequest(admin.headers, id), Forbidden);
+
+    await db.insert(schema.userPanel).values({ userId: admin.user.id, panel: "musteri", level: "duzenler" });
+    await deleteRequest(admin.headers, id);
+    await assert.rejects(deleteRequest(admin.headers, id), UserError); // already gone
+    assert.equal((await listRequests()).length, 0);
+    const log = await db.select().from(schema.activityLog);
+    assert.ok(log.some((l) => l.action === "silindi" && l.label === "DENEME - site testi" && l.detail === "Nüve nedir?" && l.userId === admin.user.id));
+  });
+
   test("only the Müşteri paneli can mark a request, and each change is logged with who did it", async () => {
     const { createRequest, listRequests, setRequestStatus } = await import("./requests");
     const { Forbidden } = await import("./guard");
