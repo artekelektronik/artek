@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { getBlogPost } from "@/lib/blog";
+import { productionCopy, productionPages, productionPath } from "@/lib/production-pages";
 import { getLanguageAlternates, getLocalizedPath, getOgImageUrl, getSiteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -66,6 +67,13 @@ export default async function CustomProductionPage({ params }: Props) {
               </div>
             ))}
           </div>
+          <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+            {productionPages.map(page => (
+              <li key={page.slug}>
+                <Link href={productionPath(page)} className="inline-block py-2 font-medium text-artek-navy underline underline-offset-4">{productionCopy(page, locale).name} →</Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

@@ -68,7 +68,7 @@ Artek Elektronik 1987'den bu yana faaliyettedir ve 2008'den bu yana sipariş üz
 - Projenin tabi olduğu standart ve beklenen test belgesi; sağlanabilirliği teklif aşamasında netleşir.
 - Montaj biçimi, bağlantı tipi, ölçü sınırları ve numune ile seri adet beklentisi.
 
-Ayrıntılar için [özel üretim sayfasına](https://www.ferritnuve.com/ozel-uretim) ve [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakabilir, hazır olduğunuzda [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact).
+Ayrıntılar için [izolasyon trafosu imalatı sayfasına](https://www.ferritnuve.com/ozel-uretim/izolasyon-trafosu-imalati) ve [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakabilir, hazır olduğunuzda [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact).
 
 ## Sık sorulan sorular
 

@@ -67,7 +67,7 @@ Collect the following in a single message. If you do not know a value, mark it a
 - Dimensions, mounting style, ambient temperature and standards.
 - Sample and production quantities; photographs of an existing part if available.
 
-[Browse ferrite and iron-powder cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit,IRON-POWDER) or [send these details to Artek as an enquiry](https://www.ferritnuve.com/en/contact). For transformers, see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
+[Browse ferrite and iron-powder cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit,IRON-POWDER) or [send these details to Artek as an enquiry](https://www.ferritnuve.com/en/contact). For how production works, see [choke and inductor production](https://www.ferritnuve.com/en/ozel-uretim/sok-bobini-imalati); for transformers, see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
 
 ## Frequently asked questions
 

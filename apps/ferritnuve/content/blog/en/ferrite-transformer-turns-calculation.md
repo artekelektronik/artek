@@ -88,7 +88,7 @@ State in your enquiry:
 - Isolation requirement and any required winding arrangement.
 - Ambient temperature and permitted temperature rise.
 
-See the [custom production page](https://www.ferritnuve.com/en/ozel-uretim) and the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide), and [send Artek an enquiry](https://www.ferritnuve.com/en/contact) with this list. The ferrite parts in the related products box below the article are cores, not finished transformers; the Ae, AL and loss values in the example belong to Ferroxcube's and TDK's own parts.
+See [SMPS transformer production](https://www.ferritnuve.com/en/ozel-uretim/smps-trafo-uretimi) and the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide), and [send Artek an enquiry](https://www.ferritnuve.com/en/contact) with this list. The ferrite parts in the related products box below the article are cores, not finished transformers; the Ae, AL and loss values in the example belong to Ferroxcube's and TDK's own parts.
 
 ## Frequently asked questions
 

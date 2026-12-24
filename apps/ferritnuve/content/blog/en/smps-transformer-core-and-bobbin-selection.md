@@ -58,7 +58,7 @@ Before winding or asking for a quote, write down:
 - Isolation requirement, the applicable standard and the winding order.
 - Permitted temperature rise and quantity.
 
-The Artek catalog lists EE ferrite cores from EE 13 to EE 110 (for example EE 25 / 13 / 7 - CF139 and EE 42 / 21 / 15 - CF139) and ETD cores ETD 29, 39, 44, 49, 54 and 59 (for example ETD 39 / 20 / 13- CF139). Bobbins are not listed in the catalog with data, so ask for a matching bobbin in your enquiry. [Browse EE and ETD cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit&productTypes=EE,ETD) or [send Artek this list](https://www.ferritnuve.com/en/contact). For a transformer quote, see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
+The Artek catalog lists EE ferrite cores from EE 13 to EE 110 (for example EE 25 / 13 / 7 - CF139 and EE 42 / 21 / 15 - CF139) and ETD cores ETD 29, 39, 44, 49, 54 and 59 (for example ETD 39 / 20 / 13- CF139). Bobbins are not listed in the catalog with data, so ask for a matching bobbin in your enquiry. [Browse EE and ETD cores in the catalog](https://www.ferritnuve.com/en/products?categories=Ferrit&productTypes=EE,ETD) or [send Artek this list](https://www.ferritnuve.com/en/contact). To have the whole transformer made, see [SMPS transformer production](https://www.ferritnuve.com/en/ozel-uretim/smps-trafo-uretimi); to prepare the enquiry, see the [custom transformer RFQ guide](https://www.ferritnuve.com/en/blog/custom-transformer-rfq-guide).
 
 ## Frequently asked questions
 

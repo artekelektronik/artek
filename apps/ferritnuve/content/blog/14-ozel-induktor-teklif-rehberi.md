@@ -67,7 +67,7 @@ Aşağıdaki bilgileri tek mesajda toplayın; bilmediğiniz alanları tahmin etm
 - Ölçüler, montaj biçimi, ortam sıcaklığı ve standartlar.
 - Numune ve seri adet; varsa mevcut parçanın fotoğrafı.
 
-Katalogdaki [ferrit ve demir tozu nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit,IRON-POWDER) veya bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Trafo için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakın.
+Katalogdaki [ferrit ve demir tozu nüveleri inceleyebilir](https://www.ferritnuve.com/products?categories=Ferrit,IRON-POWDER) veya bu listeyle [Artek’e talep gönderebilirsiniz](https://www.ferritnuve.com/contact). Üretim süreci için [şok bobini imalatı sayfasına](https://www.ferritnuve.com/ozel-uretim/sok-bobini-imalati), trafo için [özel trafo teklif rehberine](https://www.ferritnuve.com/blog/ozel-trafo-teklif-rehberi) bakın.
 
 ## Sık sorulan sorular
 

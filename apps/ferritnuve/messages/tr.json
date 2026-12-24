@@ -22,15 +22,15 @@
     },
     "ferritNuve": {
       "title": "Ferrit Nüve Üreticisi | EE ETD Toroid | Artek Elektronik",
-      "description": "Ferrit nüveler — ürün grubu tanıtımı ve iletişim."
+      "description": "EE, ETD, UU, toroid, çubuk ve makara ferrit nüveler. Ölçüyü ve malzeme kodunu yazın, en geç 2 günde teklif alın. Aynı nüveyle özel trafo ve bobin de üretiyoruz."
     },
     "bobin": {
       "title": "Bobin Karkas Üreticisi | EE ETD EFD PQ | Artek Elektronik",
-      "description": "Bobin karkasları — ürün grubu tanıtımı ve iletişim."
+      "description": "EE, ETD, EFD, PQ ve RM ferrit nüveler için trafo ve bobin karkasları. Nüve ölçünüzü ve pin düzeninizi yazın, en geç 2 günde teklif alın."
     },
     "transformator": {
       "title": "Transformatör Üreticisi | SMPS Ferrit Sac Trafo | Artek",
-      "description": "Transformatörler — ürün grubu tanıtımı ve iletişim."
+      "description": "SMPS ferrit, sac nüveli, izolasyon ve akım trafoları projenize özel üretilir. 1 W – 10 kVA, en geç 2 günde teklif, önce numune, sonra seri üretim."
     },
     "faq": {
       "title": "Sık Sorulan Sorular | Ferrit Nüve ve EMI Filtre | Artek Elektronik",
@@ -576,6 +576,7 @@
           "SMPS ve yüksek frekans ferrit transformatörler",
           "Sac nüveli (50/60 Hz) güç transformatörleri",
           "İzolasyon transformatörleri",
+          "Toroid şebeke transformatörleri",
           "Akım transformatörleri"
         ]
       },
