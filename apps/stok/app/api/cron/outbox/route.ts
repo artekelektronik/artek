@@ -3,6 +3,7 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { fillRecurringExpenses } from "@/lib/expenses";
 import { queueFinanceReminders } from "@/lib/finance-reminders";
 import { processOutbox } from "@/lib/outbox";
+import { buildDeck, queueWeeklySalesSummary } from "@/lib/sales-deck";
 import { queueWeeklyStockOutReport } from "@/lib/stock-out-report";
 import { istanbulDate } from "@/lib/time";
 
@@ -10,7 +11,8 @@ import { istanbulDate } from "@/lib/time";
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response("Yetkisiz", { status: 401 });
   await fillRecurringExpenses(istanbulDate(new Date()));
-  const queued = [...(await queueFinanceReminders()), ...(await queueWeeklyStockOutReport()), ...(await queueActivityReports())];
+  await buildDeck(istanbulDate(new Date())); // the Satış deck is ready before anyone opens it
+  const queued = [...(await queueFinanceReminders()), ...(await queueWeeklyStockOutReport()), ...(await queueWeeklySalesSummary()), ...(await queueActivityReports())];
   const processed = await processOutbox();
   return Response.json({ queued, processed });
 }

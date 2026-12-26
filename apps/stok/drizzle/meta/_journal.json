@@ -302,6 +302,13 @@
       "when": 1798293285447,
       "tag": "0042_urun-firsatlari",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798307036126,
+      "tag": "0043_satis-deste",
+      "breakpoints": true
     }
   ]
 }
