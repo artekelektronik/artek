@@ -9,6 +9,8 @@ import { askAgainDays, otherReasonId } from "./close-reasons";
 import { resendSender, type EmailSender } from "./email";
 import { countedInvoice, loadSalesSummary } from "./finance";
 import { parseInput, UserError } from "./errors";
+import { isRestrictedFirm } from "./firm-restriction";
+import { firmKey } from "./opportunity-text";
 import { requirePermission } from "./guard";
 import { applyEffect, interpretNote } from "./reasons";
 import { maxResultReasks, outcomeLabels, resultAfterWorkingDays, type Outcome } from "./outcomes";
@@ -56,6 +58,7 @@ export async function sendSuggestionEmail(headers: Headers, input: z.input<typeo
   const [c] = await db.select().from(customer).where(eq(customer.id, s.customerId));
   if (!c.email) throw new UserError("Müşterinin e-posta adresi yok.");
   if (c.emailOptOutAt) throw new UserError("Bu müşteri e-posta almak istemediğini bildirdi.");
+  if (await isRestrictedFirm(firmKey(c.name, c.website))) throw new UserError("Bu firmayla bilgi paylaşımı kapalı (Rakip). E-posta gönderilmez.");
 
   // The suggestion id is Resend's idempotency key, so a double click sends one email.
   await send({
