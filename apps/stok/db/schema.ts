@@ -706,6 +706,9 @@ export const appSetting = pgTable("app_setting", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// What came of a Fiyat çalışması once it went to the customer: an order, or not.
+export const quoteOutcome = pgEnum("quote_outcome", ["siparis", "olmadi"]);
+
 // Fiyat çalışması: a saved price calculation for one job. Every trafo job is different, so it stands on its own:
 // its materials and minutes are per unit, and it keeps whichever of kâr % or unit price was typed.
 export const quote = pgTable("quote", {
@@ -719,6 +722,8 @@ export const quote = pgTable("quote", {
   profitPct: numeric("profit_pct", { precision: 10, scale: 2 }),
   unitPrice: numeric("unit_price", { precision: 14, scale: 4 }),
   note: text("note"),
+  sentOn: date("sent_on", { mode: "string" }), // the day the teklif went to the customer; null while it waits with us
+  outcome: quoteOutcome("outcome"), // sipariş oldu / olmadı, marked from the Deste
   createdBy: text("created_by")
     .notNull()
     .references(() => user.id),
@@ -879,6 +884,41 @@ export const quoteRequest = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("quote_request_created_idx").on(t.createdAt)],
+);
+
+// Deste: the day's cards on Satış · Genel bakış. Each card is one thing to do today, dealt by the server in a fixed
+// order (talep, teklif, tekrar alım, geri kazan, sessiz, aday) and closed by one press. Writing (e-posta) falls to the
+// "yazi" owner, calling to "telefon". A card never sends anything itself: Gönder opens the text in the person's mail app.
+export const deckKind = pgEnum("deck_kind", ["talep", "teklif", "tekrar_alim", "geri_kazan", "sessiz", "aday"]);
+export const deckOwner = pgEnum("deck_owner", ["yazi", "telefon"]);
+export const deckStatus = pgEnum("deck_status", ["bekliyor", "gonderildi", "arandi", "sonra", "atlandi"]);
+export type DeckCheck = { label: string; ok: boolean; note?: string };
+
+export const deckCard = pgTable(
+  "deck_card",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    forDay: date("for_day", { mode: "string" }).notNull(), // Istanbul day it was dealt
+    kind: deckKind("kind").notNull(),
+    owner: deckOwner("owner").notNull(),
+    refId: text("ref_id").notNull(), // the quote_request, quote, customer or lead it is about
+    customerId: uuid("customer_id").references(() => customer.id), // set when the card is about a Müşteri; results are counted by it
+    title: text("title").notNull(),
+    name: text("name").notNull(), // the firm or person, as shown on the card
+    why: text("why").notNull(), // one or two sentences from our data
+    to: text("to"), // e-mail address or phone number the card is addressed to
+    subject: text("subject"),
+    body: text("body"),
+    checks: jsonb("checks").$type<DeckCheck[]>().notNull().default([]),
+    minutes: integer("minutes").notNull().default(2),
+    status: deckStatus("status").notNull().default("bekliyor"),
+    skipReason: text("skip_reason"), // atlandi: ilgisiz, zaten_yapildi, yanlis_firma
+    callOutcome: suggestionOutcome("call_outcome"), // arandi: cevap_geldi, cevap_yok, ilgilenmiyor
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: text("decided_by").references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("deck_card_ref_day_idx").on(t.kind, t.refId, t.forDay), index("deck_card_day_idx").on(t.forDay), index("deck_card_status_idx").on(t.status)],
 );
 
 // One append-only log of what happened to Faturalar, Müşteriler, Adaylar, Ürünler and Fiyatlar, for the İşlem geçmişi page. Field-level

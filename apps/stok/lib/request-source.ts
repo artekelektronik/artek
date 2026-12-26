@@ -1,18 +1,20 @@
 // Client-safe: how a Talep reached us and where the customer says they found us. No database import.
 
 // The way the request arrived. The site form sets "form"; the rest are typed in by whoever took the call or message.
-export const requestChannels = ["form", "telefon", "whatsapp", "eposta"] as const;
+export const requestChannels = ["form", "telefon", "whatsapp", "eposta", "magaza"] as const;
 export type RequestChannel = (typeof requestChannels)[number];
-export const requestChannelLabels: Record<RequestChannel, string> = { form: "Site formu", telefon: "Telefon", whatsapp: "WhatsApp", eposta: "E-posta" };
+export const requestChannelLabels: Record<RequestChannel, string> = { form: "Site formu", telefon: "Telefon", whatsapp: "WhatsApp", eposta: "E-posta", magaza: "Mağazaya geldi" };
 
 // The answer to "Bize nereden ulaştınız?". "site" covers Google, the website and AI assistants: anything that started on ferritnuve.com.
-export const requestSources = ["site", "eski-musteri", "tavsiye", "fuar", "diger"] as const;
+// "karakoy": walked into or called the Karaköy shop; written by the "+ Geldi / aradı" button on Satış.
+export const requestSources = ["site", "eski-musteri", "tavsiye", "fuar", "karakoy", "diger"] as const;
 export type RequestSource = (typeof requestSources)[number];
 export const requestSourceLabels: Record<RequestSource, string> = {
   site: "Google / web sitesi",
   "eski-musteri": "Eski müşteri",
   tavsiye: "Tavsiye",
   fuar: "Fuar veya etkinlik",
+  karakoy: "Karaköy mağaza",
   diger: "Diğer",
 };
 
