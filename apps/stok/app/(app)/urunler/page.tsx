@@ -10,7 +10,7 @@ import { getOverview } from "@/lib/overview";
 import { can } from "@/lib/permissions";
 import { loadPrices } from "@/lib/prices";
 import { listCategories, listProducts } from "@/lib/products";
-import { priceInfo } from "@/lib/stock-value";
+import { priceInfo, priceState } from "@/lib/stock-value";
 import { ProductSheet } from "./product-sheet";
 import { ProductsTable, type ProductRow, type ProductStatus } from "./products-table";
 
