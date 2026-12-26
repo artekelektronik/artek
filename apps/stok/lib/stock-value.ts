@@ -34,6 +34,20 @@ export function parsePrice(raw: string): string | null {
 
 export const displayPrice = (stored: string | null) => (stored ? displayDecimal(stored) : "");
 
+// One product's prices as a screen shows them: formatted, with a currency to start from even when empty.
+export function priceInfo(p: (PriceFields & { purchaseCurrency: Currency; saleCurrency: Currency }) | undefined) {
+  return {
+    state: priceState(p),
+    purchasePrice: displayPrice(p?.purchasePrice ?? null),
+    purchaseCurrency: p?.purchaseCurrency ?? "USD",
+    salePriceA: displayPrice(p?.salePriceA ?? null),
+    salePrice: displayPrice(p?.salePrice ?? null),
+    salePriceC: displayPrice(p?.salePriceC ?? null),
+    saleCurrency: p?.saleCurrency ?? "USD",
+  };
+}
+export type PriceInfo = ReturnType<typeof priceInfo>;
+
 export function inTl(quantity: string, price: string | null | undefined, currency: Currency | undefined, rates: Pick<Rates, "USD" | "EUR"> | null) {
   if (!price || !currency) return null;
   const rate = currency === "TRY" ? 1 : rates?.[currency];

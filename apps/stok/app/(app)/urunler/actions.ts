@@ -120,5 +120,7 @@ export async function savePriceAction(productId: string, formData: FormData): Pr
   revalidatePath("/urunler");
   revalidatePath("/finans", "layout");
   revalidatePath("/");
+  revalidatePath("/stok-girisi");
+  revalidatePath("/mal-kabul");
   return state;
 }
