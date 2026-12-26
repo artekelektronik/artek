@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Tag } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@artek/ui/components/badge";
 import { Checkbox } from "@artek/ui/components/checkbox";
 import { Input } from "@artek/ui/components/input";
 import { Label } from "@artek/ui/components/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
+import { PriceSheet } from "@/app/(app)/urunler/price-sheet";
 import { EditStock } from "@/components/edit-stock";
 import { FormSelect } from "@/components/form-select";
 import { ProductImage } from "@/components/product-image";
@@ -16,9 +18,14 @@ import { displayQuantity, lokasyonPurpose } from "@/lib/labels";
 import { addQuantities, unitLabels } from "@/lib/quantity";
 import { sortRows, type Sort } from "@/lib/sorting";
 import type { StockEntrySheet as Sheet } from "@/lib/stock-entry";
+import type { PriceInfo } from "@/lib/stock-value";
 import { saveStockEntryAction } from "./actions";
 
 type Row = Sheet["rows"][number];
+type Prices = Record<string, PriceInfo> | null;
+
+const missingLabels = { yok: "Fiyat yok", alis_eksik: "Alış fiyatı eksik", satis_eksik: "Satış fiyatı eksik" } as const;
+const rowDetails = (row: Row) => [row.manufacturerCode, row.category, row.code, unitLabels[row.unit]].filter(Boolean).join(" · ");
 
 const sortFields: SortField[] = [
   { id: "ad", label: "Ürün adı", kind: "text" },
@@ -32,22 +39,36 @@ const types = [
   { value: "ticari", label: "Ticari mal" },
 ];
 
+// With Finans editing, a product without prices wears a warning, and entering its stock opens the price sheet at once.
 export function StockEntrySheet({
   sheet,
   categories,
   initialQuery,
   canAddProduct,
+  prices,
 }: {
   sheet: Sheet;
   categories: string[];
   initialQuery: string;
   canAddProduct: boolean;
+  prices: Prices;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState("");
   const [category, setCategory] = useState("");
   const [onlyFilled, setOnlyFilled] = useState(false);
   const [sorts, setSorts] = useState<Sort[]>([]);
+  const [pricing, setPricing] = useState<Row | null>(null);
+  // Closed without saving: not asked again for that product until the page is opened anew.
+  const skipped = useRef(new Set<string>());
+
+  const missing = (row: Row) => {
+    const state = prices?.[row.id]?.state;
+    return state && state !== "tamam" ? state : null;
+  };
+  function entered(row: Row, value: string) {
+    if (value.trim() && missing(row) && !skipped.current.has(row.id)) setPricing(row);
+  }
 
   const search = query.trim().toLocaleLowerCase("tr");
   const filtered = sheet.rows.filter(
@@ -96,17 +117,22 @@ export function StockEntrySheet({
                 <TableCell className="whitespace-normal">
                   <div className="flex items-center gap-3">
                     <ProductImage path={row.images[0]} alt={row.name} className="size-14" />
-                    <div className="flex min-w-0 flex-col">
+                    <div className="flex min-w-0 flex-col items-start gap-1">
                       <span className="font-medium">{row.name}</span>
-                      <span className="text-muted-foreground text-xs">
-                        {[row.manufacturerCode, row.category, row.code, unitLabels[row.unit]].filter(Boolean).join(" · ")}
-                      </span>
+                      <span className="text-muted-foreground text-xs">{rowDetails(row)}</span>
+                      {missing(row) && (
+                        <Badge asChild variant="outline" className="border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950">
+                          <button type="button" onClick={() => setPricing(row)} aria-label={`${row.name} fiyatını gir`}>
+                            <Tag /> {missingLabels[missing(row)!]} · gir
+                          </button>
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </TableCell>
                 {sheet.lokasyon.map((l) => (
                   <TableCell key={l.id} className="align-top">
-                    <EntryCell key={l.round} row={row} lokasyon={l} />
+                    <EntryCell key={l.round} row={row} lokasyon={l} onSaved={(value) => entered(row, value)} />
                   </TableCell>
                 ))}
               </TableRow>
@@ -114,12 +140,24 @@ export function StockEntrySheet({
           </TableBody>
         </Table>
       </div>
+      {pricing && prices && (
+        <PriceSheet
+          key={pricing.id}
+          row={{ id: pricing.id, name: pricing.name, image: pricing.images[0] ?? null, details: rowDetails(pricing), ...prices[pricing.id] }}
+          next={null}
+          onOpen={() => {}}
+          onClose={() => {
+            skipped.current.add(pricing.id);
+            setPricing(null);
+          }}
+        />
+      )}
     </section>
   );
 }
 
 // Saves when the cursor leaves the cell; Enter moves down the column, like a spreadsheet.
-function EntryCell({ row, lokasyon }: { row: Row; lokasyon: Sheet["lokasyon"][number] }) {
+function EntryCell({ row, lokasyon, onSaved }: { row: Row; lokasyon: Sheet["lokasyon"][number]; onSaved: (value: string) => void }) {
   const { current, entered } = row.cells[lokasyon.id];
   const initial = entered === null ? "" : displayQuantity(entered);
   const lastSaved = useRef(initial);
@@ -139,6 +177,7 @@ function EntryCell({ row, lokasyon }: { row: Row; lokasyon: Sheet["lokasyon"][nu
     }
     lastSaved.current = value.trim();
     setStatus("saved");
+    onSaved(value);
   }
 
   return (

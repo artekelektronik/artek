@@ -10,23 +10,11 @@ import { getOverview } from "@/lib/overview";
 import { can } from "@/lib/permissions";
 import { loadPrices } from "@/lib/prices";
 import { listCategories, listProducts } from "@/lib/products";
-import { displayPrice, priceState } from "@/lib/stock-value";
+import { priceInfo } from "@/lib/stock-value";
 import { ProductSheet } from "./product-sheet";
 import { ProductsTable, type ProductRow, type ProductStatus } from "./products-table";
 
 export const metadata = { title: "Ürünler | Artek" };
-
-function priceInfo(p: ReturnType<Awaited<ReturnType<typeof loadPrices>>["get"]>) {
-  return {
-    state: priceState(p),
-    purchasePrice: displayPrice(p?.purchasePrice ?? null),
-    purchaseCurrency: p?.purchaseCurrency ?? "USD",
-    salePriceA: displayPrice(p?.salePriceA ?? null),
-    salePrice: displayPrice(p?.salePrice ?? null),
-    salePriceC: displayPrice(p?.salePriceC ?? null),
-    saleCurrency: p?.saleCurrency ?? "USD",
-  };
-}
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ arsiv?: string; taslak?: string }> }) {
   const { arsiv, taslak } = await searchParams;

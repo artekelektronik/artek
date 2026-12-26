@@ -6,8 +6,10 @@ import { StockForm } from "@/components/stock-form";
 import { loadActor } from "@/lib/guard";
 import { lokasyonPurpose } from "@/lib/labels";
 import { can } from "@/lib/permissions";
+import { loadPrices } from "@/lib/prices";
 import { listCategories } from "@/lib/products";
 import { getStockEntrySheet } from "@/lib/stock-entry";
+import { priceInfo } from "@/lib/stock-value";
 import { approveStockEntriesAction } from "./actions";
 import { StockEntrySheet } from "./stock-entry-sheet";
 
@@ -16,10 +18,13 @@ export const metadata = { title: "Stok girişi | Artek" };
 export default async function StockEntryPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
   const requestHeaders = await headers();
-  const [actor, sheet, categories] = await Promise.all([
-    loadActor(requestHeaders),
+  const actorLoad = loadActor(requestHeaders);
+  const [actor, sheet, categories, prices] = await Promise.all([
+    actorLoad,
     getStockEntrySheet(requestHeaders),
     listCategories(requestHeaders),
+    // Prices are the Finans paneli's; only someone who can fill them in is asked to.
+    actorLoad.then((a) => (can(a, "finance.edit") ? loadPrices() : null)),
   ]);
   if (sheet.lokasyon.length === 0) return <NoAccess />;
 
@@ -61,7 +66,13 @@ export default async function StockEntryPage({ searchParams }: { searchParams: P
         ))}
       </section>
 
-      <StockEntrySheet sheet={sheet} categories={categories} initialQuery={q ?? ""} canAddProduct={can(actor, "products.manage")} />
+      <StockEntrySheet
+        sheet={sheet}
+        categories={categories}
+        initialQuery={q ?? ""}
+        canAddProduct={can(actor, "products.manage")}
+        prices={prices ? Object.fromEntries(sheet.rows.map((r) => [r.id, priceInfo(prices.get(r.id))])) : null}
+      />
     </div>
   );
 }

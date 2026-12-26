@@ -7,15 +7,18 @@ import { toastResult } from "@/components/form-status";
 import type { ActionState } from "@/lib/action-result";
 
 // Fresh idempotency key per entry (a double click records once); keeps input on error, clears on success.
+// onSaved gets what was sent, for anything the page wants to do next.
 export function StockForm({
   action,
   submitLabel,
   savedMessage,
+  onSaved,
   children,
 }: {
   action: (formData: FormData) => Promise<ActionState>;
   submitLabel: string;
   savedMessage: string;
+  onSaved?: (formData: FormData) => void;
   children: React.ReactNode;
 }) {
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
@@ -31,6 +34,7 @@ export function StockForm({
     const result = await action(formData);
     setPending(false);
     if (!toastResult(result, savedMessage)) return;
+    onSaved?.(formData);
     if (closeSheet) return closeSheet();
     setEntry(entry + 1);
     setIdempotencyKey(crypto.randomUUID());
