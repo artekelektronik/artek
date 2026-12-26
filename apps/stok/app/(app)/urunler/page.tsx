@@ -45,6 +45,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     taslak ? actorLoad.then((a) => (can(a, "products.manage") ? productDraftFor(a.userId, taslak) : null)) : null,
   ]);
   const stockOf = new Map(overview?.rows.map((r) => [r.id, r]));
+  // Only the Finans paneli sees prices, so only it gets the reminder.
+  const noPurchasePrice = prices ? products.filter((p) => ["yok", "alis_eksik"].includes(priceState(prices.get(p.id)))).length : 0;
   const comparesMinimum = overview?.canFilterBelowMinimum ?? false;
 
   const rows: ProductRow[] = products.map((p) => {
@@ -90,6 +92,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{archived ? "Arşivdeki ürünler" : "Ürünler"}</h1>
           <p className="text-muted-foreground text-sm">Stok durumu, fiyatlar, görseller ve sitede gösterilenler tek yerde.</p>
+          {noPurchasePrice > 0 && (
+            <p className="text-muted-foreground text-sm">
+              Alış fiyatı olmayan {noPurchasePrice.toLocaleString("tr-TR")} ürün var; satışları brüt kâra katılmıyor.{" "}
+              <Link href="/urunler?fiyat=yok,alis_eksik" className="text-foreground underline underline-offset-4">
+                Alış fiyatlarını gir
+              </Link>
+            </p>
+          )}
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, beforeEach, describe, test } from "node:test";
-import { monthlyGrossProfit, monthlyNet, type MonthProfit, type SoldLine } from "./gross-profit-calc";
+import { emptyMonth, monthlyGrossProfit, monthlyNet, periodHighlights, salesOnlyBefore, type MonthProfit, type SoldLine } from "./gross-profit-calc";
 import { importAndConfirm, openTestDatabase, resetTestDatabase, signedInAs, skipWithoutDatabase } from "./test-database";
 
 const line = (over: Partial<SoldLine>): SoldLine => ({
@@ -142,5 +142,48 @@ describe("monthly Net", () => {
   test("a year sums its months", () => {
     const { years } = monthlyNet([month({}), month({ month: "2026-11", gross: 1000, sales: 2000, costedSales: 2000, cost: 1000 })], [spent("2026-11-01", "Kira", "1500")]);
     assert.deepEqual(years, [{ year: "2026", sales: 12000, costedSales: 12000, gross: 5000, uncostedSales: 0, expenses: 1500, expensesWithKdv: 1800, net: 3500, byCategory: { Kira: 1500 } }]);
+  });
+});
+
+describe("months before costs were tracked", () => {
+  test("keep their sales and lose Brüt kâr, Giderler and Net", () => {
+    const months = salesOnlyBefore(
+      [
+        { ...emptyMonth("2026-09"), sales: 1000, costedSales: 1000, cost: 400, gross: 600, expenses: 100, expensesWithKdv: 120, byCategory: { Kira: 100 }, net: 500, incomplete: true },
+        { ...emptyMonth("2026-10"), sales: 2000, costedSales: 2000, cost: 800, gross: 1200, expenses: 100, expensesWithKdv: 120, byCategory: { Kira: 100 }, net: 1100 },
+      ],
+      "2026-10",
+    );
+    assert.deepEqual(months.map((m) => [m.month, m.sales, m.gross, m.expenses, m.net, m.incomplete, m.salesOnly]), [
+      ["2026-09", 1000, 0, 0, 0, false, true],
+      ["2026-10", 2000, 1200, 100, 1100, false, false],
+    ]);
+  });
+});
+
+describe("period highlights", () => {
+  const sold = (over: Partial<Parameters<typeof periodHighlights>[0][number]>) => ({ amount: "100", isReturn: false, productId: "p1", description: "E25", productLabel: "EE 25 · ART-1", customer: "A", lokasyon: "Çekmeköy", ...over });
+  test("rank products, customers and Lokasyon by sales, an iade coming off; an unlinked line counts as its description", () => {
+    const h = periodHighlights(
+      [
+        sold({}),
+        sold({ amount: "300", customer: "B", lokasyon: "Karaköy" }),
+        sold({ amount: "50", isReturn: true, customer: "B", lokasyon: "Karaköy" }),
+        sold({ productId: null, description: "KARGO", amount: "20", lokasyon: null }),
+      ],
+      2,
+    );
+    assert.deepEqual(h.products, [
+      { label: "EE 25 · ART-1", sales: 350 },
+      { label: "KARGO", sales: 20 },
+    ]);
+    assert.deepEqual(h.customers, [
+      { label: "B", sales: 250 },
+      { label: "A", sales: 120 },
+    ]);
+    assert.deepEqual(h.lokasyon, [
+      { label: "Karaköy", sales: 250 },
+      { label: "Çekmeköy", sales: 100 },
+    ]);
   });
 });

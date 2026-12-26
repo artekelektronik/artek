@@ -128,6 +128,32 @@ describe("invoice import, CRM and reminders", { skip: skipWithoutDatabase }, () 
     assert.deepEqual(recent.map((r) => [r.issuedOn, r.status]), [["2025-04-09", "taslak"], ["2025-04-05", "onaylandi"]]);
   });
 
+  test("drafts from before costs were tracked are confirmed as they are, in batches, by a Finans editor", async () => {
+    await upload(admin.headers, 1, { date: "01-04-2025" });
+    await upload(admin.headers, 2, { date: "05-09-2026", taxId: "9999999999", name: "BAŞKA FİRMA A.Ş." });
+    await upload(admin.headers, 3, { date: "15-10-2026" });
+    assert.equal(await invoices.countOldDrafts(admin.headers, "2026-10-01"), 2);
+    const viewer = await adminWithPanels({ finans: "gorur" });
+    await assert.rejects(invoices.confirmOldDrafts(viewer.headers, "2026-10-01"));
+
+    assert.deepEqual(await invoices.confirmOldDrafts(admin.headers, "2026-10-01", 1), { confirmed: 1, more: true });
+    assert.deepEqual(await invoices.confirmOldDrafts(admin.headers, "2026-10-01", 1), { confirmed: 1, more: false });
+    assert.equal(await invoices.countOldDrafts(admin.headers, "2026-10-01"), 0);
+    const rows = await db.select({ issuedOn: schema.invoice.issuedOn, status: schema.invoice.status, customerId: schema.invoice.customerId, stockDocumentId: schema.invoice.stockDocumentId }).from(schema.invoice).orderBy(schema.invoice.issuedOn);
+    assert.deepEqual(
+      rows.map((r) => [r.issuedOn, r.status, Boolean(r.customerId), r.stockDocumentId]),
+      [
+        ["2025-04-01", "onaylandi", true, null],
+        ["2026-09-05", "onaylandi", true, null],
+        ["2026-10-15", "taslak", false, null],
+      ],
+      "October stays for the real confirmation, with its stock",
+    );
+    assert.equal((await db.select().from(schema.customer)).length, 2);
+    assert.ok((await db.select().from(schema.invoiceLine)).every((l) => l.productId === null));
+    assert.equal((await db.select().from(schema.stockMovement)).length, 0);
+  });
+
   test("the same invoice uploaded twice is added once", async () => {
     assert.equal((await upload(admin.headers, 1)).status, "eklendi");
     const again = await upload(admin.headers, 1);

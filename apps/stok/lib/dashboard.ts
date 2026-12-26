@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { db } from "../db";
 import { lokasyon, product, stockCount, stockMovement, transfer } from "../db/schema";
@@ -6,10 +6,10 @@ import { getRates } from "./exchange-rates";
 import { loadActor, requirePermission } from "./guard";
 import { belowMinimumLevel, companyTotal } from "./kritik-seviye";
 import { listMovements, visibleLokasyonIds } from "./ledger";
-import { getOverview } from "./overview";
+import { getOverview, type Overview } from "./overview";
 import { can } from "./permissions";
 import { loadPrices } from "./prices";
-import { formatQuantity } from "./quantity";
+import { addQuantities, formatQuantity } from "./quantity";
 import { stockSummary, type Price } from "./stock-value";
 import { addDays, istanbulDate, istanbulTimeOn } from "./time";
 
@@ -78,7 +78,8 @@ export async function getDashboard(headers: Headers, now = new Date()) {
 
 // What is in stock, for the visible Lokasyonlar. Prices and rates are read only for a Finans paneli holder.
 // `values: false` skips prices and rates for screens that only show quantities.
-export async function getStockSummary(headers: Headers, { values = true } = {}) {
+// `asOf` (YYYY-MM-DD, before today): the stock at the end of that day, read back from the ledger, at today's prices.
+export async function getStockSummary(headers: Headers, { values = true, asOf }: { values?: boolean; asOf?: string } = {}) {
   const actor = await loadActor(headers);
   const finance = values && can(actor, "finance.view");
   const [overview, prices, rates] = await Promise.all([
@@ -86,5 +87,27 @@ export async function getStockSummary(headers: Headers, { values = true } = {}) 
     finance ? loadPrices() : new Map<string, Price>(),
     finance ? getRates() : null,
   ]);
-  return { finance, rates, lokasyon: overview.lokasyon, ...stockSummary(overview.rows, overview.lokasyon.map((l) => l.id), prices, rates) };
+  const rows = asOf && asOf < istanbulDate(new Date()) ? await stockOn(overview, asOf) : overview.rows;
+  return { finance, rates, lokasyon: overview.lokasyon, ...stockSummary(rows, overview.lokasyon.map((l) => l.id), prices, rates) };
+}
+
+// Each product's piles at the end of `day`: its movements up to then added up (a quantity on the way has no Lokasyon).
+async function stockOn(overview: Overview, day: string) {
+  const sums = await db
+    .select({ productId: stockMovement.productId, lokasyonId: stockMovement.lokasyonId, total: sql<string>`sum(${stockMovement.quantity})` })
+    .from(stockMovement)
+    .where(lt(stockMovement.createdAt, istanbulTimeOn(addDays(day, 1))))
+    .groupBy(stockMovement.productId, stockMovement.lokasyonId);
+  const at = new Map(sums.map((s) => [`${s.productId}:${s.lokasyonId ?? ""}`, formatQuantity(s.total)]));
+  const ids = overview.lokasyon.map((l) => l.id);
+  return overview.rows.map((r) => {
+    const stock = Object.fromEntries(
+      ids.map((id) => {
+        const physical = at.get(`${r.id}:${id}`) ?? "0";
+        return [id, { physical, reserved: "0", available: physical }];
+      }),
+    );
+    const inTransit = at.get(`${r.id}:`) ?? "0";
+    return { ...r, stock, inTransit, total: addQuantities(...ids.map((id) => stock[id].physical), inTransit) };
+  });
 }

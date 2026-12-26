@@ -1,10 +1,10 @@
 import { and, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
 import { db } from "../db";
-import { customer, expense, invoice, invoiceLine, product, productPrice } from "../db/schema";
+import { customer, expense, invoice, invoiceLine, lokasyon, product, productPrice } from "../db/schema";
 import { ratesOn, usdScale } from "./historic-rates";
 import { countedInvoice } from "./finance";
 import { requirePermission } from "./guard";
-import { monthlyGrossProfit, monthlyNet, type PurchasePrice } from "./gross-profit-calc";
+import { monthlyGrossProfit, monthlyNet, periodHighlights, type PurchasePrice } from "./gross-profit-calc";
 import type { Period } from "./period";
 import { loadLabor } from "./quote";
 import { laborPerUnit } from "./quote-calc";
@@ -28,11 +28,13 @@ async function soldLines(period?: Period) {
         laborHours: invoiceLine.laborHours,
         productLabel: sql<string>`coalesce(${product.name} || ' · ' || ${product.code}, ${invoiceLine.description})`,
         customer: sql<string>`coalesce(${customer.name}, ${invoice.buyer}->>'name')`,
+        lokasyon: lokasyon.name,
       })
       .from(invoiceLine)
       .innerJoin(invoice, eq(invoice.id, invoiceLine.invoiceId))
       .leftJoin(product, eq(product.id, invoiceLine.productId))
       .leftJoin(customer, eq(customer.id, invoice.customerId))
+      .leftJoin(lokasyon, eq(lokasyon.id, invoice.lokasyonId))
       .where(period ? and(countedInvoice, gte(invoice.issuedOn, period.from), lte(invoice.issuedOn, period.to)) : countedInvoice),
     db
       .select({ productId: productPrice.productId, price: productPrice.purchasePrice, currency: productPrice.purchaseCurrency })
@@ -46,12 +48,12 @@ async function soldLines(period?: Period) {
   return { lines: rows.map((l) => ({ ...l, isReturn: l.type === "IADE" })), prices, rateOn: (date: string) => rates.get(date) ?? null };
 }
 
-// Brüt kâr per month, and the same period split into the trafo business and Ticari mal.
+// Brüt kâr per month, the same period split into the trafo business and Ticari mal, and its biggest sellers (in TL).
 export async function grossProfit(headers: Headers, period?: Period) {
   await requirePermission(headers, "finance.view");
   const { lines, prices, rateOn } = await soldLines(period);
   const scale = period?.usd ? await usdScale(lines.map((l) => l.issuedOn)) : undefined;
-  return { ...monthlyGrossProfit(lines, prices, rateOn, scale), split: businessSplit(lines, prices, rateOn, scale) };
+  return { ...monthlyGrossProfit(lines, prices, rateOn, scale), split: businessSplit(lines, prices, rateOn, scale), highlights: periodHighlights(lines) };
 }
 
 // Trafo kârlılığı: each built trafo's sale against its materials and İşçilik, per sale, model and Müşteri, in TL.
@@ -72,5 +74,5 @@ export async function financeResults(headers: Headers, period: Period) {
       .where(and(gte(expense.spentOn, period.from), lte(expense.spentOn, period.to))),
   ]);
   const scale = period.usd ? await usdScale(spent.map((e) => e.spentOn)) : undefined;
-  return { ...monthlyNet(gp.months, spent, scale), uncosted: gp.uncosted, split: gp.split };
+  return { ...monthlyNet(gp.months, spent, scale), split: gp.split, highlights: gp.highlights };
 }

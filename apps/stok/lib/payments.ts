@@ -43,9 +43,15 @@ export async function deletePayment(headers: Headers, paymentId: string) {
 }
 
 // Every sale with what is paid on it, for the Tahsilat lists.
-export async function listCollections(headers: Headers) {
+// `asOf` (YYYY-MM-DD): as things stood at the end of that day: only sales dated by then, paid with what came in by then.
+export async function listCollections(headers: Headers, asOf?: string) {
   await requirePermission(headers, "finance.view");
-  const paid = db.select({ invoiceId: payment.invoiceId, amount: sum(payment.amount).as("amount") }).from(payment).groupBy(payment.invoiceId).as("paid");
+  const paid = db
+    .select({ invoiceId: payment.invoiceId, amount: sum(payment.amount).as("amount") })
+    .from(payment)
+    .where(asOf ? lte(payment.paidOn, asOf) : undefined)
+    .groupBy(payment.invoiceId)
+    .as("paid");
   const rows = await db
     .select({
       id: invoice.id,
@@ -60,7 +66,7 @@ export async function listCollections(headers: Headers) {
     .from(invoice)
     .leftJoin(customer, eq(customer.id, invoice.customerId))
     .leftJoin(paid, eq(paid.invoiceId, invoice.id))
-    .where(isSale)
+    .where(asOf ? and(isSale, lte(invoice.issuedOn, asOf)) : isSale)
     .orderBy(desc(invoice.issuedOn), desc(invoice.number));
   return rows.map((r) => {
     const [total, paidAmount] = [Number(r.total), Number(r.paid ?? 0)];

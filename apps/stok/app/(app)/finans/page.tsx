@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ChartColumn, Clock, Coins, Landmark, Package, Receipt, Tag, Wallet } from "lucide-react";
+import { ChartColumn, ChartNoAxesColumn, Clock, Coins, Landmark, Package, Receipt, Tag, Wallet } from "lucide-react";
+import { Button } from "@artek/ui/components/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@artek/ui/components/tabs";
 import { CurrencyToggle } from "@/components/currency-toggle";
 import { DateRangeFilter } from "@/components/date-range-filter";
@@ -11,9 +12,11 @@ import { reachedFrom } from "@/components/screens";
 import { StatCard } from "@/components/stat-card";
 import { getStockSummary } from "@/lib/dashboard";
 import { fillRecurringExpenses } from "@/lib/expenses";
-import { financeSummary, share, tlShort } from "@/lib/finance";
+import { costsTrackedFrom, day, financeSummary, share, tlShort } from "@/lib/finance";
 import { financeResults } from "@/lib/gross-profit";
+import { salesOnlyBefore } from "@/lib/gross-profit-calc";
 import { loadActor } from "@/lib/guard";
+import { countOldDrafts } from "@/lib/invoices";
 import { kdvByMonth } from "@/lib/kdv";
 import { kdvBetween } from "@/lib/kdv-calc";
 import { listCollections, unInvoicedSales } from "@/lib/payments";
@@ -22,39 +25,51 @@ import { can } from "@/lib/permissions";
 import { activeProducts } from "@/lib/pickers";
 import { loadPrices } from "@/lib/prices";
 import { missingSalePrice } from "@/lib/stock-value";
-import { istanbulDate } from "@/lib/time";
+import { addMonths, istanbulDate } from "@/lib/time";
+import { ConfirmOldDrafts } from "./confirm-old-drafts";
 import { CustomersTab } from "./customers-tab";
-import { MonthResults } from "./month-results";
-import { BusinessTable, MonthlyTable, UncostedLines } from "./monthly-table";
+import { Highlights } from "./highlights";
+import { MonthlyChart } from "./monthly-chart";
+import { MonthlyTable } from "./monthly-table";
 
 export const metadata = { title: "Finans | Artek" };
 
-export default async function FinancePage({ searchParams }: { searchParams: Promise<PeriodParams> }) {
+export default async function FinancePage({ searchParams }: { searchParams: Promise<PeriodParams & { grafik?: string }> }) {
   await connection();
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
   if (!can(actor, "finance.view")) return <NoAccess />;
   const today = istanbulDate(new Date());
-  const period = financePeriod(await searchParams, today);
+  const params = await searchParams;
+  const period = financePeriod(params, today);
+  const chartOpen = params.grafik === "1";
+  const thisMonth = today.slice(0, 7);
   await fillRecurringExpenses(today);
-  const [s, r, unInvoiced, sales, stock, kdv, products, prices] = await Promise.all([
+  // Every figure follows the picked period: sales and costs in it, what was owed and in stock at its last day.
+  const [s, r, unInvoiced, sales, stock, kdv, products, prices, oldDrafts, chart] = await Promise.all([
     financeSummary(requestHeaders, "finance.view"),
     financeResults(requestHeaders, period),
     unInvoicedSales(requestHeaders, period.from, period.to),
-    listCollections(requestHeaders),
-    getStockSummary(requestHeaders),
+    listCollections(requestHeaders, period.to),
+    getStockSummary(requestHeaders, { asOf: period.to }),
     kdvByMonth(requestHeaders),
     activeProducts(),
     loadPrices(),
+    countOldDrafts(requestHeaders, `${costsTrackedFrom}-01`),
+    chartOpen ? financeResults(requestHeaders, { from: `${addMonths(thisMonth, -11)}-01`, to: today, usd: period.usd }) : null,
   ]);
   const open = sales.filter((x) => x.state !== "odendi");
   const owed = open.reduce((t, x) => t + x.owed, 0);
   const vat = kdvBetween(kdv, period.from, period.to);
   const unpriced = missingSalePrice(products.map((p) => p.id), prices);
+  const asOf = period.to < today ? `${day(period.to)} sonu itibarıyla` : "bugün itibarıyla";
 
   const money = moneyIn(period.usd);
-  const sum = (k: "sales" | "costedSales" | "gross" | "expenses" | "expensesWithKdv" | "net") => r.months.reduce((t, m) => t + m[k], 0);
+  const months = salesOnlyBefore(r.months);
+  const sum = (k: "sales" | "costedSales" | "gross" | "expenses" | "expensesWithKdv" | "net") => months.reduce((t, m) => t + m[k], 0);
   const note = period.usd ? "Her tutar kendi tarihindeki TCMB kuruyla USD’ye çevrildi." : "KDV hariç.";
+  const search = `?baslangic=${period.from}&bitis=${period.to}${period.usd ? "&para=usd" : ""}`;
+  const chartHref = chartOpen ? `/finans${search}` : `/finans${search}&grafik=1`;
 
   const overview = (
     <div className="flex flex-col gap-4">
@@ -65,9 +80,9 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <StatCard label="Net" value={money.short(sum("net"))} note="Brüt kâr − Giderler" icon={Wallet} />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-        <StatCard label="Bekleyen tahsilat" value={tlShort(owed)} note={`${open.length} satış, tüm zamanlar · KDV dahil`} icon={Clock} href="/finans/tahsilat" />
+        <StatCard label="Bekleyen tahsilat" value={tlShort(owed)} note={`${open.length} satış, ${asOf} · KDV dahil`} icon={Clock} href={`/finans/tahsilat${search}`} />
         <StatCard label="KDV" value={tlShort(vat.payable)} note={vat.payable < 0 ? "Seçilen tarihlerde devreden" : "Seçilen tarihlerde ödenecek (tahmin)"} icon={Landmark} href="/finans/kdv" />
-        <StatCard label="Stok değeri" value={tlShort(stock.overall.sale)} note={`B fiyatıyla · ${stock.overall.saleCounted} / ${stock.overall.products} üründe fiyat var`} icon={Package} href="/finans/stok-degeri" />
+        <StatCard label="Stok değeri" value={tlShort(stock.overall.sale)} note={`B fiyatıyla, ${asOf} · ${stock.overall.saleCounted} / ${stock.overall.products} üründe fiyat var`} icon={Package} href="/finans/stok-degeri" />
         <StatCard label="Fiyatı eksik" value={unpriced.toLocaleString("tr-TR")} note="satış fiyatı yok ya da eksik ürün" icon={Tag} href="/urunler?fiyat=yok,satis_eksik" />
       </div>
       <nav aria-label="Raporlar" className="flex flex-wrap items-center gap-2 text-sm">
@@ -77,12 +92,17 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             {x.label}
           </Link>
         ))}
+        <Button asChild variant={chartOpen ? "secondary" : "outline"} size="sm" className="ml-auto">
+          <Link href={chartHref} scroll={false}>
+            <ChartNoAxesColumn /> {chartOpen ? "Grafiği kapat" : "Aylık grafik"}
+          </Link>
+        </Button>
       </nav>
-      {r.months.length > 0 ? (
+      {chart && <MonthlyChart months={salesOnlyBefore(chart.months)} thisMonth={thisMonth} usd={period.usd} />}
+      {months.length > 0 ? (
         <>
-          <BusinessTable split={r.split} usd={period.usd} search={`?baslangic=${period.from}&bitis=${period.to}`} />
-          <MonthResults months={r.months} usd={period.usd} />
-          <MonthlyTable months={r.months} usd={period.usd} note={note} />
+          <Highlights split={r.split} highlights={r.highlights} search={search} />
+          <MonthlyTable months={months} usd={period.usd} note={note} />
         </>
       ) : (
         <p className="text-muted-foreground">
@@ -92,14 +112,14 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           </Link>
         </p>
       )}
-      <UncostedLines lines={r.uncosted} />
+      {oldDrafts > 0 && can(actor, "finance.edit") && <ConfirmOldDrafts count={oldDrafts} from={costsTrackedFrom} />}
     </div>
   );
 
   return (
     <PanelShell
       title="Finans"
-      lede="Seçilen tarihlerdeki satış, brüt kâr, gider ve net; bekleyen tahsilat, KDV ve stok değeri. Satış onaylı faturalardan, gider Giderler’den."
+      lede="Seçilen tarihlerdeki satış, brüt kâr, gider ve net; son gününde bekleyen tahsilat ve stok değeri. Satış onaylı faturalardan, gider Giderler’den."
       warning={s.invoiceCount > 0 ? panelWarning(s.gaps) : undefined}
       actions={
         <>
