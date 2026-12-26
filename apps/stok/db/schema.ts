@@ -883,7 +883,7 @@ export const quoteRequest = pgTable(
 
 // One append-only log of what happened to Faturalar, Müşteriler, Adaylar, Ürünler and Fiyatlar, for the İşlem geçmişi page. Field-level
 // changes of a Müşteri stay in customer_change; a row here only summarises them.
-export const activityEntity = pgEnum("activity_entity", ["fatura", "musteri", "aday", "urun", "fiyat", "gider", "talep"]);
+export const activityEntity = pgEnum("activity_entity", ["fatura", "musteri", "aday", "urun", "fiyat", "gider", "talep", "firsat"]);
 export const activityAction = pgEnum("activity_action", ["eklendi", "duzenlendi", "arsivlendi", "geri_alindi", "musteri_oldu", "onaylandi", "silindi"]);
 
 export const activityLog = pgTable(
@@ -1037,3 +1037,153 @@ export const loan = pgTable("loan", {
     .references(() => user.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Ürün fırsatları: which firm to talk to about which product, and what happened. A campaign is one product, one product
+// group, or one Özel yapım line (a trafo or bobin wound to order, "ozel:trafo" / "ozel:bobin" in groupKey) in one market;
+// an opportunity is one Aday inside it. Scanning never writes; the first draft, plan or contact does.
+export const campaignKind = pgEnum("campaign_kind", ["urun", "grup", "ozel"]);
+export const stockCheckStates = ["teyit_bekliyor", "kontrol_edildi", "stok_yok", "rezerve", "kod_uyusmuyor"] as const;
+export type StockCheckState = (typeof stockCheckStates)[number];
+// A person's note about whether the stock fits; it never changes the ledger.
+export type StockCheckNote = { state: StockCheckState; note: string; by: string | null; at: string };
+
+export const salesCampaign = pgTable(
+  "sales_campaign",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(), // the product or group name when it was opened
+    kind: campaignKind("kind").notNull(),
+    productId: uuid("product_id").references(() => product.id), // never changed once an opportunity exists; another SKU is another campaign
+    groupKey: text("group_key"), // product.category for a group campaign; "ozel:trafo" or "ozel:bobin" for Özel yapım
+    market: text("market").notNull().default("Türkiye"),
+    stockNote: jsonb("stock_note").$type<StockCheckNote>(),
+    createdBy: text("created_by").references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("sales_campaign_product_market_idx").on(t.productId, t.market).where(sql`${t.productId} is not null`),
+    uniqueIndex("sales_campaign_group_market_idx").on(t.groupKey, t.market).where(sql`${t.groupKey} is not null`),
+    check(
+      "sales_campaign_target",
+      sql`(${t.kind} = 'urun' AND ${t.productId} IS NOT NULL AND ${t.groupKey} IS NULL) OR (${t.kind} IN ('grup', 'ozel') AND ${t.groupKey} IS NOT NULL AND ${t.productId} IS NULL)`,
+    ),
+  ],
+);
+
+// İncele → Taslak → Takip → Kapalı. A row exists only once someone wrote something about the firm for this campaign.
+export const opportunityStage = pgEnum("opportunity_stage", ["incele", "taslak", "takip", "kapali"]);
+export type OpportunityLink = { title: string; url: string; date?: string };
+
+export const leadOpportunity = pgTable(
+  "lead_opportunity",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => salesCampaign.id),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => lead.id),
+    rank: integer("rank").notNull().default(0), // position in the report that brought it, 0 for a live match
+    signal: text("signal").notNull(), // fazla_stok, ayni_kod, filtre, komponent, cihaz, kod, olcu, seri, aile, uyusmazlik, elle, aday
+    question: text("question").notNull().default(""), // the first question to ask
+    stage: opportunityStage("stage").notNull().default("incele"),
+    // The last real contact: what was said, when it really happened and over which channel. A plan never touches these.
+    lastOutcome: text("last_outcome"),
+    lastContactAt: timestamp("last_contact_at", { withTimezone: true }),
+    lastContactChannel: text("last_contact_channel"),
+    followUpOn: date("follow_up_on", { mode: "string" }),
+    planNote: text("plan_note"),
+    closeReason: text("close_reason"),
+    closedByRestriction: boolean("closed_by_restriction").notNull().default(false), // closed because the firm became a Rakip
+    // The e-mail draft. Approval is of one version only: any edit bumps draftVersion and the approval no longer matches.
+    subject: text("subject"),
+    draftBody: text("draft_body"),
+    approvedRecipient: text("approved_recipient"),
+    draftVersion: integer("draft_version").notNull().default(0),
+    approvedVersion: integer("approved_version"),
+    approvedBy: text("approved_by").references(() => user.id),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1), // bumped on every write; a stale client is refused
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text("updated_by").references(() => user.id),
+  },
+  (t) => [
+    uniqueIndex("lead_opportunity_campaign_lead_idx").on(t.campaignId, t.leadId),
+    index("lead_opportunity_stage_idx").on(t.campaignId, t.stage, t.followUpOn),
+    index("lead_opportunity_lead_idx").on(t.leadId),
+  ],
+);
+
+// Why a firm is in a campaign: one row per report line or hand-typed line. The report's own date, when it was loaded
+// here and when a person checked it are three different things.
+export const opportunitySource = pgTable(
+  "opportunity_source",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    opportunityId: uuid("opportunity_id")
+      .notNull()
+      .references(() => leadOpportunity.id),
+    kind: text("kind").notNull(), // rapor or elle
+    report: text("report").notNull(),
+    reportDate: date("report_date", { mode: "string" }),
+    sourceKey: text("source_key").notNull(), // stable per report line, so loading the same file twice adds nothing
+    rank: integer("rank").notNull().default(0),
+    why: text("why").notNull(),
+    question: text("question"),
+    signal: text("signal"),
+    links: jsonb("links").$type<OpportunityLink[]>().notNull().default([]),
+    addedBy: text("added_by").references(() => user.id),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("opportunity_source_key_idx").on(t.opportunityId, t.sourceKey)],
+);
+
+// Everything done on an opportunity, append-only. A plan carries no contactAt; a contact carries the real time it happened.
+export const opportunityEvent = pgTable(
+  "opportunity_event",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    opportunityId: uuid("opportunity_id")
+      .notNull()
+      .references(() => leadOpportunity.id),
+    userId: text("user_id").references(() => user.id),
+    requestId: text("request_id").notNull(), // the client's id for this click; the same id twice writes once
+    action: text("action").notNull(), // taslak, onay, onay_kalkti, gorusme, plan, kapandi, engel, engel_kalkti, yeniden_acildi, gmail_beyani
+    fromStage: opportunityStage("from_stage"),
+    toStage: opportunityStage("to_stage"),
+    version: integer("version"),
+    channel: text("channel"), // telefon, eposta, whatsapp, yuz_yuze
+    outcome: text("outcome"),
+    contactAt: timestamp("contact_at", { withTimezone: true }),
+    recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+    recordSource: text("record_source").notNull().default("kullanici"), // kullanici, kullanici_beyani or sistem
+    followUpOn: date("follow_up_on", { mode: "string" }),
+    note: text("note"),
+  },
+  (t) => [uniqueIndex("opportunity_event_request_idx").on(t.opportunityId, t.requestId), index("opportunity_event_opportunity_idx").on(t.opportunityId, t.recordedAt)],
+);
+
+// Rakip · Bilgi paylaşma: Artek's own decision never to share product information with this firm, whatever the product.
+// Keyed by the firm's cleaned name (and its domain when known), so an Aday and the Müşteri it became share one decision.
+// Marking and lifting are separate audit rows; the firm's own opt-out stays in its own fields.
+export const firmRestriction = pgTable(
+  "firm_restriction",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    normName: text("norm_name").notNull(),
+    domain: text("domain"), // host without www, lower-case
+    leadId: uuid("lead_id").references(() => lead.id),
+    customerId: uuid("customer_id").references(() => customer.id),
+    active: boolean("active").notNull().default(true),
+    reason: text("reason").notNull().default("Rakip · Bilgi paylaşma"),
+    markedBy: text("marked_by").references(() => user.id),
+    markedAt: timestamp("marked_at", { withTimezone: true }).notNull().defaultNow(),
+    liftedBy: text("lifted_by").references(() => user.id),
+    liftedAt: timestamp("lifted_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1),
+  },
+  (t) => [uniqueIndex("firm_restriction_active_idx").on(t.normName).where(sql`${t.active}`), index("firm_restriction_domain_idx").on(t.domain)],
+);

@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Boxes, Lock, PackageCheck, Pencil, Plus, Truck } from "lucide-react";
+import { Boxes, Handshake, Lock, PackageCheck, Pencil, Plus, Truck } from "lucide-react";
 import { Badge } from "@artek/ui/components/badge";
 import { Button } from "@artek/ui/components/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
@@ -15,6 +15,7 @@ import { loadActor } from "@/lib/guard";
 import { displayQuantity } from "@/lib/labels";
 import { getBalances, listMovements, visibleLokasyonIds } from "@/lib/ledger";
 import { listLokasyon } from "@/lib/lokasyon";
+import { opportunitiesEnabled } from "@/lib/opportunity-flag";
 import { can } from "@/lib/permissions";
 import { getProduct, listCategories } from "@/lib/products";
 import { addQuantities, unitLabels } from "@/lib/quantity";
@@ -86,6 +87,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               </Button>
             }
           />
+          {opportunitiesEnabled() && can(actor, "crm.view") && (
+            <Button asChild variant="outline">
+              <Link href={`/musteriler/adaylar/firsatlar?urun=${product.id}`}>
+                <Handshake /> Uygun firmaları bul
+              </Link>
+            </Button>
+          )}
           <Button asChild>
             <Link href={`/stok-girisi?q=${encodeURIComponent(product.code)}`}>
               <Plus /> Stok gir

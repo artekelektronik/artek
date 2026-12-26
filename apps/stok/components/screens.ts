@@ -25,6 +25,7 @@ export const screens: Screen[] = [
   { group: "Satış", label: "Müşteriler", href: "/musteriler", requires: "crm" },
   { group: "Satış", label: "Takipler", href: "/musteriler/bugun", requires: "crm", under: "/satis" },
   { group: "Satış", label: "Adaylar", href: "/musteriler/adaylar", requires: "crm", under: "/satis" },
+  { group: "Satış", label: "Ürün fırsatları", href: "/musteriler/adaylar/firsatlar", requires: "crm" }, // its own row: a daily sales screen, not a report under Genel bakış
   { group: "Satış", label: "Talepler", href: "/musteriler/talepler", requires: "crm", under: "/satis" },
   { group: "Satış", label: "Yapılamadı sebepleri", href: "/musteriler/sebepler", requires: "crm", under: "/satis" },
   { group: "Finans", label: "Genel bakış", title: "Finans · Genel bakış", href: "/finans", requires: "finance" },

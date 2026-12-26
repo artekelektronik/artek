@@ -12,6 +12,8 @@ import { StatCard } from "@/components/stat-card";
 import { tlShort } from "@/lib/finance";
 import { loadActor } from "@/lib/guard";
 import { can } from "@/lib/permissions";
+import { opportunitiesEnabled } from "@/lib/opportunity-flag";
+import { opportunitySummary } from "@/lib/opportunities";
 import { getSalesDashboard } from "@/lib/sales-dashboard";
 import { addDays, formatIstanbulTime, weekStart } from "@/lib/time";
 import { NewCustomer } from "../musteriler/new-customer";
@@ -28,7 +30,7 @@ export default async function SalesDashboardPage() {
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
   if (!can(actor, "crm.view")) return <NoAccess />;
-  const d = await getSalesDashboard(requestHeaders);
+  const [d, firsat] = await Promise.all([getSalesDashboard(requestHeaders), opportunitiesEnabled() ? opportunitySummary(requestHeaders) : null]);
   const thisWeek = weekStart(d.today);
   const weeks = Array.from({ length: 8 }, (_, i) => {
     const w = addDays(thisWeek, 7 * (i - 7));
@@ -146,6 +148,43 @@ export default async function SalesDashboardPage() {
           </ul>
         </DashCard>
       </div>
+
+      {firsat && (
+        <DashCard
+          title="Ürün fırsatları"
+          description="Ürünler ve özel yapım için bulunan firmalarda neler oldu"
+          action={<CardLink href="/musteriler/adaylar/firsatlar">Tümü</CardLink>}
+        >
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {[
+              { label: "Taslak", value: firsat.drafts, note: `${firsat.approved} onaylı, gönderim bekliyor` },
+              { label: "Takip", value: firsat.followUps, note: `${firsat.overdue} bugün veya gecikmiş` },
+              { label: "Ulaşılan firma", value: firsat.reached, note: "son 30 günde görüşme kaydı" },
+              { label: "Paylaşım kapalı", value: firsat.blocked, note: "rakip, hiçbir üründe yazılmaz" },
+            ].map((s) => (
+              <div key={s.label} className="flex flex-col gap-0.5">
+                <span className="text-muted-foreground text-sm">{s.label}</span>
+                <span className="text-2xl font-semibold tracking-tight tabular-nums">{s.value}</span>
+                <span className="text-muted-foreground text-xs">{s.note}</span>
+              </div>
+            ))}
+          </div>
+          {firsat.works.length > 0 && (
+            <ul className="mt-4 flex flex-col divide-y border-t text-sm">
+              {firsat.works.map((w) => (
+                <li key={w.href} className="flex items-center justify-between gap-3 py-2">
+                  <Link href={w.href} className="min-w-0 truncate font-medium underline-offset-4 hover:underline">
+                    {w.name}
+                  </Link>
+                  <span className="text-muted-foreground shrink-0 tabular-nums">
+                    {w.drafts} taslak · {w.followUps} takip
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DashCard>
+      )}
 
       <DashCard
         title="Yanıt bekleyen talepler"

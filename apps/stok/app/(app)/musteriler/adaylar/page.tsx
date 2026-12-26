@@ -1,4 +1,7 @@
 import { headers } from "next/headers";
+import Link from "next/link";
+import { Handshake } from "lucide-react";
+import { Button } from "@artek/ui/components/button";
 import { connection } from "next/server";
 import { NoAccess } from "@/components/no-access";
 import { PanelShell } from "@/components/panel";
@@ -7,6 +10,7 @@ import { customer } from "@/db/schema";
 import { loadActor } from "@/lib/guard";
 import { likelyCustomer } from "@/lib/lead-match";
 import { listLeads } from "@/lib/leads";
+import { opportunitiesEnabled } from "@/lib/opportunity-flag";
 import { can } from "@/lib/permissions";
 import { LeadsBoard, type LeadRow } from "./leads-board";
 
@@ -42,6 +46,15 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <PanelShell
       title="Adaylar"
+      actions={
+        opportunitiesEnabled() && (
+          <Button asChild variant="outline">
+            <Link href="/musteriler/adaylar/firsatlar">
+              <Handshake /> Ürün fırsatları
+            </Link>
+          </Button>
+        )
+      }
       lede={
         <>
           Henüz fatura kesmediğimiz firmalar. Satış rutinlerinin bulduğu firmalar buraya düşer; aynı firma yeniden gelirse yeni kayıt açılmaz,{" "}

@@ -295,6 +295,13 @@
       "when": 1798281750168,
       "tag": "0041_cari-hesap",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798293285447,
+      "tag": "0042_urun-firsatlari",
+      "breakpoints": true
     }
   ]
 }
