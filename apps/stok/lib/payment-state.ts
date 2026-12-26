@@ -7,7 +7,7 @@ import { decimalText } from "./decimal";
 export const paymentsTrackedFrom = "2026-11-01";
 
 export type PaymentMethod = (typeof paymentMethod.enumValues)[number];
-export const paymentMethodLabels: Record<PaymentMethod, string> = { nakit: "Nakit", havale: "Havale / EFT", kredi_karti: "Kredi kartı", cek_senet: "Çek / senet" };
+export const paymentMethodLabels: Record<PaymentMethod, string> = { nakit: "Nakit", havale: "Havale / EFT", kredi_karti: "Kredi kartı", cek_senet: "Çek / senet", cari_hesap: "Cari hesap (mal karşılığı)" };
 
 export const paymentInput = z.object({
   paidOn: z.iso.date({ error: "Tarihi seçin." }),

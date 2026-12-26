@@ -615,7 +615,7 @@ export const invoice = pgTable(
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 // Tahsilat: money a customer paid for one sale (a Fatura or Proforma), KDV dahil. See ADR-0008.
-export const paymentMethod = pgEnum("payment_method", ["nakit", "havale", "kredi_karti", "cek_senet"]);
+export const paymentMethod = pgEnum("payment_method", ["nakit", "havale", "kredi_karti", "cek_senet", "cari_hesap"]);
 export const payment = pgTable(
   "payment",
   {

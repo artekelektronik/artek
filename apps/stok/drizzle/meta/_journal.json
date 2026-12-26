@@ -288,6 +288,13 @@
       "when": 1798096906028,
       "tag": "0040_talep-kaynak",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798281750168,
+      "tag": "0041_cari-hesap",
+      "breakpoints": true
     }
   ]
 }
