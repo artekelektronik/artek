@@ -1,35 +1,57 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
+import { Button } from "@artek/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@artek/ui/components/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { cn } from "@artek/ui/lib/utils";
-import { day, monthLabel, share, tl } from "@/lib/finance-calc";
-import type { MonthNet, Uncosted } from "@/lib/gross-profit-calc";
-import type { BusinessSplit } from "@/lib/trafo-profit-calc";
+import { monthLabel, share } from "@/lib/finance-calc";
 import { moneyIn } from "@/lib/period";
 
-type Row = Pick<MonthNet, "sales" | "gross" | "costedSales" | "expenses" | "net">;
+type Row = { sales: number; gross: number; costedSales: number; expenses: number; net: number };
+type Month = Row & { month: string; incomplete: boolean; salesOnly: boolean };
 
-// Satış → Brüt kâr → Giderler → Net, newest month first, with the period's total under it.
-export function MonthlyTable({ months, usd, note }: { months: MonthNet[]; usd: boolean; note: string }) {
+// Satış → Brüt kâr → Giderler → Net, newest month first, with the period's total under it. The months from before
+// costs were tracked are folded into one line, and show their sales alone when opened.
+export function MonthlyTable({ months, usd, note }: { months: Month[]; usd: boolean; note: string }) {
   const { short } = moneyIn(usd);
-  const sum = (k: keyof Row) => months.reduce((t, m) => t + m[k], 0);
-  const total: Row = { sales: sum("sales"), gross: sum("gross"), costedSales: sum("costedSales"), expenses: sum("expenses"), net: sum("net") };
-  const cells = (r: Row) => (
+  const [showEarlier, setShowEarlier] = useState(false);
+  const tracked = months.filter((m) => !m.salesOnly);
+  const earlier = months.filter((m) => m.salesOnly);
+  const sum = (list: Row[], k: keyof Row) => list.reduce((t, m) => t + m[k], 0);
+  const total: Row = { sales: sum(months, "sales"), gross: sum(tracked, "gross"), costedSales: sum(tracked, "costedSales"), expenses: sum(tracked, "expenses"), net: sum(tracked, "net") };
+  const dash = <TableCell className="text-muted-foreground text-right">—</TableCell>;
+  const cells = (r: Row, salesOnly = false) => (
     <>
       <TableCell className="text-right tabular-nums">{short(r.sales)}</TableCell>
-      <TableCell className={cn("text-right tabular-nums", r.gross < 0 && "text-destructive")}>{short(r.gross)}</TableCell>
-      <TableCell className="text-muted-foreground text-right tabular-nums">{share(r.gross, r.costedSales)}</TableCell>
-      <TableCell className="text-right tabular-nums">{short(r.expenses)}</TableCell>
-      <TableCell className={cn("text-right font-medium tabular-nums", r.net < 0 && "text-destructive")}>{short(r.net)}</TableCell>
+      {salesOnly ? (
+        <>
+          {dash}
+          {dash}
+          {dash}
+          {dash}
+        </>
+      ) : (
+        <>
+          <TableCell className={cn("text-right tabular-nums", r.gross < 0 && "text-destructive")}>{short(r.gross)}</TableCell>
+          <TableCell className="text-muted-foreground text-right tabular-nums">{share(r.gross, r.costedSales)}</TableCell>
+          <TableCell className="text-right tabular-nums">{short(r.expenses)}</TableCell>
+          <TableCell className={cn("text-right font-medium tabular-nums", r.net < 0 && "text-destructive")}>{short(r.net)}</TableCell>
+        </>
+      )}
     </>
   );
+  const earliest = earlier[0]?.month;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Aylık tablo</CardTitle>
-        <CardDescription>{note} Kategoriler için Giderler’e bakın.</CardDescription>
+        <CardDescription>
+          {note} Kategoriler için Giderler’e bakın.
+          {earlier.length > 0 && ` ${monthLabel(earlier[earlier.length - 1].month)} ve öncesi için gider ve maliyet girilmedi; o aylarda yalnızca satış gösterilir.`}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
@@ -44,7 +66,7 @@ export function MonthlyTable({ months, usd, note }: { months: MonthNet[]; usd: b
             </TableRow>
           </TableHeader>
           <TableBody>
-            {months.toReversed().map((m) => (
+            {tracked.toReversed().map((m) => (
               <TableRow key={m.month}>
                 <TableCell>
                   <span className="flex items-center gap-1.5">
@@ -59,6 +81,23 @@ export function MonthlyTable({ months, usd, note }: { months: MonthNet[]; usd: b
                 {cells(m)}
               </TableRow>
             ))}
+            {earlier.length > 0 && (
+              <TableRow className="text-muted-foreground">
+                <TableCell>
+                  <Button type="button" variant="link" size="sm" className="text-muted-foreground h-auto p-0 text-sm" onClick={() => setShowEarlier((v) => !v)}>
+                    {showEarlier ? "Önceki ayları gizle" : `Önceki ${earlier.length} ay (${monthLabel(earliest)} – ${monthLabel(earlier[earlier.length - 1].month)})`}
+                  </Button>
+                </TableCell>
+                {cells({ ...total, sales: sum(earlier, "sales") }, true)}
+              </TableRow>
+            )}
+            {showEarlier &&
+              earlier.toReversed().map((m) => (
+                <TableRow key={m.month} className="text-muted-foreground">
+                  <TableCell className="pl-6">{monthLabel(m.month)}</TableCell>
+                  {cells(m, true)}
+                </TableRow>
+              ))}
           </TableBody>
           <TableFooter>
             <TableRow>
@@ -66,104 +105,6 @@ export function MonthlyTable({ months, usd, note }: { months: MonthNet[]; usd: b
               {cells(total)}
             </TableRow>
           </TableFooter>
-        </Table>
-      </CardContent>
-    </Card>
-  );
-}
-
-// Sold lines with no known cost, newest first: they stay out of Brüt kâr until priced or linked.
-export function UncostedLines({ lines }: { lines: Uncosted[] }) {
-  if (!lines.length) return null;
-  const sorted = lines.toSorted((a, b) => b.issuedOn.localeCompare(a.issuedOn) || b.amount - a.amount);
-  return (
-    <Card id="fiyatsiz-satirlar" className="scroll-mt-6">
-      <CardHeader>
-        <CardTitle>Maliyeti bilinmeyen satırlar ({sorted.length})</CardTitle>
-        <CardDescription>
-          Alış fiyatı girilince ya da fatura satırı bir ürüne bağlanınca brüt kâra katılır.{" "}
-          <Link href="/urunler?fiyat=yok,alis_eksik" className="text-foreground underline underline-offset-4">
-            Alış fiyatlarını gir
-          </Link>
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="max-h-96 overflow-auto">
-        <Table className="text-xs">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Fatura</TableHead>
-              <TableHead>Tarih</TableHead>
-              <TableHead>Satır</TableHead>
-              <TableHead>Neden</TableHead>
-              <TableHead className="text-right">Satış</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sorted.map((u, i) => (
-              <TableRow key={`${u.invoiceId}-${i}`}>
-                <TableCell>
-                  <Link href={`/faturalar?fatura=${u.invoiceId}`} className="font-mono underline-offset-4 hover:underline">
-                    {u.number}
-                  </Link>
-                </TableCell>
-                <TableCell className="tabular-nums">{day(u.issuedOn)}</TableCell>
-                <TableCell className="max-w-72 truncate">{u.description}</TableCell>
-                <TableCell>{u.reason}</TableCell>
-                <TableCell className="text-right tabular-nums">{tl(u.amount)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
-  );
-}
-
-// The period's Brüt kâr split into Artek's two businesses: trafo built from Malzeme, and Ticari mal sold from stock.
-export function BusinessTable({ split, usd, search }: { split: BusinessSplit; usd: boolean; search: string }) {
-  const { full: short } = moneyIn(usd);
-  const rows = [
-    { label: "Trafo (üretim)", hint: "Malzemeden yapılan satırlar", ...split.trafo },
-    { label: "Ticari mal", hint: "Stoktan satılan ve diğer satırlar", ...split.ticari },
-  ];
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>İşe göre</CardTitle>
-        <CardDescription>
-          Maliyet: trafoda kullanılan malzemeler, ticari malda ürünün alış fiyatı. İşçilik burada düşülmez; maaşlar Giderler’dedir.{" "}
-          <Link href={`/finans/trafo${search}`} className="text-foreground underline underline-offset-4">
-            Trafo kârlılığı
-          </Link>
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>İş</TableHead>
-              <TableHead className="text-right">Satış</TableHead>
-              <TableHead className="text-right">Maliyet</TableHead>
-              <TableHead className="text-right">Brüt kâr</TableHead>
-              <TableHead className="text-right">Oran</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.label}>
-                <TableCell>
-                  <span className="flex flex-col">
-                    {r.label}
-                    <span className="text-muted-foreground text-xs">{r.uncostedSales ? `${short(r.uncostedSales)} satışın maliyeti bilinmiyor` : r.hint}</span>
-                  </span>
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{short(r.sales)}</TableCell>
-                <TableCell className="text-right tabular-nums">{short(r.cost)}</TableCell>
-                <TableCell className={cn("text-right font-medium tabular-nums", r.gross < 0 && "text-destructive")}>{short(r.gross)}</TableCell>
-                <TableCell className="text-muted-foreground text-right tabular-nums">{share(r.gross, r.costedSales)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
         </Table>
       </CardContent>
     </Card>

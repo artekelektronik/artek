@@ -1,5 +1,6 @@
 // Brüt kâr per month from confirmed Fatura lines. Pure: prices and rates come in, so tests need no database or network.
 import type { LineComponent } from "../db/schema";
+import { costsTrackedFrom } from "./finance-calc";
 import type { Currency } from "./stock-value";
 
 export type SoldLine = {
@@ -94,4 +95,31 @@ export function monthlyNet(profits: MonthProfit[], expenses: Spent[], scale: Sca
     return { year, sales: sum("sales"), costedSales: sum("costedSales"), gross: sum("gross"), uncostedSales: sum("uncostedSales"), expenses: sum("expenses"), expensesWithKdv: sum("expensesWithKdv"), net: sum("net"), byCategory };
   });
   return { months, years };
+}
+
+// A month before costs were tracked keeps its sales and nothing else, so no Brüt kâr or Net is read into it.
+export function salesOnlyBefore<M extends MonthNet>(months: M[], from = costsTrackedFrom) {
+  return months.map((m) =>
+    m.month < from ? { ...m, costedSales: 0, cost: 0, gross: 0, uncostedSales: 0, expenses: 0, expensesWithKdv: 0, byCategory: {}, net: 0, incomplete: false, salesOnly: true } : { ...m, salesOnly: false },
+  );
+}
+
+export type HighlightLine = Pick<SoldLine, "amount" | "isReturn" | "productId" | "description"> & { productLabel: string; customer: string; lokasyon: string | null };
+export type Highlight = { label: string; sales: number };
+
+// The period's biggest sellers, buyers and Lokasyon by sales (an iade comes off), for a note on the Finans özet.
+export function periodHighlights(lines: HighlightLine[], top = 3) {
+  const rank = (key: (l: HighlightLine) => string | null) => {
+    const sums = new Map<string, number>();
+    for (const l of lines) {
+      const k = key(l);
+      if (k) sums.set(k, (sums.get(k) ?? 0) + (l.isReturn ? -1 : 1) * Number(l.amount));
+    }
+    return [...sums].map(([label, sales]) => ({ label, sales })).sort((a, b) => b.sales - a.sales).slice(0, top);
+  };
+  return {
+    products: rank((l) => (l.productId ? l.productLabel : l.description)),
+    customers: rank((l) => l.customer),
+    lokasyon: rank((l) => l.lokasyon),
+  };
 }

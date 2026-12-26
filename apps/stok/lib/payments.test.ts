@@ -50,6 +50,15 @@ describe("Tahsilat", { skip: skipWithoutDatabase }, () => {
     assert.equal(await stateOf(id), "odendi");
   });
 
+  test("as of a day, only sales dated by then count, paid with what had come in by then", async () => {
+    const id = await invoices.createManualInvoice(admin.headers, sale());
+    await payments.addPayment(admin.headers, id, { paidOn: "2026-11-20", amount: "500", method: "nakit", note: "" });
+    const on = async (day: string) => (await payments.listCollections(admin.headers, day)).find((r) => r.id === id);
+    assert.equal(await on("2026-11-04"), undefined, "not sold yet");
+    assert.deepEqual([(await on("2026-11-10"))?.state, (await on("2026-11-10"))?.owed], ["bekliyor", 1200]);
+    assert.deepEqual([(await on("2026-11-30"))?.state, (await on("2026-11-30"))?.owed], ["kismi", 700]);
+  });
+
   test("a deleted payment is owed again", async () => {
     const id = await invoices.createManualInvoice(admin.headers, sale());
     const paymentId = await payments.addPayment(admin.headers, id, { paidOn: "2026-11-06", amount: "1200", method: "nakit", note: "" });

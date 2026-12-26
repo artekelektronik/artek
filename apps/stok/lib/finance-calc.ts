@@ -14,6 +14,8 @@ export const usdShort = (v: number) => `${Math.abs(v) < 1e5 ? tlFormat.format(v)
 export const pct = (v: number) => `%${tlFormat.format(v * 100)}`;
 export const share = (part: number, whole: number) => (whole ? pct(part / whole) : "—");
 export const kdvRates = [20, 10, 1, 0] as const;
+// Giderler and Alış fiyatı are kept from this month on; an earlier month shows its sales only, never a Brüt kâr or Net.
+export const costsTrackedFrom = "2026-10";
 
 // A manual invoice's lines, typed with or without KDV, as net line amounts (stored) and the invoice's totals.
 export function manualTotals(lines: { quantity: number; unitPrice: number }[], rate: number, included: boolean) {

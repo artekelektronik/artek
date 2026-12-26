@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { extractText, getDocumentProxy } from "unpdf";
 import { db, type Tx } from "../db";
@@ -480,6 +480,34 @@ export async function confirmInvoice(headers: Headers, input: ConfirmInvoiceInpu
     });
     return { stockDocumentId };
   });
+}
+
+// An uploaded draft dated before `day`, not archived: history that only has to count in Satış.
+const oldDraft = (day: string) => and(eq(invoice.status, "taslak"), isNull(invoice.archivedAt), isNotNull(invoice.ettn), lt(invoice.issuedOn, day));
+
+export async function countOldDrafts(headers: Headers, before: string) {
+  await requirePermission(headers, "finance.view");
+  const [row] = await db.select({ n: count() }).from(invoice).where(oldDraft(before));
+  return row.n;
+}
+
+// Confirms up to `limit` old drafts as they are: the buyer as Müşteri, no line linked to an Ürün, nothing from stock.
+// Oldest first, so the newest invoice's name wins on the Müşteri. Says how many were confirmed and how many are left,
+// so a screen can call it again: hundreds at once would outlast one request.
+export async function confirmOldDrafts(headers: Headers, before: string, limit = 40) {
+  await requirePermission(headers, "finance.edit");
+  const drafts = await db
+    .select({ id: invoice.id, customerId: invoice.customerId })
+    .from(invoice)
+    .where(oldDraft(before))
+    .orderBy(asc(invoice.issuedOn), asc(invoice.number))
+    .limit(limit + 1);
+  for (const d of drafts.slice(0, limit)) {
+    const lines = await db.select({ seq: invoiceLine.seq }).from(invoiceLine).where(eq(invoiceLine.invoiceId, d.id));
+    await confirmInvoice(headers, { id: d.id, customerId: d.customerId ?? newCustomer, lokasyonId: null, lines: lines.map((l) => ({ seq: l.seq, productId: null, stockQuantity: null })) });
+  }
+  const confirmed = Math.min(drafts.length, limit);
+  return { confirmed, more: drafts.length > limit };
 }
 
 // A confirmed sale's Lokasyon, changed after the fact (e.g. an older Karaköy sale confirmed as "stoğa dokunma" with

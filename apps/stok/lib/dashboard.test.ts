@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { lokasyonIdsByName, openTestDatabase, resetTestDatabase, signedInAs, skipWithoutDatabase } from "./test-database";
 
 describe("dashboard", { skip: skipWithoutDatabase }, () => {
@@ -89,6 +89,21 @@ describe("dashboard", { skip: skipWithoutDatabase }, () => {
     assert.equal(d.movementsToday, 1, "only the Karaköy receipt");
     assert.equal(d.noMinimumCount, null);
     assert.ok(d.recent.every((m) => m.lokasyonId === lokasyon["Karaköy Mağaza"]));
+  });
+
+  test("the stock summary as of an earlier day is read back from the ledger", async () => {
+    const { addDays, istanbulDate } = await import("./time");
+    const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+    // Only the Karaköy receipt happened earlier; everything else is today's. The ledger refuses changes, so the
+    // test lifts that for a moment to backdate it.
+    await db.execute(sql`alter table stock_movement disable trigger stock_movement_immutable`);
+    await db.update(schema.stockMovement).set({ createdAt: twoDaysAgo }).where(eq(schema.stockMovement.lokasyonId, lokasyon["Karaköy Mağaza"]));
+    await db.execute(sql`alter table stock_movement enable trigger stock_movement_immutable`);
+    const yesterday = await dashboard.getStockSummary(muhendis.headers, { asOf: addDays(istanbulDate(new Date()), -1) });
+    assert.deepEqual(yesterday.overall.units.map((u) => [u.unit, u.total, u.physical[lokasyon["Karaköy Mağaza"]]]), [["adet", "40", "40"]]);
+    assert.equal(yesterday.overall.products, 1, "copper came in today");
+    const today = await dashboard.getStockSummary(muhendis.headers, { asOf: istanbulDate(new Date()) });
+    assert.equal(today.overall.units[0].total, "152", "today is the live stock");
   });
 
   test("the stock summary totals per unit; only a Finans paneli holder gets values", async () => {
