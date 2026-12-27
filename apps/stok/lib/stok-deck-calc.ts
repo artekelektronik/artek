@@ -3,6 +3,9 @@
 // it has been standing still. The person looks and presses one button; the rules never move stock themselves.
 
 import type { DeckCheck, StockDeckDetails } from "../db/schema";
+import { tlShort as moneyShort } from "./finance-calc";
+import type { Rates } from "./exchange-rates";
+import { inTl, priceState, type Currency } from "./stock-value";
 export { daysBetween, isWorkingDay, ofThem, streak } from "./sales-deck-calc";
 
 export const stockDeckKinds = ["alim", "transfer", "olu_stok", "radar", "ders"] as const;
@@ -380,4 +383,174 @@ export function weeklyStockSentences(week: StockWeekStats, previous: StockWeekSt
   else if (week.deadNow > 0) s.push(`Öneri: ${week.deadNow} ölü stok ürününden birine bu hafta alıcı bul; kart hazır.`);
   else s.push("Öneri: tempo iyi; desteyi her sabah bitir, stoksuz gün olmasın.");
   return s;
+}
+
+// ---- Rakamlar: three cards under the deck ----
+
+export type NumberRow = { total: number; price?: { purchasePrice: string | null; purchaseCurrency: Currency; salePrice: string | null; saleCurrency: Currency } };
+export type StockNumbers = {
+  products: number; // active products
+  stocked: number; // with stock now
+  missingPrice: number;
+  purchaseTl: number | null; // stock at the purchase price, the products that have one
+  purchaseCounted: number;
+  saleTl: number | null; // the same stock at the B sale price
+  index: number | null; // sale value ÷ purchase value over the products with both prices: how much over cost we sell
+  indexCounted: number;
+  belowCost: number; // products whose B price is under their purchase price
+};
+
+export function stockNumbers(rows: NumberRow[], rates: Pick<Rates, "USD" | "EUR"> | null, missingPrice: number): StockNumbers {
+  const stocked = rows.filter((r) => r.total > 0);
+  let purchase = 0;
+  let sale = 0;
+  let purchaseCounted = 0;
+  let saleCounted = 0;
+  let bothPurchase = 0;
+  let bothSale = 0;
+  let indexCounted = 0;
+  let belowCost = 0;
+  for (const r of stocked) {
+    const p = inTl(String(r.total), r.price?.purchasePrice, r.price?.purchaseCurrency, rates);
+    const s = inTl(String(r.total), r.price?.salePrice, r.price?.saleCurrency, rates);
+    if (p !== null) {
+      purchase += p;
+      purchaseCounted++;
+    }
+    if (s !== null) {
+      sale += s;
+      saleCounted++;
+    }
+    if (p !== null && s !== null) {
+      bothPurchase += p;
+      bothSale += s;
+      indexCounted++;
+      if (s < p) belowCost++;
+    }
+  }
+  return {
+    products: rows.length,
+    stocked: stocked.length,
+    missingPrice,
+    purchaseTl: purchaseCounted ? purchase : null,
+    purchaseCounted,
+    saleTl: saleCounted ? sale : null,
+    index: bothPurchase > 0 ? bothSale / bothPurchase : null,
+    indexCounted,
+    belowCost,
+  };
+}
+
+export type NumberCard = { key: "deger" | "urun" | "endeks"; label: string; value: string; note: string; href: string };
+
+// The three cards as sentences; amounts and the index only with the Finans paneli.
+export function numbersCards(n: StockNumbers, finance: boolean): NumberCard[] {
+  const hidden = { value: "—", note: "Finans yetkisiyle görünür" };
+  return [
+    {
+      key: "deger",
+      label: "Stok değeri",
+      href: "/finans/stok-degeri",
+      ...(finance
+        ? n.purchaseTl === null
+          ? { value: "—", note: "alış fiyatı girilmiş ürün yok" }
+          : { value: moneyShort(n.purchaseTl), note: `alış fiyatıyla · satışla ${n.saleTl === null ? "—" : moneyShort(n.saleTl)} · ${n.purchaseCounted} / ${n.stocked} üründe fiyat` }
+        : hidden),
+    },
+    { key: "urun", label: "Stoktaki ürün", href: "/stok-durumu", value: `${n.stocked} çeşit`, note: `${n.products} kayıtlı ürün · ${n.missingPrice ? `${n.missingPrice} ürünün fiyatı eksik` : "fiyatlar tam"}` },
+    {
+      key: "endeks",
+      label: "Satış / alış",
+      href: "/finans/stok-degeri",
+      ...(finance
+        ? n.index === null
+          ? { value: "—", note: "iki fiyatı da olan ürün yok" }
+          : { value: `${num(Math.round(n.index * 10) / 10)}×`, note: `satış değeri ÷ alış değeri, ${n.indexCounted} ürün · ${n.belowCost ? `${n.belowCost} üründe satış alışın altında` : "hiçbirinde satış alışın altında değil"}` }
+        : hidden),
+    },
+  ];
+}
+
+// ---- After the deck: what tomorrow likely brings, and what could be done now ----
+
+export type TomorrowRow = { id: string; name: string; unit: string; total: number; out90: number; lastOutOn: string | null; firstOn: string | null };
+export const soonDays = 7; // "yarın muhtemelen": crosses a threshold within this many days
+export const deadSoonDays = 14;
+
+// Products about to cross a threshold at today's pace, so nothing on the deck tomorrow comes as a surprise.
+export function tomorrowSentences(rows: TomorrowRow[], today: string, extra: { openProductIds: (string | null)[]; laterCount: number }): string[] {
+  const open = new Set(extra.openProductIds);
+  const s: string[] = [];
+  const runout = rows
+    .filter((r) => !open.has(r.id) && r.total > 0)
+    .map((r) => ({ r, left: daysLeft(r.total, dailyRate(r.out90)) }))
+    .filter((x): x is { r: TomorrowRow; left: number } => x.left !== null && x.left >= runoutDays && x.left < runoutDays + soonDays)
+    .sort((a, b) => a.left - b.left)
+    .slice(0, 3);
+  for (const x of runout) {
+    const inDays = x.left - runoutDays + 1;
+    s.push(`${x.r.name} ${inDays === 1 ? "yarın" : `${inDays} güne`} ${runoutDays} gün sınırına iner; alım kartı düşecek.`);
+  }
+  const dead = rows
+    .filter((r) => !open.has(r.id) && r.total > 0)
+    .map((r) => ({ r, idle: r.lastOutOn ?? r.firstOn ? daysSince(r.lastOutOn ?? r.firstOn!, today) : null }))
+    .filter((x): x is { r: TomorrowRow; idle: number } => x.idle !== null && x.idle >= deadDays - deadSoonDays && x.idle < deadDays)
+    .sort((a, b) => b.idle - a.idle)
+    .slice(0, 2);
+  for (const x of dead) s.push(`${x.r.name} ${deadDays - x.idle} gün sonra ölü stok sayılacak (${num(x.r.total)} ${x.r.unit} bekliyor).`);
+  if (extra.laterCount) s.push(`Sonra dediğin ${extra.laterCount} kart yarın tekrar gelir.`);
+  if (!s.length) s.push(`Önümüzdeki ${soonDays} günde eşiği geçecek ürün görünmüyor; stok değişirse kart gün içinde düşer.`);
+  return s;
+}
+
+export type NowTask = { text: string; action: string; href: string };
+export type NowRow = { id: string; name: string; out90: number; minLevel: number | null };
+
+// Small jobs no card is dealt for, each with one link: a Kritik seviye for what moves, a price for what sold, the list waiting for an order.
+export function nowTasks(rows: NowRow[], prices: Map<string, { purchasePrice: string | null; salePrice: string | null; salePriceA?: string | null; salePriceC?: string | null }>, purchaseListOpen: number) {
+  const movers = [...rows].filter((r) => r.out90 > 0).sort((a, b) => b.out90 - a.out90);
+  const noMin = movers.filter((r) => r.minLevel === null);
+  const noPrice = movers.filter((r) => ["yok", "satis_eksik"].includes(priceState(prices.get(r.id))));
+  const tasks: NowTask[] = [];
+  if (purchaseListOpen) tasks.push({ text: `Alım listesinde ${purchaseListOpen} satır sipariş bekliyor.`, action: "Listeye git", href: "/stok/alim-listesi" });
+  if (noMin.length) tasks.push({ text: `Son 90 günde çıkan ${noMin.length} üründe kritik seviye girilmemiş (${noMin.slice(0, 3).map((r) => r.name).join(", ")}${noMin.length > 3 ? "…" : ""}).`, action: "Sınır gir", href: "/stok-durumu?kritik=yok" });
+  if (noPrice.length) tasks.push({ text: `Son 90 günde çıkan ${noPrice.length} ürünün satış fiyatı eksik; stok değeri ve kâr eksik hesaplanıyor.`, action: "Fiyat gir", href: "/urunler?fiyat=yok,satis_eksik" });
+  return { tasks, noMinMovers: noMin.length, missingPriceMovers: noPrice.length };
+}
+
+// ---- "Ne yapabilirim?" on the side boxes ----
+
+export type Explain = { what: string; why: string[]; actions: NowTask[] };
+
+export function monthExplain(month: { alimListed: number; prevented: string[]; deadActed: number; melted: { name: string }[]; transfers: number; deferred: number }, tasks: NowTask[]): Explain {
+  const why = [
+    month.alimListed ? `Bu ay ${month.alimListed} alım kartı listeye girdi; ${month.prevented.length ? `${month.prevented.length} üründe mal kabul geldi (${month.prevented.join(", ")})` : "mal kabul henüz gelmedi"}.` : "Bu ay henüz alım kartı listeye girmedi; sayı bu yüzden 0.",
+    month.deadActed ? `${month.deadActed} ölü stok kartına karar verildi; ${month.melted.length ? `${month.melted.length} üründe çıkış oldu` : "henüz çıkış olmadı"}.` : "Bu ay ölü stok kartına karar verilmedi; eriyen yok.",
+    ...(month.transfers || month.deferred ? [`${month.transfers ? `${month.transfers} vitrin transferi onaylandı` : ""}${month.transfers && month.deferred ? "; " : ""}${month.deferred ? `radarla ${month.deferred} alım ertelendi` : ""}.`] : []),
+  ];
+  const actions: NowTask[] = [
+    ...tasks.filter((t) => t.href === "/stok/alim-listesi"),
+    { text: "Sipariş gelince Mal kabul gir; alım kartının sonucu burada sayılır.", action: "Mal kabul", href: "/mal-kabul" },
+    ...(month.deadActed ? [{ text: "Ölü stok için firma arandıysa Ürün fırsatları'nda teklif taslağı hazır.", action: "Fırsatlar", href: "/musteriler/adaylar/firsatlar" }] : []),
+  ];
+  return { what: `Bu kutu desteden çıkan gerçek sonucu sayar: alım kartından sonra ${resultWithinDays} gün içinde gelen mal kabul "stoksuzluk önlendi", ölü stok kartından sonra çıkan adet "eridi" demektir. Kartı kapatmak değil, stoğun gerçekten değişmesi sayılır.`, why, actions };
+}
+
+export type ChecksData = { belowMin: number | null; noMin: number; noMinMovers: number; onTheWay: number; openCounts: number; missingPrice: number; missingPriceMovers: number; movementsToday: number };
+
+export function checksExplain(c: ChecksData, tasks: NowTask[]): Explain {
+  const why = [
+    c.belowMin === null ? "Kritik seviyenin altında: yalnızca tüm Lokasyonları görenlere hesaplanır." : `Kritik seviyenin altında ${c.belowMin ? `${c.belowMin} ürün` : "ürün yok"}; sınırı sen koyarsın, altına inince alım kartı düşer.`,
+    `Sınır girilmemiş ${c.noMin} ürün; son 90 günde çıkan ${c.noMinMovers ? `${c.noMinMovers} tanesi önemli, kalanı zaten kıpırdamıyor` : "yok, hiçbiri acil değil"}.`,
+    c.onTheWay ? `${c.onTheWay} transfer yolda; teslim alınınca stoğa girer, o güne kadar iki Lokasyonda da sayılmaz.` : "Yolda transfer yok.",
+    c.openCounts ? `${c.openCounts} açık sayım var; sayım bitene kadar o ürünlerin kart hesapları güvenilmez.` : "Açık sayım yok; sayılar güvenilir.",
+    `Fiyatı eksik ${c.missingPrice} ürün; ${c.missingPriceMovers ? `son 90 günde çıkan ${c.missingPriceMovers} tanesi için fiyat girilmezse stok değeri ve kâr eksik hesaplanır` : "hiçbiri son 90 günde çıkmadı"}.`,
+    `Bugün ${c.movementsToday} hareket kaydedildi.`,
+  ];
+  const actions: NowTask[] = [
+    ...tasks.filter((t) => t.href !== "/stok/alim-listesi"),
+    ...(c.onTheWay ? [{ text: "Yoldaki transferi teslim al.", action: "Transfer", href: "/transfer" }] : []),
+    ...(c.openCounts ? [{ text: "Açık sayımı bitir.", action: "Sayım", href: "/sayim" }] : []),
+  ];
+  return { what: "Her sabah bu satırlara bakıyorum; kart düşmeyen ama destenin hesabını etkileyen şeyler burada. Sayı değil, ne anlama geldiği önemli.", why, actions };
 }

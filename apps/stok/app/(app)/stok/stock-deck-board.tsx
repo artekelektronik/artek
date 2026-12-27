@@ -10,12 +10,14 @@ import { Input } from "@artek/ui/components/input";
 import { cn } from "@artek/ui/lib/utils";
 import { toastResult } from "@/components/form-status";
 import type { StockDeckCardRow } from "@/lib/stok-deck";
-import { cardMenuFor, confidenceLabels, dayText, num, priceText, radarTopicLabels, skipReasons, stockDeckKindLabels, type SkipReason, type StockDeckKind } from "@/lib/stok-deck-calc";
+import { cardMenuFor, confidenceLabels, dayText, num, priceText, radarTopicLabels, skipReasons, stockDeckKindLabels, type NowTask, type SkipReason, type StockDeckKind } from "@/lib/stok-deck-calc";
 import { addToListAction, approveTransferAction, closeRadarAction, findFirmsAction, laterStockCardAction, lowerPriceAction, markReadAction, reopenStockCardAction, skipStockCardAction } from "./actions";
 import { CardMenu, type Editing } from "./card-menu";
 
 export type Abilities = { canEdit: boolean; canTransferFrom: string[]; canLowerPrice: boolean; canFindFirms: boolean; canManageProducts: boolean; finance: boolean };
 export type Pickers = { lokasyon: { id: string; name: string }[]; categories: string[] };
+// What the empty deck shows: what tomorrow likely brings, and small jobs no card is dealt for.
+export type After = { tomorrow: string[]; tasks: NowTask[] };
 
 const kindIcon: Record<StockDeckKind, typeof ListPlus> = { alim: ListPlus, transfer: ArrowLeftRight, olu_stok: TrendingDown, radar: Radar, ders: BookOpen };
 const kindTone: Record<StockDeckKind, string> = {
@@ -27,7 +29,7 @@ const kindTone: Record<StockDeckKind, string> = {
 };
 
 // One card at a time with the rest stacked behind it; progress, dots and minutes above; what comes next below.
-export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities, pickers }: { cards: StockDeckCardRow[]; doneCount: number; minutesLeft: number; abilities: Abilities; pickers: Pickers }) {
+export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities, pickers, after }: { cards: StockDeckCardRow[]; doneCount: number; minutesLeft: number; abilities: Abilities; pickers: Pickers; after: After }) {
   const router = useRouter();
   const [closed, setClosed] = useState<string[]>([]); // closed here, until the page re-reads
   const [seen, setSeen] = useState(cards);
@@ -84,9 +86,34 @@ export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities, picke
           <Card key={current.id} card={current} index={done + 1} abilities={abilities} pickers={pickers} onClosed={onClosed} />
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed p-8 text-center">
-          <p className="text-lg font-medium">{total ? "Deste bitti." : "Bugün kart yok."}</p>
-          <p className="text-muted-foreground mt-1 text-sm">{total ? "Yarın sabah yenisi hazır; stok değişirse gün içinde düşer." : "Bitecek, bekleyen ya da vitrini açık ürün bulamadım; stok değiştikçe kart düşer."}</p>
+        <div className="flex flex-col gap-5 rounded-2xl border border-dashed p-6 sm:p-8">
+          <div className="text-center">
+            <p className="text-lg font-medium">{total ? "Deste bitti." : "Bugün kart yok."}</p>
+            <p className="text-muted-foreground mt-1 text-sm">{total ? "Yarın sabah yenisi hazır; stok değişirse gün içinde düşer." : "Bitecek, bekleyen ya da vitrini açık ürün bulamadım; stok değiştikçe kart düşer."}</p>
+          </div>
+          <section className="flex flex-col gap-1.5 text-sm leading-relaxed">
+            <h3 className="text-xs font-semibold tracking-wide uppercase">Yarın muhtemelen</h3>
+            <ul className="flex flex-col gap-1">
+              {after.tomorrow.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </section>
+          {after.tasks.length > 0 && (
+            <section className="flex flex-col gap-1.5 text-sm leading-relaxed">
+              <h3 className="text-xs font-semibold tracking-wide uppercase">İstersen şimdi</h3>
+              <ul className="divide-y">
+                {after.tasks.map((t) => (
+                  <li key={t.href} className="flex items-center justify-between gap-3 py-2">
+                    <span>{t.text}</span>
+                    <Button asChild variant="outline" size="sm" className="shrink-0">
+                      <Link href={t.href}>{t.action}</Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
 

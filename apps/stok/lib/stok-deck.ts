@@ -37,6 +37,9 @@ import {
   transferText,
   weeklyStockSentences,
   withProductInfo,
+  nowTasks,
+  stockNumbers,
+  tomorrowSentences,
   type Decision,
   type LessonData,
   type RadarFinding,
@@ -416,19 +419,28 @@ export async function getStockDeck(headers: Headers, { now = new Date() } = {}) 
   const today = istanbulDate(now);
   await buildStockDeck(today);
   const finance = can(actor, "finance.view");
-  const [cards, days, month, week, openList, prices, products, places] = await Promise.all([
+  const ctx = await loadStockContext(today);
+  const [cards, days, month, week, openList, places] = await Promise.all([
     db.select().from(stockDeckCard).where(or(eq(stockDeckCard.status, "bekliyor"), eq(stockDeckCard.forDay, today), gte(stockDeckCard.decidedAt, istanbulTimeOn(today)))).orderBy(asc(stockDeckCard.createdAt)),
     deckDays(today),
     monthStockResults(today, finance),
-    weeklyStockSummary(today),
+    weeklyStockSummary(today, ctx),
     db.select({ n: sql<number>`count(*)::int` }).from(purchaseListItem).where(isNull(purchaseListItem.orderedAt)),
-    loadPrices(),
-    db.select({ id: product.id }).from(product).where(isNull(product.archivedAt)),
     db.select({ id: lokasyon.id }).from(lokasyon),
   ]);
   const open = orderStockDeck(cards.filter((c) => c.status === "bekliyor"));
   const doneToday = cards.filter((c) => c.status !== "bekliyor" && c.decidedAt && istanbulDate(c.decidedAt) === today).sort((a, b) => b.decidedAt!.getTime() - a.decidedAt!.getTime());
+  const missingPrice = missingSalePrice(
+    ctx.rows.map((p) => p.id),
+    ctx.prices,
+  );
+  const todo = nowTasks(ctx.rows, ctx.prices, openList[0].n);
   return {
+    // Rakamlar: amounts and the index stay on the server without the Finans paneli.
+    numbers: finance ? stockNumbers(ctx.rows, ctx.rates, missingPrice) : { ...stockNumbers(ctx.rows, null, missingPrice), purchaseTl: null, saleTl: null, index: null, purchaseCounted: 0, indexCounted: 0, belowCost: 0 },
+    tomorrow: tomorrowSentences(ctx.rows, today, { openProductIds: open.map((c) => c.productId), laterCount: doneToday.filter((c) => c.status === "sonra").length }),
+    tasks: todo.tasks,
+    counts: { noMinMovers: todo.noMinMovers, missingPriceMovers: todo.missingPriceMovers },
     today,
     finance,
     canEdit: can(actor, "stock.receive") || can(actor, "stock.out") || can(actor, "stock.transfer"),
@@ -443,7 +455,7 @@ export async function getStockDeck(headers: Headers, { now = new Date() } = {}) 
     month,
     streak: streak(days, today),
     week,
-    links: { purchaseList: openList[0].n, missingPrice: missingSalePrice(products.map((p) => p.id), prices) },
+    links: { purchaseList: openList[0].n, missingPrice },
   };
 }
 
@@ -502,7 +514,9 @@ export async function monthStockResults(today: string, finance: boolean) {
   }
   const deferred = cards.filter((c) => c.kind === "radar" && c.decision === "hatirlat" && istanbulDate(c.decidedAt!) >= monthStart).length;
   const transfers = cards.filter((c) => c.kind === "transfer" && c.decision === "transfer" && istanbulDate(c.decidedAt!) >= monthStart).length;
-  return { prevented, melted, deferred, transfers };
+  const alimListed = cards.filter((c) => c.kind === "alim" && c.decision === "liste" && istanbulDate(c.decidedAt!) >= monthStart).length;
+  const deadActed = cards.filter((c) => c.kind === "olu_stok" && istanbulDate(c.decidedAt!) >= monthStart).length;
+  return { prevented, melted, deferred, transfers, alimListed, deadActed };
 }
 
 // ---- One press per card ----
@@ -718,9 +732,9 @@ export async function weeklyStockStats(monday: string, ctx: Context): Promise<St
 }
 
 // The last whole week in sentences, with the week before it for comparison, and today's most urgent product.
-export async function weeklyStockSummary(today: string) {
+export async function weeklyStockSummary(today: string, ctx?: Context) {
   const monday = addDays(weekStart(today), -7);
-  const ctx = await loadStockContext(today);
+  ctx ??= await loadStockContext(today);
   const [week, previous] = await Promise.all([weeklyStockStats(monday, ctx), weeklyStockStats(addDays(monday, -7), ctx)]);
   const top = runoutCandidates(ctx.rows)[0];
   return { from: monday, to: addDays(monday, 6), sentences: weeklyStockSentences(week, previous, top ? { name: top.product.name, daysLeft: top.daysLeft } : null), week };

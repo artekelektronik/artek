@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
-import { ClipboardCheck } from "lucide-react";
+import { Banknote, Boxes, ClipboardCheck, Percent } from "lucide-react";
 import { Button } from "@artek/ui/components/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { CardLink, DashCard } from "@/components/dash-card";
@@ -16,13 +16,14 @@ import { listLokasyon } from "@/lib/lokasyon";
 import { lokasyonFor } from "@/lib/pickers";
 import { listCategories } from "@/lib/products";
 import { getStockDeck } from "@/lib/stok-deck";
-import { num, ofThem, stockDeckKindLabels } from "@/lib/stok-deck-calc";
+import { checksExplain, monthExplain, num, numbersCards, ofThem, stockDeckKindLabels } from "@/lib/stok-deck-calc";
 import { getWeekStockOuts } from "@/lib/stock-out-report";
 import { unitLabels } from "@/lib/quantity";
 import { ReceiptSheet } from "../mal-kabul/receipt-sheet";
 import { StockOutSheet } from "../stok-cikisi/stock-out-sheet";
 import { TransferSheet } from "../transfer/transfer-sheet";
 import { CountDialog } from "./count-dialog";
+import { ExplainButton } from "./explain-sheet";
 import { StockDeckBoard } from "./stock-deck-board";
 import { UndoButton } from "./undo-button";
 
@@ -58,6 +59,11 @@ export default async function StockDeckPage() {
   const kinds = [...d.open, ...d.doneToday].reduce((m, c) => m.set(c.kind, (m.get(c.kind) ?? 0) + 1), new Map<string, number>());
   const kindsText = [...kinds].map(([k, n]) => `${n} ${stockDeckKindLabels[k as keyof typeof stockDeckKindLabels].toLocaleLowerCase("tr")}`).join(", ");
   const notOpened = dash.lokasyon.filter((l) => !l.openedAt);
+  const numberIcons = { deger: Banknote, urun: Boxes, endeks: Percent } as const;
+  const checks = checksExplain(
+    { belowMin: dash.belowMinimum === null ? null : dash.belowMinimum.length, noMin: dash.noMinimumCount ?? 0, noMinMovers: d.counts.noMinMovers, onTheWay: dash.transfersOnTheWay, openCounts: dash.openCounts, missingPrice: d.links.missingPrice, missingPriceMovers: d.counts.missingPriceMovers, movementsToday: dash.movementsToday },
+    d.tasks,
+  );
 
   return (
     <PanelShell
@@ -88,13 +94,31 @@ export default async function StockDeckPage() {
       <OpeningAlert lokasyon={dash.lokasyon} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
+        <div className="flex flex-col gap-4">
         <StockDeckBoard
           cards={d.open}
           doneCount={d.doneToday.length}
           minutesLeft={d.minutesLeft}
           abilities={{ canEdit: d.canEdit, canTransferFrom: d.canTransferFrom, canLowerPrice: d.canLowerPrice, canFindFirms: d.canFindFirms, canManageProducts: d.canManageProducts, finance: d.finance }}
           pickers={{ lokasyon: places.map((l) => ({ id: l.id, name: l.name })), categories }}
+          after={{ tomorrow: d.tomorrow, tasks: d.tasks }}
         />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {numbersCards(d.numbers, d.finance).map((c) => {
+              const Icon = numberIcons[c.key];
+              return (
+                <Link key={c.key} href={c.href} className="bg-card hover:bg-muted/40 flex flex-col gap-1 rounded-xl border p-4 transition-colors">
+                  <span className="text-muted-foreground flex items-center justify-between text-sm">
+                    {c.label}
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="text-2xl font-semibold tracking-tight tabular-nums">{c.value}</span>
+                  <span className="text-muted-foreground text-xs leading-relaxed">{c.note}</span>
+                </Link>
+              );
+            })}
+        </div>
+        </div>
 
         <div className="flex flex-col gap-4">
           <Side title="Bugün bitenler" note={d.doneToday.length ? `${d.doneToday.length} · yanlışsa Geri al` : "0"}>
@@ -117,7 +141,7 @@ export default async function StockDeckPage() {
             )}
           </Side>
 
-          <Side title="Bu ay desteden çıkan" note="gerçek sonuç">
+          <Side title="Bu ay desteden çıkan" note="gerçek sonuç" action={<ExplainButton title="Bu ay desteden çıkan" explain={monthExplain(d.month, d.tasks)} />}>
             <div className="flex flex-col gap-3">
               <Result value={`${d.month.prevented.length} stoksuzluk önlendi`} note={d.month.prevented.length ? `${d.month.prevented.join(", ")}: kart sonrası 30 gün içinde mal kabul geldi` : "Alım kartından sonra 30 gün içinde gelen mal kabul burada sayılır."} />
               <Result
@@ -146,7 +170,7 @@ export default async function StockDeckPage() {
             </div>
           </Side>
 
-          <Side title="Kontrol ettiklerim" note="her sabah">
+          <Side title="Kontrol ettiklerim" note="her sabah" action={<ExplainButton title="Kontrol ettiklerim" explain={checks} />}>
             <ul className="divide-y text-xs">
               <Check label="Kritik seviyenin altında" value={dash.belowMinimum === null ? "yalnızca tüm Lokasyonları görenlere" : dash.belowMinimum.length ? `${dash.belowMinimum.length} ürün` : "yok"} href={dash.belowMinimum?.length ? "/stok-durumu?kritik=1" : undefined} warn={!!dash.belowMinimum?.length} />
               <Check label="Sınır girilmemiş ürün" value={dash.noMinimumCount === null ? "—" : dash.noMinimumCount ? `${dash.noMinimumCount}` : "yok"} href={dash.noMinimumCount ? "/stok-durumu?kritik=yok" : undefined} />
@@ -248,12 +272,15 @@ export default async function StockDeckPage() {
   );
 }
 
-function Side({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Side({ title, note, action, children }: { title: string; note?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="bg-card flex flex-col gap-2 rounded-xl border p-4">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">{title}</h2>
-        {note && <span className="text-muted-foreground text-xs">{note}</span>}
+        <span className="flex items-center gap-2">
+          {note && <span className="text-muted-foreground text-xs">{note}</span>}
+          {action}
+        </span>
       </div>
       {children}
     </section>
