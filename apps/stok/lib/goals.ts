@@ -23,7 +23,7 @@ const asGoal = (r: typeof monthlyGoal.$inferSelect): Goal => ({
 });
 
 // Ciro per month over every issued invoice, iade left out (ADR-0010); `from` a year early for the comparisons.
-async function issuedRevenue(from: string, to: string) {
+export async function issuedRevenue(from: string, to: string) {
   return db
     .select({ month: month(invoice.issuedOn), revenue: sum(invoice.netAmount).mapWith(Number) })
     .from(invoice)
@@ -32,7 +32,7 @@ async function issuedRevenue(from: string, to: string) {
 }
 
 // Özel trafo built and sold: confirmed lines made from Malzeme.
-async function trafoSold(from: string, to: string) {
+export async function trafoSold(from: string, to: string) {
   return db
     .select({ month: month(invoice.issuedOn), units: sum(invoiceLine.quantity).mapWith(Number) })
     .from(invoiceLine)

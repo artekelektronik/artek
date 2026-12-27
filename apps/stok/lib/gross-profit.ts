@@ -51,6 +51,11 @@ async function soldLines(period?: Period) {
 // Brüt kâr per month, the same period split into the trafo business and Ticari mal, and its biggest sellers (in TL).
 export async function grossProfit(headers: Headers, period?: Period) {
   await requirePermission(headers, "finance.view");
+  return loadGrossProfit(period);
+}
+
+// Unchecked: for the cron and callers that already checked finance.view.
+export async function loadGrossProfit(period?: Period) {
   const { lines, prices, rateOn } = await soldLines(period);
   const scale = period?.usd ? await usdScale(lines.map((l) => l.issuedOn)) : undefined;
   return { ...monthlyGrossProfit(lines, prices, rateOn, scale), split: businessSplit(lines, prices, rateOn, scale), highlights: periodHighlights(lines) };
@@ -66,8 +71,14 @@ export async function trafoProfitability(headers: Headers, period: Period) {
 
 // Satış → Brüt kâr → Giderler → Net per month within the period, in its currency.
 export async function financeResults(headers: Headers, period: Period) {
+  await requirePermission(headers, "finance.view");
+  return loadFinanceResults(period);
+}
+
+// Unchecked: for the cron and callers that already checked finance.view.
+export async function loadFinanceResults(period: Period) {
   const [gp, spent] = await Promise.all([
-    grossProfit(headers, period),
+    loadGrossProfit(period),
     db
       .select({ spentOn: expense.spentOn, category: expense.category, netAmount: expense.netAmount, totalAmount: expense.totalAmount })
       .from(expense)

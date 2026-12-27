@@ -921,6 +921,47 @@ export const deckCard = pgTable(
   (t) => [uniqueIndex("deck_card_ref_day_idx").on(t.kind, t.refId, t.forDay), index("deck_card_day_idx").on(t.forDay), index("deck_card_status_idx").on(t.status)],
 );
 
+// Finans destesi: the money cards on Finans · Genel bakış, dealt by the server in a fixed order (ay kapanışı, gidişat,
+// tahsilat, kur, büyük fatura) and closed with one press. Nothing goes out by itself: Gönder opens the mail app.
+export const financeKind = pgEnum("finance_kind", ["ay_kapanisi", "gidisat", "tahsilat", "kur", "buyuk_fatura"]);
+export const financeStatus = pgEnum("finance_status", ["bekliyor", "gonderildi", "yapildi", "sonra", "atlandi"]);
+// What an ay kapanışı card proposes for the new month; saved to monthly_goal only when the person presses Hedefi kaydet.
+export type GoalProposal = { month: string; revenue: number; coverage: number; margin: number; trafoUnits: number | null; why: string[] };
+export type FinanceCardData = {
+  amount?: number; // tahsilat: what is owed, KDV dahil; buyuk_fatura: the invoice's net
+  invoiceNumber?: string;
+  proposal?: GoalProposal;
+  sentences?: string[]; // ay_kapanisi: last month in sentences; gidisat: the steps
+  products?: { code: string; name: string; salePrice: number; costNow: number; suggested: number }[]; // kur: TL sale price against today's cost
+  rateChange?: { currency: "USD" | "EUR"; from: number; to: number; since: string };
+};
+
+export const financeCard = pgTable(
+  "finance_card",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    forDay: date("for_day", { mode: "string" }).notNull(), // Istanbul day it was dealt
+    kind: financeKind("kind").notNull(),
+    refId: text("ref_id").notNull(), // the invoice, month or week it is about
+    customerId: uuid("customer_id").references(() => customer.id),
+    title: text("title").notNull(),
+    name: text("name").notNull(), // the firm, month or currency, as shown on the card
+    why: text("why").notNull(), // one or two sentences from our data, with the "neden"
+    to: text("to"), // e-mail address a tahsilat card is addressed to
+    subject: text("subject"),
+    body: text("body"),
+    checks: jsonb("checks").$type<DeckCheck[]>().notNull().default([]),
+    data: jsonb("data").$type<FinanceCardData>().notNull().default({}),
+    minutes: integer("minutes").notNull().default(2),
+    status: financeStatus("status").notNull().default("bekliyor"),
+    outcome: text("outcome"), // yapildi: odendi, hedef, okundu, fiyatlar; atlandi: the reason
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: text("decided_by").references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("finance_card_ref_day_idx").on(t.kind, t.refId, t.forDay), index("finance_card_day_idx").on(t.forDay), index("finance_card_status_idx").on(t.status)],
+);
+
 // One append-only log of what happened to Faturalar, Müşteriler, Adaylar, Ürünler and Fiyatlar, for the İşlem geçmişi page. Field-level
 // changes of a Müşteri stay in customer_change; a row here only summarises them.
 export const activityEntity = pgEnum("activity_entity", ["fatura", "musteri", "aday", "urun", "fiyat", "gider", "talep", "firsat"]);
