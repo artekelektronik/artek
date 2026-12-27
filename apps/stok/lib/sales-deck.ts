@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { and, asc, eq, gte, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, like, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { assistantSuggestion, customer, customerNote, deckCard, invoice, invoiceLine, lead, leadEvent, notification, payment, product, quote, quoteRequest, stock, user, userPanel, userRole } from "../db/schema";
@@ -373,7 +373,8 @@ export async function buildDeck(today: string, client = anthropicClient()) {
   const room = deckLimit - open.length;
   if (room <= 0) return { dealt: 0, open: open.length };
 
-  const blocked = new Set(recent.filter((c) => c.status !== "sonra" || c.forDay === today).map((c) => `${c.kind}:${c.refId}`));
+  // A Sonra pressed today waits until tomorrow, also on a card carried over from an earlier day.
+  const blocked = new Set(recent.filter((c) => c.status !== "sonra" || c.forDay === today || (c.decidedAt && istanbulDate(c.decidedAt) === today)).map((c) => `${c.kind}:${c.refId}`));
   const firmsToday = new Set(recent.filter((c) => c.customerId && (c.status === "bekliyor" || c.forDay === today)).map((c) => c.customerId));
   const adayThisWeek = recent.filter((c) => c.kind === "aday" && c.forDay >= weekStart(today)).length;
 
@@ -557,6 +558,33 @@ async function afterContact(tx: Parameters<Parameters<typeof db.transaction>[0]>
   if (c.kind === "talep" || c.kind === "sessiz") await tx.update(quoteRequest).set({ status: "yanitlandi", statusBy: userId, statusAt: new Date() }).where(and(eq(quoteRequest.id, c.refId), eq(quoteRequest.status, "yeni")));
   if (c.kind === "teklif") await tx.update(quote).set({ sentOn: today, updatedAt: new Date() }).where(and(eq(quote.id, c.refId), isNull(quote.sentOn)));
   if (c.customerId) await tx.insert(customerNote).values({ customerId: c.customerId, userId, body: `${note}` });
+}
+
+// Geri al: a card closed today opens again in its old place; nothing is sent. What the press wrote elsewhere is undone
+// where it is clearly the card's own: the Talep's "yanıtlandı", the Teklif's sent day or sonuç, the firm note, the Aday event.
+// A customer status set by "ilgilenmiyor" is kept, because the earlier status is not known; the caller says so.
+export async function reopenCard(headers: Headers, id: string) {
+  const actor = await requirePermission(headers, "crm.edit");
+  const [c] = await db.select().from(deckCard).where(eq(deckCard.id, id));
+  if (!c) throw new UserError("Kart bulunamadı.");
+  if (c.status === "bekliyor") throw new UserError("Bu kart zaten açık.");
+  const today = istanbulDate(new Date());
+  if (!c.decidedAt || istanbulDate(c.decidedAt) !== today) throw new UserError("Yalnızca bugün kapatılan kart geri alınır.");
+  const since = c.decidedAt;
+  const kept: string[] = [];
+  await db.transaction(async (tx) => {
+    await tx.update(deckCard).set({ status: "bekliyor", skipReason: null, callOutcome: null, decidedAt: null, decidedBy: null }).where(eq(deckCard.id, c.id));
+    // If the deck dealt the same thing again after the press, that copy goes; the original keeps its place.
+    await tx.delete(deckCard).where(and(eq(deckCard.kind, c.kind), eq(deckCard.refId, c.refId), eq(deckCard.status, "bekliyor"), ne(deckCard.id, c.id), gte(deckCard.createdAt, since)));
+    if (c.kind === "talep") await tx.update(quoteRequest).set({ status: "yeni", statusBy: actor.userId, statusAt: new Date() }).where(and(eq(quoteRequest.id, c.refId), eq(quoteRequest.status, "yanitlandi"), gte(quoteRequest.statusAt, since)));
+    if (c.kind === "teklif" && c.status === "gonderildi") await tx.update(quote).set({ sentOn: null, updatedAt: new Date() }).where(and(eq(quote.id, c.refId), eq(quote.sentOn, today)));
+    if (c.kind === "teklif" && c.skipReason?.startsWith("sonuc:")) await tx.update(quote).set({ outcome: null, updatedAt: new Date() }).where(eq(quote.id, c.refId));
+    if (c.customerId)
+      await tx.delete(customerNote).where(and(eq(customerNote.customerId, c.customerId), gte(customerNote.createdAt, since), or(like(customerNote.body, "E-posta gönderildi%"), like(customerNote.body, "Arandı (%"), like(customerNote.body, "Teklif sonucu:%"))));
+    if (c.kind === "aday" && c.status === "arandi") await tx.delete(leadEvent).where(and(eq(leadEvent.leadId, c.refId), gte(leadEvent.createdAt, since), like(leadEvent.text, "Desteden arandı:%")));
+  });
+  if (c.callOutcome === "ilgilenmiyor" && c.customerId) kept.push("Müşterinin durumu 'ilgilenmiyor' olarak kaldı; Müşteriler'den düzeltebilirsin.");
+  return kept;
 }
 
 const quoteOutcomeInput = z.object({ id: z.uuid(), outcome: z.enum(["siparis", "olmadi"], { error: "Sonuç seçin." }) });
