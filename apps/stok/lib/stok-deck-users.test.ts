@@ -64,5 +64,6 @@ describe("Kimler kullandı", { skip: skipWithoutDatabase }, () => {
     const f = await users.productUsers(owner.headers, p.id);
     assert.equal(f.finance, true);
     assert.equal(f.rows[0].amountTl, 2500); // the invoice lines, KDV hariç
+    assert.equal(f.rows[2].amountTl, null); // a hand-made exit with no price on record: no amount, not 0 TL
   });
 });

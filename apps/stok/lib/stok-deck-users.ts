@@ -42,10 +42,11 @@ export async function productUsers(headers: Headers, productId: string, { now = 
     const key = `${kind}:${name}`;
     const units = Math.abs(Number(m.quantity));
     const amount = values?.[m.id]?.total ?? null;
-    const g = groups.get(key) ?? { name, kind, units: 0, times: 0, lastOn: istanbulDate(m.createdAt), amountTl: values ? 0 : null };
+    const g = groups.get(key) ?? { name, kind, units: 0, times: 0, lastOn: istanbulDate(m.createdAt), amountTl: null };
     g.units += units;
     g.times += 1;
-    if (amount !== null && g.amountTl !== null) g.amountTl += amount;
+    // No price on record (or no Finans) leaves the amount out rather than showing 0 TL.
+    if (amount !== null) g.amountTl = (g.amountTl ?? 0) + amount;
     groups.set(key, g);
   }
   const rows = [...groups.values()].sort((a, b) => b.units - a.units);
