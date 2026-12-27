@@ -36,6 +36,7 @@ import {
   transferCandidates,
   transferText,
   weeklyStockSentences,
+  withProductInfo,
   type Decision,
   type LessonData,
   type RadarFinding,
@@ -392,9 +393,11 @@ export async function buildStockDeck(today: string, { radar = false, client = an
     chosen.push(c);
   }
   if (!chosen.length) return note;
+  // Dealt a millisecond apart, so the fixed order survives a later update to one card (equal times would tie).
+  const dealtAt = Date.now();
   const rows = await db
     .insert(stockDeckCard)
-    .values(chosen.map((c) => ({ ...c, forDay: today })))
+    .values(chosen.map((c, i) => ({ ...c, forDay: today, createdAt: new Date(dealtAt + i) })))
     .onConflictDoNothing()
     .returning({ id: stockDeckCard.id });
   // A reminder that was dealt again is spent.
@@ -432,6 +435,7 @@ export async function getStockDeck(headers: Headers, { now = new Date() } = {}) 
     canTransferFrom: places.filter((l) => can(actor, "stock.transfer", l.id)).map((l) => l.id),
     canLowerPrice: can(actor, "finance.edit"),
     canFindFirms: opportunitiesEnabled() && can(actor, "crm.view"),
+    canManageProducts: can(actor, "products.manage"),
     open,
     doneToday,
     total: open.length + doneToday.length,
@@ -596,6 +600,20 @@ export async function markRead(headers: Headers, id: string) {
   const c = await openCard(id);
   if (c.kind !== "ders") throw new UserError("Bu kart bir ders kartı değil.");
   await close(c.id, "okudum", actor.userId);
+}
+
+// Ürünü düzenle from a card: the card's rows and checks read the product again, so a supplier or a Kritik seviye typed
+// in the sheet shows on the card at once, without waiting for tomorrow's deal.
+export async function refreshCardProduct(headers: Headers, id: string) {
+  await requirePermission(headers, "products.view");
+  const c = await openCard(id);
+  if (!c.productId) throw new UserError("Bu kartın ürünü yok.");
+  const [p] = await db.select({ supplier: product.supplier, minLevel: product.minLevel }).from(product).where(eq(product.id, c.productId));
+  if (!p) throw new UserError("Ürün bulunamadı.");
+  await db
+    .update(stockDeckCard)
+    .set(withProductInfo(c, { supplier: p.supplier, minLevel: p.minLevel === null ? null : Number(p.minLevel) }))
+    .where(eq(stockDeckCard.id, c.id));
 }
 
 // Sonra: closed for today, dealt again tomorrow if still true.

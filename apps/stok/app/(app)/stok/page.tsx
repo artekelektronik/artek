@@ -12,6 +12,7 @@ import { WeekStockOuts } from "@/components/week-stock-outs";
 import { getDashboard } from "@/lib/dashboard";
 import { loadActor } from "@/lib/guard";
 import { displayQuantity, formatDateTime } from "@/lib/labels";
+import { listLokasyon } from "@/lib/lokasyon";
 import { lokasyonFor } from "@/lib/pickers";
 import { listCategories } from "@/lib/products";
 import { getStockDeck } from "@/lib/stok-deck";
@@ -42,12 +43,13 @@ export default async function StockDeckPage() {
   await connection();
   const requestHeaders = await headers();
   const actor = await loadActor(requestHeaders);
-  const [d, dash, countPlaces, categories, week] = await Promise.all([
+  const [d, dash, countPlaces, categories, week, places] = await Promise.all([
     getStockDeck(requestHeaders),
     getDashboard(requestHeaders),
     lokasyonFor(actor, "count.perform"),
     listCategories(requestHeaders),
     getWeekStockOuts(requestHeaders),
+    listLokasyon(),
   ]);
   const firstName = actor.name.split(" ")[0];
   const hour = Number(new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", hour12: false, timeZone: "Europe/Istanbul" }));
@@ -86,7 +88,13 @@ export default async function StockDeckPage() {
       <OpeningAlert lokasyon={dash.lokasyon} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-        <StockDeckBoard cards={d.open} doneCount={d.doneToday.length} minutesLeft={d.minutesLeft} abilities={{ canEdit: d.canEdit, canTransferFrom: d.canTransferFrom, canLowerPrice: d.canLowerPrice, canFindFirms: d.canFindFirms, finance: d.finance }} />
+        <StockDeckBoard
+          cards={d.open}
+          doneCount={d.doneToday.length}
+          minutesLeft={d.minutesLeft}
+          abilities={{ canEdit: d.canEdit, canTransferFrom: d.canTransferFrom, canLowerPrice: d.canLowerPrice, canFindFirms: d.canFindFirms, canManageProducts: d.canManageProducts, finance: d.finance }}
+          pickers={{ lokasyon: places.map((l) => ({ id: l.id, name: l.name })), categories }}
+        />
 
         <div className="flex flex-col gap-4">
           <Side title="Bugün bitenler" note={d.doneToday.length ? `${d.doneToday.length} · yanlışsa Geri al` : "0"}>

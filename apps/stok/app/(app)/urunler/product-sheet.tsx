@@ -7,12 +7,17 @@ import { createProductAction, getProductForEditAction, updateProductAction } fro
 import { emptyProduct, ProductForm, type ProductFormValues } from "./product-form";
 import type { ProductDraft } from "@/db/schema";
 
+export type ProductFocus = "supplier" | "minLevel";
+
+// Without a trigger, pass open/onOpenChange; `focus` puts the cursor on that field once the product is loaded.
 type Props = {
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   lokasyon: { id: string; name: string }[];
   categories: string[];
   readOnly?: boolean;
-} & ({ mode: "new"; draft?: ProductDraft | null } | { mode: "edit"; id: string; name: string; product?: ProductFormValues });
+} & ({ mode: "new"; draft?: ProductDraft | null } | { mode: "edit"; id: string; name: string; product?: ProductFormValues; focus?: ProductFocus });
 
 export function ProductSheet(props: Props) {
   return props.mode === "new" ? (
@@ -21,14 +26,14 @@ export function ProductSheet(props: Props) {
       <ProductForm action={createProductAction} product={props.draft ? { ...emptyProduct, ...props.draft } : undefined} lokasyon={props.lokasyon} categories={props.categories} submitLabel="Ürünü oluştur" />
     </FormSheet>
   ) : (
-    <FormSheet trigger={props.trigger} title={props.name} description={props.readOnly ? "Ürün bilgileri" : "Kaydedince liste güncellenir."}>
+    <FormSheet trigger={props.trigger} open={props.open} onOpenChange={props.onOpenChange} title={props.name} description={props.readOnly ? "Ürün bilgileri" : "Kaydedince liste güncellenir."}>
       <EditBody {...props} />
     </FormSheet>
   );
 }
 
 // Omit `product` to load it when the sheet opens.
-function EditBody({ id, product: given, lokasyon, categories, readOnly }: Extract<Props, { mode: "edit" }>) {
+function EditBody({ id, product: given, lokasyon, categories, readOnly, focus }: Extract<Props, { mode: "edit" }>) {
   const [product, setProduct] = useState<ProductFormValues | null | undefined>(given);
 
   useEffect(() => {
@@ -49,6 +54,7 @@ function EditBody({ id, product: given, lokasyon, categories, readOnly }: Extrac
       lokasyon={lokasyon}
       categories={categories}
       readOnly={readOnly}
+      focus={focus}
       submitLabel="Kaydet"
     />
   );

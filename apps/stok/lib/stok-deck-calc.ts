@@ -167,6 +167,40 @@ export type CardText = { title: string; why: string; lesson: string; checks: Dec
 
 const tick = (label: string): DeckCheck => ({ label, ok: true });
 const warn = (label: string): DeckCheck => ({ label, ok: false });
+export const supplierWarning = "Üründe tedarikçi yazılı değil; listeye tedarikçisiz girer";
+
+// ---- The "⋯" menu on a card ----
+
+export const cardMenuItems = ["duzenle", "hareketler", "kimler", "urun", "firma_bul"] as const;
+export type CardMenuItem = (typeof cardMenuItems)[number];
+export const cardMenuLabels: Record<CardMenuItem, string> = { duzenle: "Ürünü düzenle", hareketler: "Son hareketler", kimler: "Kimler kullandı", urun: "Ürün kartı", firma_bul: "Uygun firmaları bul" };
+
+// What a card's "⋯" offers: the product's own pages and the sheet that fixes what the card says is missing. Five at most,
+// only what means something for that kind; a card without a product (the lesson, a general radar finding) has no menu.
+export function cardMenuFor(kind: StockDeckKind, hasProduct: boolean, abilities: { canManageProducts: boolean; canFindFirms: boolean }): CardMenuItem[] {
+  if (!hasProduct) return [];
+  const edit: CardMenuItem[] = abilities.canManageProducts ? ["duzenle"] : [];
+  switch (kind) {
+    case "alim":
+      return [...edit, "hareketler", "kimler", "urun"];
+    case "transfer":
+      return ["hareketler", "kimler", "urun"];
+    case "olu_stok":
+      return [...(abilities.canFindFirms ? (["firma_bul"] as CardMenuItem[]) : []), ...edit, "hareketler", "kimler", "urun"];
+    case "radar":
+      return ["hareketler", "urun"];
+    case "ders":
+      return [];
+  }
+}
+
+// After Ürünü düzenle: the card's rows read the product again, and the supplier check turns green when one was typed.
+export function withProductInfo(card: { kind: StockDeckKind; details: StockDeckDetails; checks: DeckCheck[] }, product: { supplier: string | null; minLevel: number | null }) {
+  const details: StockDeckDetails = { ...card.details, supplier: product.supplier, minLevel: product.minLevel };
+  const checks = card.checks.filter((k) => k.label !== supplierWarning);
+  if (card.kind === "alim" && !product.supplier) checks.push(warn(supplierWarning));
+  return { details, checks };
+}
 
 export function alimText(c: RunoutCandidate, extra: { vitrinStock: number; depoStock: number; priceAgeDays: number | null; dealtRecently: boolean }): CardText {
   const p = c.product;
@@ -185,7 +219,7 @@ export function alimText(c: RunoutCandidate, extra: { vitrinStock: number; depoS
   checks.push(p.openCount ? warn("Açık sayım var, sayı değişebilir") : tick("Açık sayım yok, sayı güvenilir"));
   checks.push(extra.dealtRecently ? warn(`Bu ürün için son ${redealDays} günde kart çıkmıştı`) : tick(`Bu ürün için son ${redealDays} günde kart çıkmadı`));
   if (extra.priceAgeDays !== null && extra.priceAgeDays > 120) checks.push(warn(`Alış fiyatı ${Math.round(extra.priceAgeDays / 30)} aydır güncellenmedi`));
-  if (!p.supplier) checks.push(warn("Üründe tedarikçi yazılı değil; listeye tedarikçisiz girer"));
+  if (!p.supplier) checks.push(warn(supplierWarning));
   return {
     title,
     why,
