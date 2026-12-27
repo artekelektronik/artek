@@ -72,6 +72,7 @@ export function ProductForm({
   lokasyon,
   categories,
   readOnly = false,
+  focus,
   submitLabel,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
@@ -79,6 +80,7 @@ export function ProductForm({
   lokasyon: { id: string; name: string }[];
   categories: string[];
   readOnly?: boolean;
+  focus?: "supplier" | "minLevel"; // the field the cursor starts in
   submitLabel: string;
 }) {
   const closeSheet = useCloseSheet();
@@ -118,6 +120,7 @@ export function ProductForm({
             name="minLevel"
             defaultValue={product.minLevel ? displayQuantity(formatQuantity(product.minLevel)) : ""}
             inputMode="decimal"
+            autoFocus={focus === "minLevel"}
             className={input}
           />
         </Field>
@@ -154,7 +157,7 @@ export function ProductForm({
           <Input name="manufacturerCode" defaultValue={product.manufacturerCode ?? ""} className={input} />
         </Field>
         <Field label="Tedarikçi">
-          <Input name="supplier" defaultValue={product.supplier ?? ""} className={input} />
+          <Input name="supplier" defaultValue={product.supplier ?? ""} className={input} autoFocus={focus === "supplier"} />
         </Field>
         <Field label="Tedarikçi ülkesi">
           <Input name="supplierCountry" defaultValue={product.supplierCountry ?? ""} className={input} />

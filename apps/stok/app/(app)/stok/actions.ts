@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
-import { addToPurchaseList, approveTransfer, closeRadar, findFirms, laterStockCard, lowerDeadPrice, markOrdered, markRead, removeFromPurchaseList, reopenStockCard, skipStockCard } from "@/lib/stok-deck";
+import { addToPurchaseList, approveTransfer, closeRadar, findFirms, laterStockCard, lowerDeadPrice, markOrdered, markRead, refreshCardProduct, removeFromPurchaseList, reopenStockCard, skipStockCard } from "@/lib/stok-deck";
+import { productUsers } from "@/lib/stok-deck-users";
 import type { SkipReason } from "@/lib/stok-deck-calc";
 
 function done(state: ActionState) {
@@ -57,6 +58,16 @@ export async function reopenStockCardAction(id: string): Promise<ActionState> {
     kept = await reopenStockCard(await headers(), id);
   });
   return done(state.saved ? { ...state, message: ["Kart geri geldi.", ...kept].join(" ") } : state);
+}
+
+// After Ürünü düzenle on a card: the card reads the product again.
+export async function refreshCardAction(id: string): Promise<ActionState> {
+  return done(await runAction(async () => refreshCardProduct(await headers(), id)));
+}
+
+// Kimler kullandı: read when the sheet opens.
+export async function productUsersAction(productId: string) {
+  return productUsers(await headers(), productId);
 }
 
 export async function markOrderedAction(id: string): Promise<ActionState> {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
   alimText,
+  cardMenuFor,
   dailyRate,
   daysLeft,
   deadCandidates,
@@ -10,9 +11,11 @@ import {
   orderStockDeck,
   radarTopicFor,
   runoutCandidates,
+  supplierWarning,
   suggestedQuantity,
   transferCandidates,
   weeklyStockSentences,
+  withProductInfo,
   type DeadRow,
   type ProductRow,
   type VitrinRow,
@@ -187,5 +190,29 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     assert.equal(s[3], "Radar 5 bulgu getirdi; 1 alım kararı ertelendi.");
     assert.equal(s.at(-1), "Öneri: ETD49 ferrit nüve 11 güne bitiyor; alımını bugün onayla.");
     assert.equal(weeklyStockSentences(week, previous, { name: "EE 12.5", daysLeft: 0 }).at(-1), "Öneri: EE 12.5 bugün bitiyor; alımını bugün onayla.");
+  });
+
+  test("the ⋯ menu offers each kind only what means something, five items at most", () => {
+    const all = { canManageProducts: true, canFindFirms: true };
+    assert.deepEqual(cardMenuFor("alim", true, all), ["duzenle", "hareketler", "kimler", "urun"]);
+    assert.deepEqual(cardMenuFor("alim", true, { ...all, canManageProducts: false }), ["hareketler", "kimler", "urun"]);
+    assert.deepEqual(cardMenuFor("transfer", true, all), ["hareketler", "kimler", "urun"]);
+    assert.deepEqual(cardMenuFor("olu_stok", true, all), ["firma_bul", "duzenle", "hareketler", "kimler", "urun"]);
+    assert.deepEqual(cardMenuFor("olu_stok", true, { canManageProducts: false, canFindFirms: false }), ["hareketler", "kimler", "urun"]);
+    assert.deepEqual(cardMenuFor("radar", true, all), ["hareketler", "urun"]);
+    assert.deepEqual(cardMenuFor("radar", false, all), []);
+    assert.deepEqual(cardMenuFor("ders", false, all), []);
+  });
+
+  test("after Ürünü düzenle the card's rows read the product again and the supplier check turns green", () => {
+    const card = { kind: "alim" as const, details: { unit: "adet", suggested: 380, supplier: null, minLevel: null }, checks: [{ label: "Yolda transfer yok", ok: true }, { label: supplierWarning, ok: false }] };
+    const fixed = withProductInfo(card, { supplier: "Örnek Ferrit", minLevel: 200 });
+    assert.equal(fixed.details.supplier, "Örnek Ferrit");
+    assert.equal(fixed.details.minLevel, 200);
+    assert.equal(fixed.details.suggested, 380);
+    assert.deepEqual(fixed.checks, [{ label: "Yolda transfer yok", ok: true }]);
+    // Saved without a supplier: the warning stays, once.
+    const still = withProductInfo(card, { supplier: null, minLevel: 200 });
+    assert.deepEqual(still.checks, [{ label: "Yolda transfer yok", ok: true }, { label: supplierWarning, ok: false }]);
   });
 });

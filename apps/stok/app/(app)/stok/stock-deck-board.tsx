@@ -10,10 +10,12 @@ import { Input } from "@artek/ui/components/input";
 import { cn } from "@artek/ui/lib/utils";
 import { toastResult } from "@/components/form-status";
 import type { StockDeckCardRow } from "@/lib/stok-deck";
-import { confidenceLabels, dayText, num, priceText, radarTopicLabels, skipReasons, stockDeckKindLabels, type SkipReason, type StockDeckKind } from "@/lib/stok-deck-calc";
+import { cardMenuFor, confidenceLabels, dayText, num, priceText, radarTopicLabels, skipReasons, stockDeckKindLabels, type SkipReason, type StockDeckKind } from "@/lib/stok-deck-calc";
 import { addToListAction, approveTransferAction, closeRadarAction, findFirmsAction, laterStockCardAction, lowerPriceAction, markReadAction, reopenStockCardAction, skipStockCardAction } from "./actions";
+import { CardMenu, type Editing } from "./card-menu";
 
-export type Abilities = { canEdit: boolean; canTransferFrom: string[]; canLowerPrice: boolean; canFindFirms: boolean; finance: boolean };
+export type Abilities = { canEdit: boolean; canTransferFrom: string[]; canLowerPrice: boolean; canFindFirms: boolean; canManageProducts: boolean; finance: boolean };
+export type Pickers = { lokasyon: { id: string; name: string }[]; categories: string[] };
 
 const kindIcon: Record<StockDeckKind, typeof ListPlus> = { alim: ListPlus, transfer: ArrowLeftRight, olu_stok: TrendingDown, radar: Radar, ders: BookOpen };
 const kindTone: Record<StockDeckKind, string> = {
@@ -25,7 +27,7 @@ const kindTone: Record<StockDeckKind, string> = {
 };
 
 // One card at a time with the rest stacked behind it; progress, dots and minutes above; what comes next below.
-export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities }: { cards: StockDeckCardRow[]; doneCount: number; minutesLeft: number; abilities: Abilities }) {
+export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities, pickers }: { cards: StockDeckCardRow[]; doneCount: number; minutesLeft: number; abilities: Abilities; pickers: Pickers }) {
   const router = useRouter();
   const [closed, setClosed] = useState<string[]>([]); // closed here, until the page re-reads
   const [seen, setSeen] = useState(cards);
@@ -79,7 +81,7 @@ export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities }: { c
         <div className="relative mt-4">
           {shown.length > 2 && <div className="bg-card/60 absolute inset-x-7 -top-4 h-full rounded-2xl border" />}
           {shown.length > 1 && <div className="bg-card/80 absolute inset-x-3.5 -top-2 h-full rounded-2xl border" />}
-          <Card key={current.id} card={current} index={done + 1} abilities={abilities} onClosed={onClosed} />
+          <Card key={current.id} card={current} index={done + 1} abilities={abilities} pickers={pickers} onClosed={onClosed} />
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed p-8 text-center">
@@ -114,9 +116,20 @@ export function StockDeckBoard({ cards, doneCount, minutesLeft, abilities }: { c
 
 type Asking = "atla" | null;
 
-function Card({ card, index, abilities, onClosed }: { card: StockDeckCardRow; index: number; abilities: Abilities; onClosed: (id: string, saved: string) => void }) {
+function Card({ card, index, abilities, pickers, onClosed }: { card: StockDeckCardRow; index: number; abilities: Abilities; pickers: Pickers; onClosed: (id: string, saved: string) => void }) {
   const router = useRouter();
   const d = card.details;
+  const [editing, setEditing] = useState<Editing>(null);
+  const menu = cardMenuFor(card.kind, !!card.productId, abilities);
+  // "yazılı değil" on a row opens Ürünü düzenle on that field, for someone who may edit products.
+  const missing = (text: string, field: Editing) =>
+    menu.includes("duzenle") ? (
+      <button type="button" onClick={() => setEditing(field)} className="text-amber-600 underline decoration-dotted underline-offset-4 hover:text-amber-700 dark:text-amber-400">
+        {text}
+      </button>
+    ) : (
+      text
+    );
   const [quantity, setQuantity] = useState(d.suggested !== undefined ? String(d.suggested).replace(".", ",") : "");
   const [price, setPrice] = useState(d.suggestedPriceC ? priceText(d.suggestedPriceC) : "");
   const [asking, setAsking] = useState<Asking>(null);
@@ -146,9 +159,12 @@ function Card({ card, index, abilities, onClosed }: { card: StockDeckCardRow; in
           </span>
         </span>
         {card.productId && (
-          <Link href={`/urunler/${card.productId}`} className="underline-offset-4 hover:underline">
-            ürün kartı
-          </Link>
+          <span className="flex items-center gap-1">
+            <Link href={`/urunler/${card.productId}`} className="underline-offset-4 hover:underline">
+              ürün kartı
+            </Link>
+            <CardMenu cardId={card.id} productId={card.productId} items={menu} editing={editing} onEditing={setEditing} lokasyon={pickers.lokasyon} categories={pickers.categories} />
+          </span>
         )}
       </div>
       <h2 className="text-xl font-semibold tracking-tight">{card.title}</h2>
@@ -159,9 +175,9 @@ function Card({ card, index, abilities, onClosed }: { card: StockDeckCardRow; in
           note="Alım listesine eklenecek satır · siparişi sen verirsin"
           rows={[
             ["Önerilen miktar", <QuantityField key="q" value={quantity} onChange={setQuantity} unit={unit} disabled={!abilities.canEdit || pending} />],
-            ["Tedarikçi (üründe kayıtlı)", d.supplier ?? "yazılı değil"],
+            ["Tedarikçi (üründe kayıtlı)", d.supplier ?? missing("yazılı değil", "supplier")],
             ["Son alım", d.lastPurchase ? `${dayText(d.lastPurchase.on)} · ${num(d.lastPurchase.quantity)} ${unit}` : "kayıt yok"],
-            ["Kritik seviye", d.minLevel !== null && d.minLevel !== undefined ? `${num(d.minLevel)} ${unit}` : "girilmemiş"],
+            ["Kritik seviye", d.minLevel !== null && d.minLevel !== undefined ? `${num(d.minLevel)} ${unit}` : missing("girilmemiş", "minLevel")],
           ]}
         />
       )}
