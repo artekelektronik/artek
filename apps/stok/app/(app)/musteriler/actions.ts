@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
 import { importContactsFile } from "@/lib/contact-import";
 import { addCustomer, addCustomerNote, customerHistory, updateCustomer } from "@/lib/crm";
+import { addToDeck, answerGap } from "@/lib/customer-memory";
+import type { GapKey } from "@/lib/customer-memory-calc";
 import { addLead } from "@/lib/leads";
 import { applyNoteProposal, rejectNoteProposal } from "@/lib/customer-changes";
 import { addLink, removeLink } from "@/lib/firm-links";
@@ -116,4 +118,22 @@ export async function addCustomerAction(_previous: unknown, formData: FormData):
   });
   revalidatePath(asLead ? "/musteriler/adaylar" : "/musteriler");
   return { ...state, id, as: asLead ? "aday" : "musteri" };
+}
+
+// Hafıza: one answer fills one gap; an empty value is "Bilmiyorum" and rests the firm a month.
+export async function answerGapAction(customerId: string, gap: GapKey, value: string): Promise<ActionState> {
+  const state = await runAction(async () => answerGap(await headers(), { customerId, gap, value }));
+  revalidatePath("/musteriler");
+  return state;
+}
+
+// "Desteye ekle": a Geri kazan card for each firm in today's deck; nothing is sent from here.
+export async function addToDeckAction(customerIds: string[]): Promise<ActionState> {
+  let dealt = 0;
+  const state = await runAction(async () => {
+    dealt = await addToDeck(await headers(), customerIds);
+  });
+  revalidatePath("/musteriler");
+  revalidatePath("/satis");
+  return state.saved ? { ...state, message: dealt ? `${dealt} kart desteye eklendi. Metni Satış · Genel bakış'ta görüp gönderirsin.` : "Bu kart bugün zaten dağıtılmış." } : state;
 }

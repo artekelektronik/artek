@@ -1,0 +1,13 @@
+# Müşteriler is a memory in five states, not a priority table
+
+Müşteriler listed every firm in a table with a computed Öncelik (Geri kazan, Tekrar getir, Büyüt, Takipte tut, Sonra), filters and a side panel. It answered "who bought how much", not "what do we know about this firm and what has changed". The owner could not tell from it which firms were cooling, and what the company knows about a customer lived in two people's heads and in e-mail.
+
+From now on every unarchived firm is in one of five states, computed from invoices, follow-ups and the Deste each time the page loads: **Düzenli alıyor** (three or more order days; the average gap between them is the firm's rhythm), **Soğuyor** (a regular firm idle for more than 1,5 × its rhythm), **Bir-iki kez aldı** (one or two order days: no rhythm, so never "soğuyor"; after six months it gets one "işine yaradı mı" card), **Tekrar aranmalı** (a follow-up date reached, or an open card in the Deste), **Henüz almadı** (no invoice). A state is derived, never set by hand; the person writes notes, follow-up dates and answers. The rule is deliberately relative: a firm that buys once a year is not cooling after two hundred days.
+
+Each firm is shown as a story of two or three sentences from our own records, with its gaps: Muhatap (`contact_name`), Ne üretiyor (`about`), Son konuşma (the newest note or sent/called card) and, for a cooling firm, Neden bıraktı (`left_reason`). The page asks one question a day about one firm (cooling firms first, then the biggest buyers; "Bilmiyorum" rests the firm for a month, `gap_asked_on`), and on Friday the daily cron mails the open gaps of the ten firms that matter most to the admins with the Müşteri paneli. A firm whose first three gaps are filled is one we "know"; that count is the page's progress.
+
+The only action that reaches a customer is "Desteye ekle", which deals a Geri kazan card into today's Deste past its daily limit; the text is read and sent there (ADR-0012). "Bugün için tek öneri" groups cooling firms that bought the same product. Results are real: the firms that bought again this month after cooling, and first invoices this month.
+
+## Consequences
+
+The table, its filters and the customer panel stay as the "Liste" view, so nothing already recorded is lost. `customer` gains `contact_name`, `left_reason` and `gap_asked_on`. The Öncelik rules in `finance-calc` still drive the Deste's Geri kazan cards and the Liste; the five states are a separate, pure calculation (`customer-memory-calc`) so the thresholds can change after a few weeks of real use without touching the Deste.

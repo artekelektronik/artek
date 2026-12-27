@@ -481,6 +481,10 @@ export const customer = pgTable("customer", {
   followUpChannel: followUpChannel("follow_up_channel").notNull().default("telefon"),
   // Asked not to get emails ("istemiyorum"); the assistant never drafts one for them again.
   emailOptOutAt: timestamp("email_opt_out_at", { withTimezone: true }),
+  // Hafıza: what the Müşteriler page asks for, one small question a day (ADR-0013).
+  contactName: text("contact_name"), // the person we talk to at the firm
+  leftReason: text("left_reason"), // why a firm stopped buying, from leftReasons or in their words
+  gapAskedOn: date("gap_asked_on", { mode: "string" }), // last day the page asked about this firm; "Bilmiyorum" rests it a month
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     archivedAt: timestamp("archived_at", { withTimezone: true }), // archived: out of lists and totals, kept and restorable
     archivedBy: text("archived_by").references(() => user.id),

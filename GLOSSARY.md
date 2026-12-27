@@ -159,3 +159,10 @@ _Avoid_: Huni, aşama, skor, pipeline
 **Finans destesi** (Finance deck):
 The money cards on Finans · Genel bakış, dealt by the server in a fixed order: ay kapanışı (last month in sentences and a proposed goal for the new one), ayın gidişatı (the month runs under its pace), vadesi geçen tahsilat (a confirmed sale unpaid thirty days on, with a ready reminder), kur zıpladı (USD or EUR moved since the prices were last touched and TL prices fell under cost), büyük fatura. Four a day at most, each closed with one press; Ödendi writes the Tahsilat, Hedefi kaydet writes the Hedef, Gönder opens the mail app. Above the deck one sentence says where the month stands against its Ciro goal in working days. Sales cards stay in the Deste; the Finans destesi only says what waits there. See ADR-0014.
 _Avoid_: Nakit akışı (there is no bank balance in the app), skor, dashboard
+
+**Hal** (Customer state):
+Which of five states a firm is in on Müşteriler, computed from invoices, follow-ups and the Deste on every load and never set by hand: Düzenli alıyor, Soğuyor, Bir-iki kez aldı, Tekrar aranmalı, Henüz almadı. "Soğuyor" is relative: a regular firm idle for more than 1,5 × its own rhythm (the average gap between its order days). See ADR-0013.
+_Avoid_: Etiket, aşama, segment
+
+**Hafıza boşluğu** (Memory gap):
+Something Müşteriler does not know about a firm yet: Muhatap, Ne üretiyor, Son konuşma, and for a cooling firm Neden bıraktı. The page asks one a day; "Bilmiyorum" rests the firm a month; the open ones go by e-mail on Friday. A firm with the first three filled is one we "know". See ADR-0013.
