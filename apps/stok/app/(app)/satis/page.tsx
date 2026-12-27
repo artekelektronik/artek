@@ -12,6 +12,7 @@ import { getDeck } from "@/lib/sales-deck";
 import { callOutcomes, deckKindLabels, ofThem, skipReasons, type CallOutcome, type SkipReason } from "@/lib/sales-deck-calc";
 import { DeckBoard } from "./deck-board";
 import { KarakoyForm } from "./karakoy-form";
+import { UndoButton } from "./undo-button";
 
 export const metadata = { title: "Satış | Artek" };
 
@@ -63,7 +64,7 @@ export default async function SalesDeckPage({ searchParams }: { searchParams: Pr
         <DeckBoard cards={d.open} doneCount={d.doneToday.length} minutesLeft={d.minutesLeft} canEdit={d.canEdit} initialFilter={deste === "telefon" || deste === "yazi" ? deste : "hepsi"} />
 
         <div className="flex flex-col gap-4">
-          <Side title="Bugün bitenler" note={String(d.doneToday.length)}>
+          <Side title="Bugün bitenler" note={d.doneToday.length ? `${d.doneToday.length} · yanlışsa Geri al` : "0"}>
             {d.doneToday.length === 0 ? (
               <p className="text-muted-foreground text-sm">Henüz yok.</p>
             ) : (
@@ -73,8 +74,9 @@ export default async function SalesDeckPage({ searchParams }: { searchParams: Pr
                     <span className="min-w-0 truncate">
                       <span className="text-green-600 dark:text-green-400">✓</span> {c.name} <span className="text-muted-foreground">· {deckKindLabels[c.kind].toLocaleLowerCase("tr")}</span>
                     </span>
-                    <span className="text-muted-foreground shrink-0 text-xs">
+                    <span className="text-muted-foreground flex shrink-0 items-center gap-2 text-xs">
                       {doneText(c)}, {timeText(c.decidedAt!)}
+                      {d.canEdit && <UndoButton id={c.id} />}
                     </span>
                   </li>
                 ))}

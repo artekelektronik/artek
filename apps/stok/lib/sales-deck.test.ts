@@ -102,6 +102,51 @@ describe("Satış destesi", { skip: skipWithoutDatabase }, () => {
     assert.equal((await deck.buildDeck(addDays(today, 2), null)).dealt, 0);
   });
 
+  test("Geri al: a card closed by Atla or Sonra is open again today, in its old place; Gönder's request mark is undone", async () => {
+    await someoneBoughtToday();
+    const [r] = await db.insert(schema.quoteRequest).values({ name: "Deneme Güç", contact: "deneme@guc.example", message: "ETD49 500 adet" }).returning();
+    const c = await firm("GERİ AL SANAYİ", "1000000006");
+    for (const d of [-400, -300, -200]) await sale(c.id, addDays(today, d), "T-1", "10", "5000");
+    await deck.buildDeck(today, null);
+    let view = await deck.getDeck(owner.headers, { cached: false });
+    const talep = view.open.find((k) => k.kind === "talep")!;
+    const geri = view.open.find((k) => k.kind === "geri_kazan")!;
+    const order = view.open.map((k) => k.id);
+
+    // Atla by mistake, then Geri al: back at the top, nothing dealt for tomorrow.
+    await deck.skipCard(owner.headers, { id: talep.id, reason: "ilgisiz" });
+    await deck.reopenCard(owner.headers, talep.id);
+    view = await deck.getDeck(owner.headers, { cached: false });
+    assert.deepEqual(view.open.map((k) => k.id), order);
+    assert.equal(view.doneToday.length, 0);
+    assert.equal(view.open[0].skipReason, null);
+
+    // Sonra on a card carried over from yesterday waits until tomorrow; Geri al brings it back today, once.
+    await db.update(schema.deckCard).set({ forDay: addDays(today, -1) }).where(eq(schema.deckCard.id, geri.id));
+    await deck.laterCard(owner.headers, geri.id);
+    assert.equal((await deck.buildDeck(today, null)).dealt, 0);
+    await deck.reopenCard(owner.headers, geri.id);
+    view = await deck.getDeck(owner.headers, { cached: false });
+    assert.deepEqual(view.open.map((k) => k.id), order);
+    assert.equal((await deck.buildDeck(addDays(today, 1), null)).dealt, 0);
+
+    // Gönder, then Geri al: the request is "yeni" again and the note it wrote is gone.
+    await deck.sendCard(owner.headers, { id: talep.id, subject: "Cevap", body: "Merhaba" });
+    assert.equal((await db.select().from(schema.quoteRequest).where(eq(schema.quoteRequest.id, r.id)))[0].status, "yanitlandi");
+    await deck.reopenCard(owner.headers, talep.id);
+    assert.equal((await db.select().from(schema.quoteRequest).where(eq(schema.quoteRequest.id, r.id)))[0].status, "yeni");
+    await assert.rejects(deck.reopenCard(owner.headers, talep.id), /zaten açık/);
+
+    // Aradım → ilgilenmiyor, then Geri al: note and outcome gone, the status stays and is said.
+    await deck.calledCard(owner.headers, { id: geri.id, outcome: "ilgilenmiyor" });
+    const kept = await deck.reopenCard(owner.headers, geri.id);
+    assert.match(kept[0], /ilgilenmiyor/);
+    assert.deepEqual(await db.select().from(schema.customerNote).where(eq(schema.customerNote.customerId, c.id)), []);
+    const [k] = await db.select().from(schema.deckCard).where(eq(schema.deckCard.id, geri.id));
+    assert.equal(k.status, "bekliyor");
+    assert.equal(k.callOutcome, null);
+  });
+
   // Geri kazan counts idle days from the newest invoice, so a sale today makes the old regulars lapsed.
   async function someoneBoughtToday() {
     const other = await firm("BUGÜN ALAN A.Ş.", "1000000099");

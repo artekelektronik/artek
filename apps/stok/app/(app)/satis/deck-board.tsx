@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition } from "react";
+import { toast } from "sonner";
 import { AlertTriangle, Check, Mail, Phone } from "lucide-react";
 import { Button } from "@artek/ui/components/button";
 import { Input } from "@artek/ui/components/input";
@@ -11,7 +12,7 @@ import { cn } from "@artek/ui/lib/utils";
 import { toastResult } from "@/components/form-status";
 import type { DeckCardRow } from "@/lib/sales-deck";
 import { callOutcomes, deckKindLabels, mailtoHref, quoteOutcomeLabels, skipReasons, type CallOutcome, type DeckOwner, type SkipReason } from "@/lib/sales-deck-calc";
-import { calledCardAction, laterCardAction, quoteOutcomeAction, saveCardTextAction, sendCardAction, skipCardAction } from "./actions";
+import { calledCardAction, laterCardAction, quoteOutcomeAction, reopenCardAction, saveCardTextAction, sendCardAction, skipCardAction } from "./actions";
 
 type Filter = "hepsi" | DeckOwner;
 const narrowQuery = "(max-width: 639px)";
@@ -28,10 +29,15 @@ export function DeckBoard({ cards, doneCount, minutesLeft, canEdit, initialFilte
   const router = useRouter();
   const [picked, setFilter] = useState<Filter | null>(null);
   const [closed, setClosed] = useState<string[]>([]); // closed here, until the page re-reads
+  const [seen, setSeen] = useState(cards);
+  if (seen !== cards) {
+    // The page re-read: the server's list rules again, so a card taken back from "Bugün bitenler" shows at once.
+    setSeen(cards);
+    setClosed([]);
+  }
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches, () => false);
   const filter: Filter = picked ?? (initialFilter !== "hepsi" ? initialFilter : narrow && cards.some((c) => c.owner === "telefon") ? "telefon" : "hepsi");
 
-  // Once the page re-reads, a card closed here is already out of `cards`, so it is not counted twice.
   const closedHere = cards.filter((c) => closed.includes(c.id));
   const shown = cards.filter((c) => !closed.includes(c.id) && (filter === "hepsi" || c.owner === filter));
   const total = doneCount + cards.length;
@@ -40,9 +46,22 @@ export function DeckBoard({ cards, doneCount, minutesLeft, canEdit, initialFilte
   const minutes = Math.max(0, minutesLeft - closedHere.reduce((s, c) => s + c.minutes, 0));
   const other = (o: DeckOwner) => cards.filter((c) => !closed.includes(c.id) && c.owner === o);
 
-  function onClosed(id: string) {
+  // A closed card can be taken back for a few seconds from the toast, and all day from "Bugün bitenler".
+  function onClosed(id: string, saved: string) {
     setClosed((s) => [...s, id]);
     router.refresh();
+    toast.success(`${saved} Kart kapatıldı.`, {
+      duration: 8000,
+      action: {
+        label: "Geri al",
+        onClick: async () => {
+          if (toastResult(await reopenCardAction(id), "Kart geri geldi.")) {
+            setClosed((s) => s.filter((x) => x !== id));
+            router.refresh();
+          }
+        },
+      },
+    });
   }
 
   return (
@@ -130,7 +149,7 @@ function Segmented({ value, onChange, counts }: { value: Filter; onChange: (f: F
 
 type Asking = "atla" | "aradim" | "sonuc" | null;
 
-function Card({ card, index, canEdit, onClosed }: { card: DeckCardRow; index: number; canEdit: boolean; onClosed: (id: string) => void }) {
+function Card({ card, index, canEdit, onClosed }: { card: DeckCardRow; index: number; canEdit: boolean; onClosed: (id: string, saved: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [subject, setSubject] = useState(card.subject ?? "");
   const [body, setBody] = useState(card.body ?? "");
@@ -140,7 +159,7 @@ function Card({ card, index, canEdit, onClosed }: { card: DeckCardRow; index: nu
 
   const run = (work: () => Promise<Awaited<ReturnType<typeof sendCardAction>>>, saved: string) =>
     start(async () => {
-      if (toastResult(await work(), saved)) onClosed(card.id);
+      if (toastResult(await work())) onClosed(card.id, saved);
     });
 
   function send() {

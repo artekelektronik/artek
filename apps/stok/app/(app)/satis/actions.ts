@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { runAction, type ActionState } from "@/lib/action-result";
-import { addShopVisit, calledCard, laterCard, markQuoteOutcome, saveCardText, sendCard, skipCard, type VisitInput } from "@/lib/sales-deck";
+import { addShopVisit, calledCard, laterCard, markQuoteOutcome, reopenCard, saveCardText, sendCard, skipCard, type VisitInput } from "@/lib/sales-deck";
 import type { CallOutcome, SkipReason } from "@/lib/sales-deck-calc";
 
 function done(state: ActionState) {
@@ -40,4 +40,13 @@ export async function quoteOutcomeAction(id: string, outcome: "siparis" | "olmad
 
 export async function addShopVisitAction(input: VisitInput): Promise<ActionState> {
   return done(await runAction(async () => addShopVisit(await headers(), input)));
+}
+
+// Geri al: the card opens again; what it wrote elsewhere is undone where safe, and what stayed is said.
+export async function reopenCardAction(id: string): Promise<ActionState> {
+  let kept: string[] = [];
+  const state = await runAction(async () => {
+    kept = await reopenCard(await headers(), id);
+  });
+  return done(state.saved ? { ...state, message: ["Kart geri geldi.", ...kept].join(" ") } : state);
 }
