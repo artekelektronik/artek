@@ -186,5 +186,6 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     assert.equal(s[2], "Ölü stok 14 üründen 13'e indi; 600 birim eridi.");
     assert.equal(s[3], "Radar 5 bulgu getirdi; 1 alım kararı ertelendi.");
     assert.equal(s.at(-1), "Öneri: ETD49 ferrit nüve 11 güne bitiyor; alımını bugün onayla.");
+    assert.equal(weeklyStockSentences(week, previous, { name: "EE 12.5", daysLeft: 0 }).at(-1), "Öneri: EE 12.5 bugün bitiyor; alımını bugün onayla.");
   });
 });

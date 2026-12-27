@@ -342,7 +342,7 @@ export function weeklyStockSentences(week: StockWeekStats, previous: StockWeekSt
   );
   if (week.radar) s.push(`Radar ${week.radar} bulgu getirdi${week.radarDeferred ? `; ${week.radarDeferred} alım kararı ertelendi` : ""}.`);
   if (week.skipped) s.push(`${week.skipped} kart atlandı; sebepleri kartlarda.`);
-  if (top && top.daysLeft !== null && top.daysLeft < runoutDays) s.push(`Öneri: ${top.name} ${top.daysLeft} güne bitiyor; alımını bugün onayla.`);
+  if (top && top.daysLeft !== null && top.daysLeft < runoutDays) s.push(`Öneri: ${top.name} ${top.daysLeft === 0 ? "bugün bitiyor" : `${top.daysLeft} güne bitiyor`}; alımını bugün onayla.`);
   else if (week.deadNow > 0) s.push(`Öneri: ${week.deadNow} ölü stok ürününden birine bu hafta alıcı bul; kart hazır.`);
   else s.push("Öneri: tempo iyi; desteyi her sabah bitir, stoksuz gün olmasın.");
   return s;
