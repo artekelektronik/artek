@@ -153,5 +153,5 @@ The next date someone should contact a Müşteri. On that day the Müşteri appe
 One of the owner's private screens, granted per user by name: the Müşteri paneli (customers and follow-up) and the Finans paneli (sales and invoices). Only admins can hold one, and holding the admin role does not open either.
 
 **Deste** (Deck):
-The day's cards on Satış · Genel bakış, dealt by the server each morning in a fixed order (gelen talep, teklif, tekrar alım, geri kazan, sessiz, aday) and closed one by one with a single press. Nothing is sent by the system; Gönder opens the text in the person's mail app. See ADR-0012.
+The day's cards on Satış · Genel bakış, dealt by the server each morning in a fixed order (gelen talep, teklif, tekrar alım, geri kazan, sessiz, aday) and closed one by one with a single press. Nothing is sent by the system; Gönder opens the text in the person's mail app. See ADR-0012. Stok · Genel bakış has its own Deste (alım, Karaköy transferi, ölü stok, radar, haftanın dersi), dealt from the stock's own pace; see ADR-0013.
 _Avoid_: Huni, aşama, skor, pipeline

@@ -1227,3 +1227,86 @@ export const firmRestriction = pgTable(
   },
   (t) => [uniqueIndex("firm_restriction_active_idx").on(t.normName).where(sql`${t.active}`), index("firm_restriction_domain_idx").on(t.domain)],
 );
+
+// Stok destesi: every morning Stok · Genel bakış deals a few cards from the stock itself, in a fixed order (alım, Karaköy
+// transfer, ölü stok, radar, ders), each closed with one press. A card changes stock only when the press says so: Alım
+// listesine ekle writes a list row, Transferi onayla posts the sevk, Fiyatı düşür saves the price; nothing leaves Artek.
+export const stockDeckKind = pgEnum("stock_deck_kind", ["alim", "transfer", "olu_stok", "radar", "ders"]);
+export const stockDeckStatus = pgEnum("stock_deck_status", ["bekliyor", "yapildi", "sonra", "atlandi"]);
+export type RadarSource = { title: string; url: string };
+// What each kind of card carries beyond its sentences; the pure rules in lib/stok-deck-calc.ts fill it.
+export type StockDeckDetails = {
+  unit?: string;
+  total?: number; // company stock now
+  dailyRate?: number; // units a day over the last 90 days
+  daysLeft?: number | null; // null: nothing went out in 90 days
+  suggested?: number; // alım: units to order; transfer: units to send
+  supplier?: string | null;
+  minLevel?: number | null;
+  lastPurchase?: { on: string; quantity: number } | null;
+  fromLokasyonId?: string; // transfer: the depo
+  toLokasyonId?: string; // transfer: the vitrin
+  fromName?: string;
+  toName?: string;
+  vitrinStock?: number;
+  depoAvailable?: number;
+  idleDays?: number; // ölü stok: days since the last exit (or since the first record)
+  valueTl?: number | null; // ölü stok: at the purchase price; shown only with the Finans paneli
+  transferId?: string; // transfer: the sevk the press posted
+  lastOutOn?: string | null;
+  currentPriceC?: string | null; // ölü stok: the C price before Fiyatı düşür, as stored
+  suggestedPriceC?: string | null;
+  saleCurrency?: string;
+  topic?: "fiyat" | "rakip_stok" | "haber" | "taktik"; // radar
+  finding?: string;
+  meaning?: string;
+  suggestion?: string;
+  confidence?: "yuksek" | "orta" | "dusuk";
+  sources?: RadarSource[];
+  remindOn?: string | null; // radar: look again on this day
+  lessonKey?: string; // ders
+};
+
+export const stockDeckCard = pgTable(
+  "stock_deck_card",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    forDay: date("for_day", { mode: "string" }).notNull(), // Istanbul day it was dealt
+    kind: stockDeckKind("kind").notNull(),
+    refKey: text("ref_key").notNull(), // the product, or for radar and ders the topic, so the same thing is dealt once
+    productId: uuid("product_id").references(() => product.id),
+    title: text("title").notNull(),
+    why: text("why").notNull(), // one or two sentences from our data
+    lesson: text("lesson").notNull().default(""), // "Neden böyle": the rule behind the card, one sentence
+    details: jsonb("details").$type<StockDeckDetails>().notNull().default({}),
+    checks: jsonb("checks").$type<DeckCheck[]>().notNull().default([]),
+    minutes: integer("minutes").notNull().default(2),
+    status: stockDeckStatus("status").notNull().default("bekliyor"),
+    decision: text("decision"), // yapildi: liste, transfer, firma_bul, fiyat_dusur, hatirlat, okudum
+    skipReason: text("skip_reason"), // atlandi: gerekmiyor, zaten_yapildi, yanlis
+    remindOn: date("remind_on", { mode: "string" }), // radar: dealt again on this day
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: text("decided_by").references(() => user.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("stock_deck_card_ref_day_idx").on(t.kind, t.refKey, t.forDay), index("stock_deck_card_day_idx").on(t.forDay), index("stock_deck_card_status_idx").on(t.status)],
+);
+
+// Alım listesi: what the deck (or a person) says to order; the order itself is placed outside and marked here.
+export const purchaseListItem = pgTable(
+  "purchase_list_item",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => product.id),
+    quantity: numeric("quantity", { precision: 14, scale: 3 }).notNull(),
+    note: text("note"),
+    cardId: uuid("card_id").references(() => stockDeckCard.id),
+    addedBy: text("added_by").references(() => user.id),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    orderedAt: timestamp("ordered_at", { withTimezone: true }),
+    orderedBy: text("ordered_by").references(() => user.id),
+  },
+  (t) => [index("purchase_list_item_open_idx").on(t.productId).where(sql`${t.orderedAt} is null`)],
+);
