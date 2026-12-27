@@ -1,6 +1,7 @@
 import { queueActivityReports } from "@/lib/activity-report";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { fillRecurringExpenses } from "@/lib/expenses";
+import { buildFinanceDeck, queueWeeklyFinanceSummary } from "@/lib/finance-deck";
 import { queueFinanceReminders } from "@/lib/finance-reminders";
 import { processOutbox } from "@/lib/outbox";
 import { buildDeck, queueWeeklySalesSummary } from "@/lib/sales-deck";
@@ -14,7 +15,8 @@ export async function GET(request: Request) {
   await fillRecurringExpenses(istanbulDate(new Date()));
   await buildDeck(istanbulDate(new Date())); // the Satış deck is ready before anyone opens it
   const stockDeck = await buildStockDeck(istanbulDate(new Date()), { radar: true }); // the Stok deck too, with the day's radar finding
-  const queued = [...(await queueFinanceReminders()), ...(await queueWeeklyStockOutReport()), ...(await queueWeeklySalesSummary()), ...(await queueActivityReports())];
+  await buildFinanceDeck(istanbulDate(new Date())); // and the Finans deck
+  const queued = [...(await queueFinanceReminders()), ...(await queueWeeklyStockOutReport()), ...(await queueWeeklySalesSummary()), ...(await queueWeeklyFinanceSummary()), ...(await queueActivityReports())];
   const processed = await processOutbox();
   return Response.json({ queued, processed, stockDeck });
 }

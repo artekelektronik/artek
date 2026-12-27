@@ -18,3 +18,49 @@ export async function confirmOldDraftsAction(): Promise<ActionState & { confirme
   for (const path of ["/faturalar", "/finans", "/finans/tahsilat", "/finans/kdv", "/musteriler"]) revalidatePath(path);
   return { ...state, ...batch };
 }
+
+// ---- Finans destesi: one press per card ----
+
+import { doneFinanceCard, laterFinanceCard, paidFinanceCard, reopenFinanceCard, saveFinanceCardText, saveGoalFromCard, sendFinanceCard, skipFinanceCard, type GoalCardInput } from "@/lib/finance-deck";
+import type { FinanceSkipReason } from "@/lib/finance-deck-calc";
+import type { PaymentInput } from "@/lib/payment-state";
+
+function deckDone(state: ActionState) {
+  for (const path of ["/finans", "/finans/tahsilat", "/finans/hedefler", "/musteriler"]) revalidatePath(path);
+  return state;
+}
+
+// Gönder: marks the reminder sent; the browser opens the mail app itself.
+export async function sendFinanceCardAction(input: { id: string; subject: string; body: string }): Promise<ActionState> {
+  return deckDone(await runAction(async () => sendFinanceCard(await headers(), input)));
+}
+
+export async function saveFinanceCardTextAction(input: { id: string; subject: string; body: string }): Promise<ActionState> {
+  return deckDone(await runAction(async () => saveFinanceCardText(await headers(), input)));
+}
+
+export async function laterFinanceCardAction(id: string): Promise<ActionState> {
+  return deckDone(await runAction(async () => laterFinanceCard(await headers(), id)));
+}
+
+export async function skipFinanceCardAction(id: string, reason: FinanceSkipReason): Promise<ActionState> {
+  return deckDone(await runAction(async () => skipFinanceCard(await headers(), { id, reason })));
+}
+
+export async function doneFinanceCardAction(id: string): Promise<ActionState> {
+  return deckDone(await runAction(async () => doneFinanceCard(await headers(), id)));
+}
+
+// Ödendi: the payment goes on the invoice, the card closes.
+export async function paidFinanceCardAction(input: { id: string } & PaymentInput): Promise<ActionState> {
+  return deckDone(await runAction(async () => paidFinanceCard(await headers(), input)));
+}
+
+// Hedefi kaydet: the proposal, as edited, becomes the month's goals.
+export async function saveGoalFromCardAction(input: GoalCardInput): Promise<ActionState> {
+  return deckDone(await runAction(async () => saveGoalFromCard(await headers(), input)));
+}
+
+export async function reopenFinanceCardAction(id: string): Promise<ActionState> {
+  return deckDone(await runAction(async () => reopenFinanceCard(await headers(), id)));
+}

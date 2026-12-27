@@ -155,3 +155,7 @@ One of the owner's private screens, granted per user by name: the Müşteri pane
 **Deste** (Deck):
 The day's cards on Satış · Genel bakış, dealt by the server each morning in a fixed order (gelen talep, teklif, tekrar alım, geri kazan, sessiz, aday) and closed one by one with a single press. Nothing is sent by the system; Gönder opens the text in the person's mail app. See ADR-0012. Stok · Genel bakış has its own Deste (alım, Karaköy transferi, ölü stok, radar, haftanın dersi), dealt from the stock's own pace; see ADR-0013.
 _Avoid_: Huni, aşama, skor, pipeline
+
+**Finans destesi** (Finance deck):
+The money cards on Finans · Genel bakış, dealt by the server in a fixed order: ay kapanışı (last month in sentences and a proposed goal for the new one), ayın gidişatı (the month runs under its pace), vadesi geçen tahsilat (a confirmed sale unpaid thirty days on, with a ready reminder), kur zıpladı (USD or EUR moved since the prices were last touched and TL prices fell under cost), büyük fatura. Four a day at most, each closed with one press; Ödendi writes the Tahsilat, Hedefi kaydet writes the Hedef, Gönder opens the mail app. Above the deck one sentence says where the month stands against its Ciro goal in working days. Sales cards stay in the Deste; the Finans destesi only says what waits there. See ADR-0014.
+_Avoid_: Nakit akışı (there is no bank balance in the app), skor, dashboard
