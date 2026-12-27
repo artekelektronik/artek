@@ -1,0 +1,190 @@
+import assert from "node:assert/strict";
+import { describe, test } from "node:test";
+import {
+  alimText,
+  dailyRate,
+  daysLeft,
+  deadCandidates,
+  lessonFor,
+  lowerPrice,
+  orderStockDeck,
+  radarTopicFor,
+  runoutCandidates,
+  suggestedQuantity,
+  transferCandidates,
+  weeklyStockSentences,
+  type DeadRow,
+  type ProductRow,
+  type VitrinRow,
+} from "./stok-deck-calc";
+
+const product = (over: Partial<ProductRow> = {}): ProductRow => ({
+  id: "p1",
+  code: "ART-ETD49",
+  name: "ETD49 ferrit nüve",
+  unit: "adet",
+  isTradeGoods: true,
+  total: 420,
+  inTransit: 0,
+  out90: 3420,
+  minLevel: null,
+  supplier: "Örnek Ferrit",
+  lastPurchase: { on: "2026-09-14", quantity: 1500 },
+  openCount: false,
+  ...over,
+});
+
+describe("stok destesi: hız ve kalan gün", () => {
+  test("daily rate over 90 days and days left floor", () => {
+    assert.equal(dailyRate(3420), 38);
+    assert.equal(daysLeft(420, 38), 11);
+    assert.equal(daysLeft(420, 0), null);
+  });
+
+  test("suggested quantity covers eight weeks, rounded to tens for adet and a decimal for kg", () => {
+    assert.equal(suggestedQuantity(38, "adet"), 2130);
+    assert.equal(suggestedQuantity(0.1, "adet"), 6);
+    assert.equal(suggestedQuantity(0.37, "kg"), 20.8);
+  });
+});
+
+describe("stok destesi: alım adayları", () => {
+  test("a product with fewer than 21 days left is dealt, soonest first; a slow one is not", () => {
+    const rows = [product(), product({ id: "p2", code: "ART-T26", name: "T26x16 toroid", total: 2500, out90: 90 }), product({ id: "p3", code: "ART-RM10", name: "RM10 karkas", total: 20, out90: 900 })];
+    const got = runoutCandidates(rows);
+    assert.deepEqual(
+      got.map((c) => [c.product.code, c.daysLeft, c.suggested]),
+      [
+        ["ART-RM10", 2, 560],
+        ["ART-ETD49", 11, 2130],
+      ],
+    );
+  });
+
+  test("below the Kritik seviye with no pace: enough to get back above it", () => {
+    const got = runoutCandidates([product({ out90: 0, total: 50, minLevel: 300 })]);
+    assert.equal(got.length, 1);
+    assert.equal(got[0].daysLeft, null);
+    assert.equal(got[0].belowMin, true);
+    assert.equal(got[0].suggested, 250);
+  });
+
+  test("the card text says how long it lasts and what is checked", () => {
+    const [c] = runoutCandidates([product()]);
+    const text = alimText(c, { vitrinStock: 0, depoStock: 420, priceAgeDays: 130, dealtRecently: false });
+    assert.equal(text.title, "ETD49 ferrit nüve 11 güne biter, alım listesi hazır");
+    assert.match(text.why, /günde ortalama 38 adet çıktı/);
+    assert.match(text.why, /11 gün yeter/);
+    assert.match(text.why, /Son alım 14 Eylül, 1.500 adet/);
+    assert.deepEqual(
+      text.checks.map((k) => k.ok),
+      [true, true, true, true, false],
+    );
+    assert.match(text.checks[4].label, /Alış fiyatı 4 aydır güncellenmedi/);
+    assert.equal(text.details.suggested, 2130);
+  });
+});
+
+describe("stok destesi: Karaköy transferi", () => {
+  const row = (over: Partial<VitrinRow> = {}): VitrinRow => ({
+    product: { id: "p1", code: "ART-RM10", name: "RM10 bobin karkası", unit: "adet", isTradeGoods: true },
+    vitrinStock: 4,
+    vitrinOut90: 117, // 9 a week
+    depoAvailable: 260,
+    depoOut90: 0,
+    ...over,
+  });
+
+  test("a vitrin with under two weeks of sales gets four weeks from the depo", () => {
+    const [c] = transferCandidates([row()]);
+    assert.equal(c.daysLeft, 3);
+    assert.equal(c.suggested, 40);
+  });
+
+  test("the depo keeps its own three weeks; nothing to spare means no card", () => {
+    assert.equal(transferCandidates([row({ depoAvailable: 30, depoOut90: 270 })]).length, 0); // depo needs 63
+    const [c] = transferCandidates([row({ depoAvailable: 80, depoOut90: 270 })]);
+    assert.equal(c.suggested, 17);
+  });
+
+  test("materials and products that do not sell from the vitrin are left alone", () => {
+    assert.equal(transferCandidates([row({ product: { ...row().product, isTradeGoods: false } }), row({ vitrinOut90: 0 })]).length, 0);
+  });
+});
+
+describe("stok destesi: ölü stok", () => {
+  const dead = (over: Partial<DeadRow> = {}): DeadRow => ({
+    product: { id: "p1", code: "ART-T26", name: "T26x16 toroid", unit: "adet", isTradeGoods: true },
+    total: 1800,
+    lastOutOn: "2026-05-29",
+    firstOn: "2025-01-01",
+    valueTl: 9000,
+    ...over,
+  });
+
+  test("180 days without an exit is dead; the most valuable first; never-moved counts from its first record", () => {
+    const got = deadCandidates([dead(), dead({ product: { ...dead().product, id: "p2", code: "ART-X" }, lastOutOn: "2026-11-01" }), dead({ product: { ...dead().product, id: "p3", code: "ART-Y" }, lastOutOn: null, valueTl: 20000 })], "2026-12-27");
+    assert.deepEqual(
+      got.map((c) => [c.row.product.code, c.idleDays]),
+      [
+        ["ART-Y", 725],
+        ["ART-T26", 212],
+      ],
+    );
+  });
+
+  test("empty stock is never dead", () => {
+    assert.equal(deadCandidates([dead({ total: 0 })], "2026-12-27").length, 0);
+  });
+
+  test("lower price takes 15 percent off, to two decimals", () => {
+    assert.equal(lowerPrice("18"), "15.30");
+    assert.equal(lowerPrice("0.4200"), "0.36");
+    assert.equal(lowerPrice(null), null);
+  });
+});
+
+describe("stok destesi: sıra, radar, ders, hafta", () => {
+  test("fixed order: alım, transfer, ölü stok, radar, ders; older first within a kind", () => {
+    const at = new Date("2026-12-27T06:00:00Z");
+    const cards = [
+      { kind: "ders" as const, forDay: "2026-12-27", createdAt: at },
+      { kind: "alim" as const, forDay: "2026-12-27", createdAt: at },
+      { kind: "radar" as const, forDay: "2026-12-27", createdAt: at },
+      { kind: "alim" as const, forDay: "2026-12-26", createdAt: at },
+      { kind: "olu_stok" as const, forDay: "2026-12-27", createdAt: at },
+      { kind: "transfer" as const, forDay: "2026-12-27", createdAt: at },
+    ];
+    assert.deepEqual(
+      orderStockDeck(cards).map((c) => `${c.kind}:${c.forDay.slice(8)}`),
+      ["alim:26", "alim:27", "transfer:27", "olu_stok:27", "radar:27", "ders:27"],
+    );
+  });
+
+  test("radar topics take turns day by day", () => {
+    assert.deepEqual([radarTopicFor("2026-12-27"), radarTopicFor("2026-12-28"), radarTopicFor("2026-12-29"), radarTopicFor("2026-12-30"), radarTopicFor("2026-12-31")], ["fiyat", "rakip_stok", "haber", "taktik", "fiyat"]);
+  });
+
+  test("the lesson of the week is told with our numbers and ends in one thing to do", () => {
+    const data = { products: 120, tradeTurnover: 2.1, materialTurnover: 5.4, dead: { count: 12, units: 1800, valueTl: 9000 }, noMinLevel: 41, belowMin: 3, runout: 2, topMovers: [{ name: "ETD49", share: 0.41 }] };
+    const devir = lessonFor("2026-01-05", data);
+    assert.equal(devir.key, "devir");
+    assert.match(devir.text, /ticari mal 2,1 kez, malzeme 5,4 kez/);
+    assert.match(devir.suggestion, /12 ürünü/);
+    assert.equal(lessonFor("2026-01-12", data).key, "olu");
+    assert.equal(lessonFor("2026-01-19", data).key, "emniyet");
+    assert.equal(lessonFor("2026-01-26", data).key, "abc");
+    assert.equal(lessonFor("2026-02-02", data).key, "devir");
+  });
+
+  test("the week in sentences, with one suggestion at the end", () => {
+    const week = { alimClosed: 3, prevented: 1, transfers: 2, deadClosed: 1, deadMelted: 600, radar: 5, radarDeferred: 1, skipped: 0, deadNow: 13, runoutNow: 1 };
+    const previous = { ...week, deadNow: 14 };
+    const s = weeklyStockSentences(week, previous, { name: "ETD49 ferrit nüve", daysLeft: 11 });
+    assert.equal(s[0], "Geçen hafta 3 alım kartı listeye girdi; 1 üründe mal kabul geldi, stoksuzluk önlendi.");
+    assert.equal(s[1], "Karaköy'e 2 transfer desteden gitti.");
+    assert.equal(s[2], "Ölü stok 14 üründen 13'e indi; 600 birim eridi.");
+    assert.equal(s[3], "Radar 5 bulgu getirdi; 1 alım kararı ertelendi.");
+    assert.equal(s.at(-1), "Öneri: ETD49 ferrit nüve 11 güne bitiyor; alımını bugün onayla.");
+  });
+});

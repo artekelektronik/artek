@@ -309,6 +309,13 @@
       "when": 1798307036126,
       "tag": "0043_satis-deste",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798362301173,
+      "tag": "0044_stok-deste",
+      "breakpoints": true
     }
   ]
 }
