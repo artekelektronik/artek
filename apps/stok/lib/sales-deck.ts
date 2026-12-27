@@ -253,10 +253,11 @@ function tekrarCards(ctx: Context): Candidate[] {
 }
 
 // (d) Geri kazan: regulars silent for three months, the biggest first.
-function geriKazanCards(ctx: Context): Candidate[] {
+// `only`: dealt by hand from Müşteriler for these firms, whatever their Öncelik.
+function geriKazanCards(ctx: Context, only?: Set<string>): Candidate[] {
   const byId = new Map(ctx.customers.map((c) => [c.id, c]));
   return ctx.summary.customers
-    .filter((s) => s.no === 1)
+    .filter((s) => (only ? only.has(s.customerId) : s.no === 1))
     .flatMap((s) => {
       const c = byId.get(s.customerId);
       if (!c || c.status in noContact) return [];
@@ -705,6 +706,30 @@ export async function queueWeeklySalesSummary(now = new Date()) {
     recipients.length ? { createdAt: now, kind: weeklyKind, subject, body, recipients } : { createdAt: now, kind: weeklyKind, subject, body, recipients: [], status: "failed", lastError: "Alıcı yok: Müşteri paneli olan etkin yönetici bulunmuyor." },
   );
   return [weeklyKind];
+}
+
+// From Müşteriler: a Geri kazan card for each of these firms goes into today's deck, past the daily limit; a firm that
+// already has an open card, or no way to be reached, is left out. Returns how many were dealt.
+export async function dealForCustomers(headers: Headers, customerIds: string[], now = new Date(), client = anthropicClient()) {
+  await requirePermission(headers, "crm.edit");
+  const ids = [...new Set(customerIds)];
+  if (!ids.length) return 0;
+  const today = istanbulDate(now);
+  const open = await db.select({ customerId: deckCard.customerId }).from(deckCard).where(and(eq(deckCard.status, "bekliyor"), inArray(deckCard.customerId, ids)));
+  const busy = new Set(open.map((c) => c.customerId));
+  const ctx = await loadContext(today);
+  const candidates = geriKazanCards(ctx, new Set(ids.filter((id) => !busy.has(id))));
+  if (!candidates.length) {
+    if (busy.size) throw new UserError("Bu firmanın destede zaten açık bir kartı var.");
+    throw new UserError("Bu firmaya ulaşılacak e-posta ya da telefon yok, ya da henüz faturası yok.");
+  }
+  const written = await Promise.all(candidates.map((c) => rewriteDraft(c, client)));
+  const rows = await db
+    .insert(deckCard)
+    .values(written.map((c) => ({ ...c, subject: fillDraft(c.subject ?? "", { firm: c.name }), body: fillDraft(c.body ?? "", { firm: c.name }), forDay: today })))
+    .onConflictDoNothing()
+    .returning({ id: deckCard.id });
+  return rows.length;
 }
 
 // For tests and the home page: how many cards wait today, without building.
