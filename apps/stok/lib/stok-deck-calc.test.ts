@@ -3,6 +3,10 @@ import { describe, test } from "node:test";
 import {
   alimText,
   cardMenuFor,
+  checksExplain,
+  monthExplain,
+  nowTasks,
+  tomorrowSentences,
   dailyRate,
   daysLeft,
   deadCandidates,
@@ -214,5 +218,66 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     // Saved without a supplier: the warning stays, once.
     const still = withProductInfo(card, { supplier: null, minLevel: 200 });
     assert.deepEqual(still.checks, [{ label: "Yolda transfer yok", ok: true }, { label: supplierWarning, ok: false }]);
+  });
+
+  test("after the deck: what crosses a threshold within a week, and what stands still soon", () => {
+    const today = "2026-12-27";
+    const rows = [
+      { id: "a", name: "ETD29", unit: "adet", total: 250, out90: 900, lastOutOn: "2026-12-20", firstOn: "2026-01-01" }, // 10/day → 25 days: crosses 21 in 5
+      { id: "b", name: "EE25", unit: "adet", total: 210, out90: 900, lastOutOn: "2026-12-20", firstOn: "2026-01-01" }, // 21 days: tomorrow
+      { id: "c", name: "Açık kart", unit: "adet", total: 210, out90: 900, lastOutOn: "2026-12-20", firstOn: "2026-01-01" }, // already on the deck
+      { id: "d", name: "T26", unit: "adet", total: 1800, out90: 0, lastOutOn: "2026-07-05", firstOn: "2026-01-01" }, // idle 175 days: dead in 5
+      { id: "e", name: "Sağlam", unit: "adet", total: 5000, out90: 90, lastOutOn: "2026-12-20", firstOn: "2026-01-01" },
+    ];
+    assert.deepEqual(tomorrowSentences(rows, today, { openProductIds: ["c"], laterCount: 1 }), [
+      "EE25 yarın 21 gün sınırına iner; alım kartı düşecek.",
+      "ETD29 5 güne 21 gün sınırına iner; alım kartı düşecek.",
+      "T26 5 gün sonra ölü stok sayılacak (1.800 adet bekliyor).",
+      "Sonra dediğin 1 kart yarın tekrar gelir.",
+    ]);
+    assert.deepEqual(tomorrowSentences([rows[4]], today, { openProductIds: [], laterCount: 0 }), ["Önümüzdeki 7 günde eşiği geçecek ürün görünmüyor; stok değişirse kart gün içinde düşer."]);
+  });
+
+  test("İstersen şimdi: only what moves and lacks a limit or a price, plus the list waiting for an order", () => {
+    const rows = [
+      { id: "a", name: "ETD49", out90: 500, minLevel: null },
+      { id: "b", name: "EE25", out90: 100, minLevel: 200 },
+      { id: "c", name: "Durgun", out90: 0, minLevel: null },
+    ];
+    const full = { purchasePrice: "1", salePrice: "2", salePriceA: "1.5", salePriceC: "3" };
+    const prices = new Map([
+      ["a", full],
+      ["c", full],
+    ]);
+    const r = nowTasks(rows, prices, 2);
+    assert.deepEqual(
+      r.tasks.map((t) => [t.text, t.href]),
+      [
+        ["Alım listesinde 2 satır sipariş bekliyor.", "/stok/alim-listesi"],
+        ["Son 90 günde çıkan 1 üründe kritik seviye girilmemiş (ETD49).", "/stok-durumu?kritik=yok"],
+        ["Son 90 günde çıkan 1 ürünün satış fiyatı eksik; stok değeri ve kâr eksik hesaplanıyor.", "/urunler?fiyat=yok,satis_eksik"],
+      ],
+    );
+    assert.equal(r.noMinMovers, 1);
+    assert.equal(r.missingPriceMovers, 1);
+    assert.deepEqual(nowTasks([rows[2], { ...rows[1], id: "a" }], prices, 0).tasks, []);
+  });
+
+  test("Ne yapabilirim: the side boxes explained from today's numbers, with one link per thing to do", () => {
+    const tasks = nowTasks([{ id: "a", name: "ETD49", out90: 500, minLevel: null }], new Map(), 1).tasks;
+    const m = monthExplain({ alimListed: 1, prevented: [], deadActed: 0, melted: [], transfers: 0, deferred: 0 }, tasks);
+    assert.equal(m.why[0], "Bu ay 1 alım kartı listeye girdi; mal kabul henüz gelmedi.");
+    assert.equal(m.why[1], "Bu ay ölü stok kartına karar verilmedi; eriyen yok.");
+    assert.deepEqual(
+      m.actions.map((a) => a.href),
+      ["/stok/alim-listesi", "/mal-kabul"],
+    );
+    const c = checksExplain({ belowMin: 0, noMin: 255, noMinMovers: 18, onTheWay: 1, openCounts: 0, missingPrice: 121, missingPriceMovers: 6, movementsToday: 0 }, tasks);
+    assert.equal(c.why[1], "Sınır girilmemiş 255 ürün; son 90 günde çıkan 18 tanesi önemli, kalanı zaten kıpırdamıyor.");
+    assert.equal(c.why[4], "Fiyatı eksik 121 ürün; son 90 günde çıkan 6 tanesi için fiyat girilmezse stok değeri ve kâr eksik hesaplanır.");
+    assert.deepEqual(
+      c.actions.map((a) => a.href),
+      ["/stok-durumu?kritik=yok", "/urunler?fiyat=yok,satis_eksik", "/transfer"],
+    );
   });
 });
