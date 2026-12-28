@@ -138,6 +138,21 @@ describe("Stok destesi", { skip: skipWithoutDatabase }, () => {
     assert.equal(new Set(products).size, products.length); // never the same product twice within a month
   });
 
+  test("a failed search stops the radar for the day and leaves the product free for the next run", async () => {
+    const w = await stockWorld();
+    const broken = { beta: { messages: { create: async () => { throw new Error("401 invalid x-api-key"); } } } } as unknown as import("@anthropic-ai/sdk").default;
+    const built = await deck.buildStockDeck(today, { radarBudgetMs: 60_000, client: broken });
+    assert.equal(built.dealt, 4);
+    assert.deepEqual(built.radar, { tried: 1, found: 0, quiet: 0, failed: 1, state: "calisti" });
+    const view = await deck.getStockDeck(owner.headers);
+    assert.equal(view.radar, "Radar bugün 1 yere baktı: bulgu yok · 1 aramada hata.");
+    // Tomorrow, with the API back, the same product is tried first: a failure said nothing about it.
+    const next = await deck.buildStockDeck(addDays(today, 1), { radarBudgetMs: 60_000, client: fakeRadar("none") });
+    assert.ok(next.radar.found >= 1);
+    const found = await db.select().from(schema.stockDeckCard).where(and(eq(schema.stockDeckCard.kind, "radar"), eq(schema.stockDeckCard.status, "bekliyor"))).orderBy(schema.stockDeckCard.createdAt);
+    assert.equal(found[0].productId, w.etd49.id);
+  });
+
   test("Alım listesine ekle writes a list row; Geri al takes it back", async () => {
     const w = await stockWorld();
     await deck.buildStockDeck(today);
