@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { isDormant, monthsText, overviewTiles, stockOverview, type OverviewRow } from "./stock-overview";
+import { dormantRule, dormantWhen, isDormant, monthsText, overviewTiles, stockOverview, type OverviewRow } from "./stock-overview";
 
 const today = "2026-12-28";
 const row = (o: Partial<OverviewRow> & { id: string }): OverviewRow => ({ code: o.id, name: o.id, category: "Ferrit nüve", unit: "adet", total: 0, out90: 0, lastOutOn: null, firstOn: "2026-01-01", ...o });
@@ -60,6 +60,53 @@ describe("stok özeti", () => {
       o.topDormant.map((i) => i.id),
       ["b", "c"],
     );
+  });
+
+  test("young records: until the oldest movement is 180 days old, dormant means never left since the opening", () => {
+    const young: OverviewRow[] = [
+      row({ id: "a", total: 100, out90: 30, lastOutOn: "2026-12-20", firstOn: "2026-11-01", price: price("1", "2") }),
+      row({ id: "b", total: 10, lastOutOn: null, firstOn: "2026-11-03", price: price("100", "80") }),
+      row({ id: "c", total: 5, lastOutOn: null, firstOn: "2026-12-01" }),
+    ];
+    const y = stockOverview(young, null, today);
+    assert.deepEqual(y.rule, { kind: "never", since: "2026-11-01" });
+    assert.deepEqual([y.dormantCount, y.dormantTl], [2, 1000]);
+    assert.deepEqual(
+      y.topDormant.map((i) => [i.id, i.idleDays]),
+      [["b", 55]],
+    );
+    assert.equal(dormantWhen(y.rule), "açılıştan (1 Kasım) beri hiç çıkmadı");
+    const t = overviewTiles(y, true);
+    assert.equal(t[1].label, "Hiç çıkmayan");
+    assert.equal(t[1].note, "%91 · 2 ürün açılıştan (1 Kasım) beri hiç çıkmadı");
+    assert.equal(overviewTiles(y, false)[1].note, "2 ürün açılıştan (1 Kasım) beri hiç çıkmadı · tutarı Finans yetkisiyle görünür");
+    assert.deepEqual(dormantRule([{ firstOn: "2026-07-01" }, { firstOn: null }], today), { kind: "idle", since: "2026-07-01" });
+    assert.deepEqual(dormantRule([{ firstOn: null }], today), { kind: "never", since: null });
+    assert.equal(o.rule.kind, "idle");
+    assert.equal(overviewTiles(o, true)[1].label, "Durgun stok");
+  });
+
+  test("by Lokasyon: each pile valued where it sits, richest first, what is on the road last; the tile note names them", () => {
+    const places = [
+      { id: "k", name: "Karaköy Mağaza" },
+      { id: "c", name: "Çekmeköy İmalathane" },
+      { id: "y", name: "Yedek" },
+    ];
+    const rows: OverviewRow[] = [
+      row({ id: "a", total: 100, lastOutOn: "2026-12-20", price: price("10", "20"), at: [{ lokasyonId: "k", quantity: 30 }, { lokasyonId: "c", quantity: 60 }] }), // 10 on the road
+      row({ id: "b", total: 10, lastOutOn: "2026-05-01", price: price("100", "80"), at: [{ lokasyonId: "c", quantity: 10 }] }), // dormant
+      row({ id: "d", total: 7, at: [{ lokasyonId: "k", quantity: 7 }] }), // no price
+    ];
+    const o = stockOverview(rows, null, today, places);
+    assert.deepEqual(
+      o.lokasyon.map((l) => [l.name, l.products, l.purchaseTl, l.saleTl, l.dormantTl, l.dormantCount, l.missingPurchase]),
+      [
+        ["Çekmeköy İmalathane", 2, 1600, 2000, 1000, 1, 0],
+        ["Karaköy Mağaza", 2, 300, 600, 0, 1, 1], // d never left and is old enough: dormant, but unpriced
+        ["Yolda", 1, 100, 200, 0, 0, 0],
+      ],
+    );
+    assert.equal(overviewTiles(o, true)[0].note, "Çekmeköy İmalathane 2 bin TL · Karaköy Mağaza 300 TL · Yolda 100 TL");
   });
 
   test("dormant: nothing out for 180 days; a product that never left counts from its first movement", () => {
