@@ -89,6 +89,55 @@ describe("Stok destesi", { skip: skipWithoutDatabase }, () => {
     assert.equal((await deck.buildStockDeck(today)).dealt, 0);
   });
 
+  // A stand-in for the model: quiet on the product named, a sourced finding on any other.
+  const fakeRadar = (quietCode: string) =>
+    ({
+      beta: {
+        messages: {
+          create: async ({ messages }: { messages: { content: string }[] }) => {
+            const quiet = String(messages[0].content).includes(`"kod":"${quietCode}"`);
+            const text = JSON.stringify({ baslik: quiet ? "" : "Dağıtıcıda %20 ucuz, alımı oradan yap", bulgu: "TME 1.000 adette 0,31 $.", anlam: "Biz 0,42 $ alıyoruz.", oneri: "Sonraki alımı TME'den yap.", guven: "orta", kaynaklar: quiet ? [] : [{ baslik: "TME", url: "https://www.tme.eu/" }], hatirlat_gun: "", yeni_bir_sey_yok: quiet });
+            return { stop_reason: "end_turn", content: [{ type: "text", text }] };
+          },
+        },
+      },
+    }) as unknown as import("@anthropic-ai/sdk").default;
+
+  test("five a day: the radar fills what the stock rules leave, skips a quiet product for the next, and says so; open cards stop at ten", async () => {
+    const w = await stockWorld();
+    const built = await deck.buildStockDeck(today, { radarBudgetMs: 60_000, client: fakeRadar("ART-ETD49") });
+    assert.equal(built.dealt, 5);
+    assert.deepEqual(built.radar, { tried: 2, found: 1, quiet: 1, failed: 0, state: "calisti" });
+    const view = await deck.getStockDeck(owner.headers);
+    assert.deepEqual(
+      view.open.map((c) => [c.kind, c.productId]),
+      [
+        ["alim", w.etd49.id],
+        ["transfer", w.rm10.id],
+        ["olu_stok", w.t26.id],
+        ["radar", w.ee25.id],
+        ["ders", null],
+      ],
+    );
+    assert.equal(view.total, 5);
+    assert.equal(view.doneToday.length, 0); // the quiet look is not a finished card
+    assert.equal(view.radar, "Radar bugün 2 yere baktı: 1 bulgu destede (EE25 nüve) · ETD49 ferrit nüve: kaynaklı bir şey yok, sonrakine geçti.");
+    const quiet = await db.select().from(schema.stockDeckCard).where(and(eq(schema.stockDeckCard.kind, "radar"), eq(schema.stockDeckCard.status, "atlandi")));
+    assert.deepEqual(
+      quiet.map((c) => [c.productId, c.skipReason]),
+      [[w.etd49.id, "radar_sessiz"]],
+    );
+    // The quota is spent for today, even with the radar on.
+    assert.equal((await deck.buildStockDeck(today, { radarBudgetMs: 60_000, client: fakeRadar("none") })).dealt, 0);
+    // Nothing read: tomorrow adds up to five more, the radar looking at the products not yet looked at.
+    const next = await deck.buildStockDeck(addDays(today, 1), { radarBudgetMs: 60_000, client: fakeRadar("none") });
+    assert.ok(next.dealt >= 2 && next.dealt <= 3, `dealt ${next.dealt}`);
+    assert.equal(next.radar.quiet, 0);
+    assert.equal(next.open, 5 + next.dealt);
+    const products = (await db.select().from(schema.stockDeckCard).where(eq(schema.stockDeckCard.kind, "radar"))).map((c) => c.productId);
+    assert.equal(new Set(products).size, products.length); // never the same product twice within a month
+  });
+
   test("Alım listesine ekle writes a list row; Geri al takes it back", async () => {
     const w = await stockWorld();
     await deck.buildStockDeck(today);

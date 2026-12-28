@@ -31,7 +31,9 @@ export const vitrinDays = 14; // the vitrin (Karaköy) gets a transfer when fewe
 export const vitrinCoverWeeks = 4; // a transfer covers this many weeks of vitrin sales
 export const deadDays = 180; // "ölü": nothing went out for this long
 export const deadPriceCut = 0.15; // Fiyatı düşür proposes the C price lower by this share
-export const deckLimit = 6; // cards a day, at most
+export const dailyQuota = 5; // new cards a day: the radar fills what the stock rules leave
+export const deckLimit = 10; // open cards at most: a day not read joins the next, then dealing stops
+export const radarTriesPerCard = 3; // products the radar tries before giving up on one card
 export const alimLimit = 2; // alım cards a day, at most
 export const redealDays = 14; // a product decided on is not dealt again within this
 export const resultWithinDays = 30; // a receipt or an exit this soon after a card counts as the card's result
@@ -268,16 +270,34 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 
 // ---- Radar ----
 
-export const radarTopics = ["fiyat", "rakip_stok", "haber", "taktik"] as const;
+export const radarTopics = ["fiyat", "rakip_stok", "haber", "taktik", "kime_satilir"] as const;
 export type RadarTopic = (typeof radarTopics)[number];
-export const radarTopicLabels: Record<RadarTopic, string> = { fiyat: "Dağıtıcı fiyatı", rakip_stok: "Rakip stoğu", haber: "Sektör haberi", taktik: "İyi firma taktiği" };
+export const radarTopicLabels: Record<RadarTopic, string> = { fiyat: "Dağıtıcı fiyatı", rakip_stok: "Rakip stoğu", haber: "Ürün haberi", taktik: "İyi firma taktiği", kime_satilir: "Kime satılır" };
 export const confidenceLabels = { yuksek: "yüksek", orta: "orta", dusuk: "düşük" } as const;
 
-// Which topic a day gets: they take turns by the day of the year, so a week sees each at least once.
-export function radarTopicFor(today: string): RadarTopic {
-  const start = Date.parse(`${today.slice(0, 4)}-01-01T12:00:00Z`);
-  const n = Math.round((Date.parse(`${today}T12:00:00Z`) - start) / 86_400_000);
-  return radarTopics[n % radarTopics.length];
+// The day's radar plan, in order: the distributor price and a product's news every day, one weekly topic on its
+// weekday (Tue rakip stoğu, Wed taktik, Thu kime satılır), then price and news again on further products until the
+// deck has its five. Each entry is one card; a product that yields nothing is skipped for the next.
+export function radarPlan(today: string): RadarTopic[] {
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay(); // 0 Sunday
+  const weekly: RadarTopic[] = weekday === 2 ? ["rakip_stok"] : weekday === 3 ? ["taktik"] : weekday === 4 ? ["kime_satilir"] : [];
+  return ["fiyat", "haber", ...weekly, "fiyat", "haber", "fiyat", "haber"];
+}
+
+// One line under the greeting: what the radar did today, so a quiet day is seen and not mistaken for a forgotten one.
+export type RadarRun = { productName: string | null; topic: RadarTopic; outcome: "geldi" | "sessiz" | "hata" };
+export function radarLine(runs: RadarRun[]): string {
+  if (!runs.length) return "Radar bugün henüz bakmadı.";
+  const name = (r: RadarRun) => r.productName ?? radarTopicLabels[r.topic].toLocaleLowerCase("tr");
+  const found = runs.filter((r) => r.outcome === "geldi");
+  const quiet = runs.filter((r) => r.outcome === "sessiz");
+  const failed = runs.filter((r) => r.outcome === "hata");
+  const parts = [
+    found.length ? `${found.length} bulgu destede (${found.map(name).join(", ")})` : "bulgu yok",
+    quiet.length ? `${quiet.map(name).join(", ")}: kaynaklı bir şey yok, sonrakine geçti` : "",
+    failed.length ? `${failed.length} aramada hata` : "",
+  ].filter(Boolean);
+  return `Radar bugün ${runs.length} yere baktı: ${parts.join(" · ")}.`;
 }
 
 export type RadarFinding = { title: string; finding: string; meaning: string; suggestion: string; confidence: keyof typeof confidenceLabels; sources: { title: string; url: string }[]; remindOn: string | null; nothingNew: boolean };
@@ -286,7 +306,7 @@ export function radarText(topic: RadarTopic, productName: string | null, f: Rada
   return {
     title: f.title,
     why: f.finding,
-    lesson: `Radar her gün tek konuya bakar (${radarTopicLabels[topic].toLocaleLowerCase("tr")}); bulgu, bizim stok ve alış rakamlarıyla birlikte okunur. Kaynak yoksa kart düşmez; güven derecesi "${confidenceLabels[f.confidence]}" bulgunun kaç kaynağa dayandığını söyler.`,
+    lesson: `Radar konusu: ${radarTopicLabels[topic].toLocaleLowerCase("tr")}; bulgu, bizim stok ve alış rakamlarıyla birlikte okunur. Kaynak yoksa kart düşmez, radar sonraki ürüne geçer; güven derecesi "${confidenceLabels[f.confidence]}" bulgunun kaç kaynağa dayandığını söyler.`,
     checks: [
       f.sources.length ? tick(`${f.sources.length} kaynak okundu`) : warn("Kaynak yok"),
       tick(productName ? `Yalnızca ürün kodu arandı (${productName}); firma ve kişi adı dışarı çıkmadı` : "Firma ve kişi adı dışarı çıkmadı"),

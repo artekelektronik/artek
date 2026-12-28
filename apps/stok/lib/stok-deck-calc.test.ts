@@ -13,7 +13,8 @@ import {
   lessonFor,
   lowerPrice,
   orderStockDeck,
-  radarTopicFor,
+  radarLine,
+  radarPlan,
   runoutCandidates,
   supplierWarning,
   suggestedQuantity,
@@ -168,8 +169,26 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     );
   });
 
-  test("radar topics take turns day by day", () => {
-    assert.deepEqual([radarTopicFor("2026-12-27"), radarTopicFor("2026-12-28"), radarTopicFor("2026-12-29"), radarTopicFor("2026-12-30"), radarTopicFor("2026-12-31")], ["fiyat", "rakip_stok", "haber", "taktik", "fiyat"]);
+  test("the radar plan: price and news every day, one weekly topic on its weekday, then more products", () => {
+    assert.deepEqual(radarPlan("2026-12-28"), ["fiyat", "haber", "fiyat", "haber", "fiyat", "haber"]); // Monday
+    assert.deepEqual(radarPlan("2026-12-29").slice(0, 3), ["fiyat", "haber", "rakip_stok"]); // Tuesday
+    assert.deepEqual(radarPlan("2026-12-30")[2], "taktik"); // Wednesday
+    assert.deepEqual(radarPlan("2026-12-31")[2], "kime_satilir"); // Thursday
+    assert.equal(radarPlan("2027-01-01").length, 6); // Friday
+  });
+
+  test("the radar line says what it looked at, found, and skipped", () => {
+    assert.equal(radarLine([]), "Radar bugün henüz bakmadı.");
+    assert.equal(
+      radarLine([
+        { productName: "ETD49", topic: "fiyat", outcome: "geldi" },
+        { productName: "T26", topic: "haber", outcome: "sessiz" },
+        { productName: null, topic: "taktik", outcome: "geldi" },
+        { productName: "EE25", topic: "fiyat", outcome: "hata" },
+      ]),
+      "Radar bugün 4 yere baktı: 2 bulgu destede (ETD49, iyi firma taktiği) · T26: kaynaklı bir şey yok, sonrakine geçti · 1 aramada hata.",
+    );
+    assert.equal(radarLine([{ productName: "T26", topic: "haber", outcome: "sessiz" }]), "Radar bugün 1 yere baktı: bulgu yok · T26: kaynaklı bir şey yok, sonrakine geçti.");
   });
 
   test("the lesson of the week is told with our numbers and ends in one thing to do", () => {

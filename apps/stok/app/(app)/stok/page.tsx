@@ -70,11 +70,12 @@ export default async function StockDeckPage() {
       lede={
         d.total === 0 ? (
           <>
-            {greeting} {firstName}. Bugün kart yok: bitecek, bekleyen ya da vitrini açık ürün bulamadım. Stok değiştikçe kart düşer.
+            {greeting} {firstName}. Bugün kart yok: bitecek, bekleyen ya da vitrini açık ürün bulamadım. Stok değiştikçe kart düşer. <span className="text-muted-foreground">{d.radar}</span>
           </>
         ) : (
           <>
-            {greeting} {firstName}. Bugün <b>{d.total}</b> kart hazırladım; <b>{ofThem(d.doneToday.length)}</b> bitti. Sayı değil, bugün değişen şeyler: {kindsText}. Yaklaşık {d.minutesLeft} dakika.
+            {greeting} {firstName}. Bugün <b>{d.total}</b> kart hazırladım; <b>{ofThem(d.doneToday.length)}</b> bitti. Sayı değil, bugün değişen şeyler: {kindsText}. Yaklaşık {d.minutesLeft} dakika.{" "}
+            <span className="text-muted-foreground">{d.radar}</span>
           </>
         )
       }
