@@ -6,8 +6,6 @@ import {
   checksExplain,
   monthExplain,
   nowTasks,
-  numbersCards,
-  stockNumbers,
   tomorrowSentences,
   dailyRate,
   daysLeft,
@@ -220,36 +218,6 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     // Saved without a supplier: the warning stays, once.
     const still = withProductInfo(card, { supplier: null, minLevel: 200 });
     assert.deepEqual(still.checks, [{ label: "Yolda transfer yok", ok: true }, { label: supplierWarning, ok: false }]);
-  });
-
-  test("Rakamlar: stock at the purchase price, the sale ÷ purchase index, and what is under cost; hidden without Finans", () => {
-    const rates = { USD: 40, EUR: 45 };
-    const rows = [
-      { total: 100, price: { purchasePrice: "1", purchaseCurrency: "USD" as const, salePrice: "2", saleCurrency: "USD" as const } }, // 4.000 → 8.000
-      { total: 10, price: { purchasePrice: "100", purchaseCurrency: "TRY" as const, salePrice: "80", saleCurrency: "TRY" as const } }, // 1.000 → 800, under cost
-      { total: 5, price: { purchasePrice: "10", purchaseCurrency: "TRY" as const, salePrice: null, saleCurrency: "TRY" as const } }, // 50, no sale price
-      { total: 0, price: { purchasePrice: "999", purchaseCurrency: "TRY" as const, salePrice: "999", saleCurrency: "TRY" as const } }, // not in stock
-      { total: 3 },
-    ];
-    const n = stockNumbers(rows, rates, 2);
-    assert.equal(n.products, 5);
-    assert.equal(n.stocked, 4);
-    assert.equal(n.purchaseTl, 5050);
-    assert.equal(n.purchaseCounted, 3);
-    assert.equal(n.saleTl, 8800);
-    assert.equal(n.index, 8800 / 5000);
-    assert.equal(n.indexCounted, 2);
-    assert.equal(n.belowCost, 1);
-    const cards = numbersCards(n, true);
-    assert.equal(cards[0].value, "5 bin TL");
-    assert.equal(cards[1].value, "4 çeşit");
-    assert.equal(cards[1].note, "5 kayıtlı ürün · 2 ürünün fiyatı eksik");
-    assert.equal(cards[2].value, "1,8×");
-    assert.match(cards[2].note, /1 üründe satış alışın altında/);
-    const hidden = numbersCards({ ...n, purchaseTl: null, saleTl: null, index: null }, false);
-    assert.equal(hidden[0].value, "gizli");
-    assert.equal(hidden[2].note, "Finans yetkisiyle görünür");
-    assert.equal(hidden[1].value, "4 çeşit");
   });
 
   test("after the deck: what crosses a threshold within a week, and what stands still soon", () => {

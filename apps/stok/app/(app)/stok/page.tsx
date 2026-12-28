@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Banknote, Boxes, ClipboardCheck, Percent } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { Button } from "@artek/ui/components/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@artek/ui/components/table";
 import { CardLink, DashCard } from "@/components/dash-card";
@@ -16,7 +16,7 @@ import { listLokasyon } from "@/lib/lokasyon";
 import { lokasyonFor } from "@/lib/pickers";
 import { listCategories } from "@/lib/products";
 import { getStockDeck } from "@/lib/stok-deck";
-import { checksExplain, monthExplain, num, numbersCards, ofThem, stockDeckKindLabels } from "@/lib/stok-deck-calc";
+import { checksExplain, monthExplain, num, ofThem, stockDeckKindLabels } from "@/lib/stok-deck-calc";
 import { getWeekStockOuts } from "@/lib/stock-out-report";
 import { unitLabels } from "@/lib/quantity";
 import { ReceiptSheet } from "../mal-kabul/receipt-sheet";
@@ -59,7 +59,6 @@ export default async function StockDeckPage() {
   const kinds = [...d.open, ...d.doneToday].reduce((m, c) => m.set(c.kind, (m.get(c.kind) ?? 0) + 1), new Map<string, number>());
   const kindsText = [...kinds].map(([k, n]) => `${n} ${stockDeckKindLabels[k as keyof typeof stockDeckKindLabels].toLocaleLowerCase("tr")}`).join(", ");
   const notOpened = dash.lokasyon.filter((l) => !l.openedAt);
-  const numberIcons = { deger: Banknote, urun: Boxes, endeks: Percent } as const;
   const checks = checksExplain(
     { belowMin: dash.belowMinimum === null ? null : dash.belowMinimum.length, noMin: dash.noMinimumCount ?? 0, noMinMovers: d.counts.noMinMovers, onTheWay: dash.transfersOnTheWay, openCounts: dash.openCounts, missingPrice: d.links.missingPrice, missingPriceMovers: d.counts.missingPriceMovers, movementsToday: dash.movementsToday },
     d.tasks,
@@ -103,21 +102,17 @@ export default async function StockDeckPage() {
           pickers={{ lokasyon: places.map((l) => ({ id: l.id, name: l.name })), categories }}
           after={{ tomorrow: d.tomorrow, tasks: d.tasks }}
         />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {numbersCards(d.numbers, d.finance).map((c) => {
-              const Icon = numberIcons[c.key];
-              return (
-                <Link key={c.key} href={c.href} className="bg-card hover:bg-muted/40 flex flex-col gap-1 rounded-xl border p-4 transition-colors">
-                  <span className="text-muted-foreground flex items-center justify-between text-sm">
-                    {c.label}
-                    <Icon className="size-4" />
-                  </span>
-                  <span className="text-2xl font-semibold tracking-tight tabular-nums">{c.value}</span>
-                  <span className="text-muted-foreground text-xs leading-relaxed">{c.note}</span>
-                </Link>
-              );
-            })}
-        </div>
+        <DashCard title="Stok özeti" description="alış fiyatıyla · fiyatı girilmemiş ürün değere katılmaz" action={<CardLink href="/stok/ozet">Tümü</CardLink>}>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {d.tiles.map((t) => (
+              <Link key={t.key} href={t.href} className="hover:bg-muted/40 flex min-w-0 flex-col gap-0.5 rounded-lg border p-3 transition-colors">
+                <span className="text-muted-foreground text-sm">{t.label}</span>
+                <span className="text-lg font-semibold tracking-tight tabular-nums">{t.value}</span>
+                <span className="text-muted-foreground text-xs leading-relaxed">{t.note}</span>
+              </Link>
+            ))}
+          </div>
+        </DashCard>
         </div>
 
         <div className="flex flex-col gap-4">

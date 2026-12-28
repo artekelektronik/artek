@@ -6,9 +6,10 @@ import { lokasyon, product, productPrice, purchaseListItem, stock, stockCount, s
 import { assistantModel } from "./assistant";
 import { parseInput, UserError } from "./errors";
 import { getRates } from "./exchange-rates";
-import { requirePermission } from "./guard";
+import { loadActor, requirePermission } from "./guard";
 import { opportunitiesEnabled } from "./opportunity-flag";
 import { can } from "./permissions";
+import { overviewTiles, stockOverview } from "./stock-overview";
 import { loadPrices, savePrices } from "./prices";
 import { missingSalePrice, inTl } from "./stock-value";
 import {
@@ -38,7 +39,6 @@ import {
   weeklyStockSentences,
   withProductInfo,
   nowTasks,
-  stockNumbers,
   tomorrowSentences,
   type Decision,
   type LessonData,
@@ -436,8 +436,8 @@ export async function getStockDeck(headers: Headers, { now = new Date() } = {}) 
   );
   const todo = nowTasks(ctx.rows, ctx.prices, openList[0].n);
   return {
-    // Rakamlar: amounts and the index stay on the server without the Finans paneli.
-    numbers: finance ? stockNumbers(ctx.rows, ctx.rates, missingPrice) : { ...stockNumbers(ctx.rows, null, missingPrice), purchaseTl: null, saleTl: null, index: null, purchaseCounted: 0, indexCounted: 0, belowCost: 0 },
+    // Stok özeti: the four tiles; amounts stay on the server without the Finans paneli.
+    tiles: overviewTiles(stockOverview(ctx.rows, ctx.rates, today), finance),
     tomorrow: tomorrowSentences(ctx.rows, today, { openProductIds: open.map((c) => c.productId), laterCount: doneToday.filter((c) => c.status === "sonra").length }),
     tasks: todo.tasks,
     counts: { noMinMovers: todo.noMinMovers, missingPriceMovers: todo.missingPriceMovers },
@@ -741,3 +741,12 @@ export async function weeklyStockSummary(today: string, ctx?: Context) {
 }
 
 export { decisions, skipReasons };
+
+// Stok özeti: the whole picture for /stok/ozet; amounts, so only with the Finans paneli.
+export async function getStockOverview(headers: Headers) {
+  const actor = await loadActor(headers);
+  if (!can(actor, "finance.view")) return null;
+  const today = istanbulDate(new Date());
+  const ctx = await loadStockContext(today);
+  return { overview: stockOverview(ctx.rows, ctx.rates, today), rates: ctx.rates };
+}
