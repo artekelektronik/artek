@@ -138,9 +138,10 @@ async function loadStockContext(today: string) {
       lastOutOn: lastOut.get(p.id) ?? null,
       firstOn: firstOn.get(p.id) ?? null,
       price: prices.get(p.id),
+      at: places.map((l) => ({ lokasyonId: l.id, quantity: physical.get(`${p.id}:${l.id}`) ?? 0 })).filter((a) => a.quantity > 0),
     };
   });
-  return { today, rows, vitrin, depo, rates, prices };
+  return { today, rows, vitrin, depo, rates, prices, places: places.map((l) => ({ id: l.id, name: l.name })) };
 }
 type Context = Awaited<ReturnType<typeof loadStockContext>>;
 type Row = Context["rows"][number];
@@ -437,7 +438,7 @@ export async function getStockDeck(headers: Headers, { now = new Date() } = {}) 
   const todo = nowTasks(ctx.rows, ctx.prices, openList[0].n);
   return {
     // Stok özeti: the four tiles; amounts stay on the server without the Finans paneli.
-    tiles: overviewTiles(stockOverview(ctx.rows, ctx.rates, today), finance),
+    tiles: overviewTiles(stockOverview(ctx.rows, ctx.rates, today, ctx.places), finance),
     tomorrow: tomorrowSentences(ctx.rows, today, { openProductIds: open.map((c) => c.productId), laterCount: doneToday.filter((c) => c.status === "sonra").length }),
     tasks: todo.tasks,
     counts: { noMinMovers: todo.noMinMovers, missingPriceMovers: todo.missingPriceMovers },
@@ -748,5 +749,5 @@ export async function getStockOverview(headers: Headers) {
   if (!can(actor, "finance.view")) return null;
   const today = istanbulDate(new Date());
   const ctx = await loadStockContext(today);
-  return { overview: stockOverview(ctx.rows, ctx.rates, today), rates: ctx.rates };
+  return { overview: stockOverview(ctx.rows, ctx.rates, today, ctx.places), rates: ctx.rates };
 }
