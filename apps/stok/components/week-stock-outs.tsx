@@ -24,11 +24,11 @@ export function WeekStockOuts({ week }: { week: Awaited<ReturnType<typeof getWee
           {week.summary.byType.map((t) => (
             <div key={t.type} className="rounded-lg border p-3">
               <p className="text-muted-foreground text-sm">{movementTypeLabels[t.type]}</p>
-              <p className="font-medium tabular-nums">{perUnitText(t.units)}</p>
+              <p className="font-medium tabular-nums">{t.count === 0 ? "0 kayıt" : perUnitText(t.units)}</p>
               {week.finance && t.type !== "fire" && (
                 <p className="text-muted-foreground text-sm tabular-nums">
-                  {t.value === null ? "—" : tl(t.value)}
-                  {t.unpriced > 0 && ` · ${t.unpriced} kayıtta fiyat yok`}
+                  {t.count === 0 ? tl(0) : t.value === null ? "fiyat girilmemiş" : tl(t.value)}
+                  {t.unpriced > 0 && t.value !== null && ` · ${t.unpriced} kayıtta fiyat yok`}
                 </p>
               )}
             </div>

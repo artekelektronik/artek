@@ -240,7 +240,7 @@ function Card({ card, index, abilities, pickers, onClosed }: { card: StockDeckCa
             <dd className="font-medium">{d.suggestion}</dd>
             <dt className="font-medium text-sky-900 dark:text-sky-200">Güven</dt>
             <dd>
-              {d.confidence ? confidenceLabels[d.confidence] : "—"}
+              {d.confidence ? confidenceLabels[d.confidence] : "belirtilmemiş"}
               {d.remindOn ? ` · ${dayText(d.remindOn)}'ta tekrar bakılır` : ""}
             </dd>
             <dt className="font-medium text-sky-900 dark:text-sky-200">Kaynaklar</dt>

@@ -247,7 +247,7 @@ describe("stok destesi: sıra, radar, ders, hafta", () => {
     assert.equal(cards[2].value, "1,8×");
     assert.match(cards[2].note, /1 üründe satış alışın altında/);
     const hidden = numbersCards({ ...n, purchaseTl: null, saleTl: null, index: null }, false);
-    assert.equal(hidden[0].value, "—");
+    assert.equal(hidden[0].value, "gizli");
     assert.equal(hidden[2].note, "Finans yetkisiyle görünür");
     assert.equal(hidden[1].value, "4 çeşit");
   });

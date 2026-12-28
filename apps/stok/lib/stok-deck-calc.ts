@@ -445,7 +445,7 @@ export type NumberCard = { key: "deger" | "urun" | "endeks"; label: string; valu
 
 // The three cards as sentences; amounts and the index only with the Finans paneli.
 export function numbersCards(n: StockNumbers, finance: boolean): NumberCard[] {
-  const hidden = { value: "—", note: "Finans yetkisiyle görünür" };
+  const hidden = { value: "gizli", note: "Finans yetkisiyle görünür" };
   return [
     {
       key: "deger",
@@ -453,8 +453,8 @@ export function numbersCards(n: StockNumbers, finance: boolean): NumberCard[] {
       href: "/finans/stok-degeri",
       ...(finance
         ? n.purchaseTl === null
-          ? { value: "—", note: "alış fiyatı girilmiş ürün yok" }
-          : { value: moneyShort(n.purchaseTl), note: `alış fiyatıyla · satışla ${n.saleTl === null ? "—" : moneyShort(n.saleTl)} · ${n.purchaseCounted} / ${n.stocked} üründe fiyat` }
+          ? { value: "0 TL", note: "alış fiyatı girilmiş ürün yok" }
+          : { value: moneyShort(n.purchaseTl), note: `alış fiyatıyla · satışla ${n.saleTl === null ? "satış fiyatı girilmemiş" : moneyShort(n.saleTl)} · ${n.purchaseCounted} / ${n.stocked} üründe fiyat` }
         : hidden),
     },
     { key: "urun", label: "Stoktaki ürün", href: "/stok-durumu", value: `${n.stocked} çeşit`, note: `${n.products} kayıtlı ürün · ${n.missingPrice ? `${n.missingPrice} ürünün fiyatı eksik` : "fiyatlar tam"}` },
@@ -464,7 +464,7 @@ export function numbersCards(n: StockNumbers, finance: boolean): NumberCard[] {
       href: "/finans/stok-degeri",
       ...(finance
         ? n.index === null
-          ? { value: "—", note: "iki fiyatı da olan ürün yok" }
+          ? { value: "hesaplanamadı", note: "iki fiyatı da olan ürün yok" }
           : { value: `${num(Math.round(n.index * 10) / 10)}×`, note: `satış değeri ÷ alış değeri, ${n.indexCounted} ürün · ${n.belowCost ? `${n.belowCost} üründe satış alışın altında` : "hiçbirinde satış alışın altında değil"}` }
         : hidden),
     },

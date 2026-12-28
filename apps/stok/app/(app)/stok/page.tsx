@@ -173,7 +173,7 @@ export default async function StockDeckPage() {
           <Side title="Kontrol ettiklerim" note="her sabah" action={<ExplainButton title="Kontrol ettiklerim" explain={checks} />}>
             <ul className="divide-y text-xs">
               <Check label="Kritik seviyenin altında" value={dash.belowMinimum === null ? "yalnızca tüm Lokasyonları görenlere" : dash.belowMinimum.length ? `${dash.belowMinimum.length} ürün` : "yok"} href={dash.belowMinimum?.length ? "/stok-durumu?kritik=1" : undefined} warn={!!dash.belowMinimum?.length} />
-              <Check label="Sınır girilmemiş ürün" value={dash.noMinimumCount === null ? "—" : dash.noMinimumCount ? `${dash.noMinimumCount}` : "yok"} href={dash.noMinimumCount ? "/stok-durumu?kritik=yok" : undefined} />
+              <Check label="Sınır girilmemiş ürün" value={dash.noMinimumCount === null ? "yalnızca tüm Lokasyonları görenlere" : dash.noMinimumCount ? `${dash.noMinimumCount}` : "yok"} href={dash.noMinimumCount ? "/stok-durumu?kritik=yok" : undefined} />
               <Check label="Yoldaki transfer" value={dash.transfersOnTheWay ? `${dash.transfersOnTheWay}, teslim bekliyor` : "yok"} href={dash.transfersOnTheWay ? "/transfer" : undefined} warn={dash.transfersOnTheWay > 0} />
               <Check label="Açık sayım" value={dash.openCounts ? `${dash.openCounts}` : "yok"} href={dash.openCounts ? "/sayim" : undefined} warn={dash.openCounts > 0} />
               <Check label="Fiyatı eksik ürün" value={d.links.missingPrice ? `${d.links.missingPrice}` : "yok"} href={d.links.missingPrice ? "/urunler?fiyat=yok,satis_eksik" : undefined} warn={d.links.missingPrice > 0} />
@@ -230,7 +230,7 @@ export default async function StockDeckPage() {
                       <TableCell>
                         <MovementTypeBadge type={m.type} />
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{m.lokasyonName ?? "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{m.lokasyonName ?? "belirtilmemiş"}</TableCell>
                       <TableCell className="text-muted-foreground tabular-nums">{formatDateTime(m.createdAt)}</TableCell>
                       <TableCell className={`text-right font-medium tabular-nums ${out ? "text-destructive" : "text-green-700 dark:text-green-400"}`}>
                         {out ? "" : "+"}
