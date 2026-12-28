@@ -420,12 +420,15 @@ export async function buildStockDeck(today: string, { radarBudgetMs = 0, client 
     else {
       note.radar.state = "calisti";
       const since = addDays(today, -radarAgainDays);
-      const looked = new Set(recent.filter((c) => c.kind === "radar" && c.forDay >= since).map((c) => c.productId));
+      // A product counts as looked at when the radar found something or read and found nothing; a search that
+      // failed says nothing about the product.
+      const looked = new Set(recent.filter((c) => c.kind === "radar" && c.forDay >= since && c.skipReason !== "radar_hata").map((c) => c.productId));
+      let broken = false;
       const due = radarDue(ctx, recent);
       const plan: { topic: RadarTopic; product: Row | null; fixed: boolean }[] = due ? [{ ...due, fixed: true }] : [];
       for (const topic of radarPlan(today)) plan.push({ topic, product: null, fixed: false });
       for (const step of plan) {
-        if (left <= 0 || Date.now() - startedAt > radarBudgetMs) break;
+        if (left <= 0 || broken || Date.now() - startedAt > radarBudgetMs) break;
         for (let i = 0; i < radarTriesPerCard; i++) {
           if (Date.now() - startedAt > radarBudgetMs) break;
           const p = step.fixed ? step.product : radarPick(ctx, step.topic, looked);
@@ -455,6 +458,12 @@ export async function buildStockDeck(today: string, { radarBudgetMs = 0, client 
           else note.radar.failed++;
           const text = radarText(step.topic, p?.name ?? null, { title: `Radar ${p ? `${p.name} için ` : ""}${radarTopicLabels[step.topic].toLocaleLowerCase("tr")} aradı, ${outcome === "hata" ? "arama hata verdi" : "kaynaklı bir şey bulamadı"}`, finding: outcome === "hata" ? "Arama tamamlanamadı; yarın tekrar denenir." : "Okunan sayfalarda dikkate değer, kaynaklı bir şey yoktu; radar sonraki ürüne geçti.", meaning: "", suggestion: "", confidence: "dusuk", sources: [], remindOn: null, nothingNew: true });
           await deal([asCard("radar", refKey, p?.id ?? null, text)], { status: "atlandi", skipReason: `radar_${outcome}`, decidedAt: new Date() });
+          // One failed search is almost always the API or the key, not the product: stop for today instead of
+          // burning a product on every try.
+          if (outcome === "hata") {
+            broken = true;
+            break;
+          }
           if (step.fixed) break; // a reminder is for one product only
         }
       }
