@@ -92,7 +92,7 @@ export function getBlogPost(slug: string, locale = "tr") {
 const chapters = [
   {key: "basics", tr: "Temel bilgiler", en: "Basics",
     trIntro: "Ferrit nüvenin ne olduğu, hangi biçimlerde bulunduğu ve endüktans, doyma gibi temel kavramlar.", enIntro: "What a ferrite core is, which shapes it comes in, and basic concepts such as inductance and saturation.",
-    slugs: ["ferrit-nuve-nedir", "ferrit-nuve-cesitleri", "nuve-nedir", "transformator-nedir-nasil-calisir", "bobin-nedir-enduktans-nedir", "smps-nedir", "manyetik-gecirgenlik-nedir", "al-degeri-sarim-sayisi-hesabi", "nuve-doymasi-hava-araligi", "kacak-enduktans-nedir", "histerezis-cekirdek-kaybi-bakir-kaybi", "bobin-teli-secimi", "deri-etkisi-litz-teli"]},
+    slugs: ["ferrit-nuve-nedir", "ferrit-nuve-cesitleri", "nuve-nedir", "demir-nuve-ferrit-nuve-farki", "transformator-nedir-nasil-calisir", "bobin-nedir-enduktans-nedir", "smps-nedir", "manyetik-gecirgenlik-nedir", "al-degeri-sarim-sayisi-hesabi", "nuve-doymasi-hava-araligi", "kacak-enduktans-nedir", "histerezis-cekirdek-kaybi-bakir-kaybi", "bobin-teli-secimi", "deri-etkisi-litz-teli"]},
   {key: "shapes", tr: "Nüve biçimleri", en: "Core shapes",
     trIntro: "Her nüve biçimi için ölçü, malzeme ve kullanım yerine göre seçim adımları.", enIntro: "Selection steps for each core shape by size, material and application.",
     slugs: ["ee-nuve-secimi", "etd-nuve-secimi", "uu-nuve-secimi", "toroid-nedir", "ferrit-toroid-nuve-secimi", "toroid-bobin-sarimi", "ferrit-cubuk-nuve-nedir", "ferrit-cubuk-nuve-secimi", "makara-ferrit-nuve-secimi", "smps-trafosu-nuve-karkas-secimi", "trafo-karkasi-secimi", "flyback-trafosu-nuve-hava-araligi"]},
@@ -205,6 +205,7 @@ export const guideShapes: Record<string, string[]> = {
   "gate-surucu-trafosu-nedir": ["TOROID", "EE"],
   "trafo-neden-ses-yapar": ["EE", "ETD"],
   "nuve-nedir": ["EE", "ETD", "TOROID", "CUBUK"],
+  "demir-nuve-ferrit-nuve-farki": ["EE", "ETD", "TOROID"],
   "ferrit-nedir": ["EE", "TOROID", "CUBUK"],
   "toroid-nedir": ["TOROID"],
   "klipsli-ferrit-olcu-secimi": ["YUVARLAK"],
