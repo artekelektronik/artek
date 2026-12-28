@@ -1302,7 +1302,7 @@ export type StockDeckDetails = {
   currentPriceC?: string | null; // ölü stok: the C price before Fiyatı düşür, as stored
   suggestedPriceC?: string | null;
   saleCurrency?: string;
-  topic?: "fiyat" | "rakip_stok" | "haber" | "taktik"; // radar
+  topic?: "fiyat" | "rakip_stok" | "haber" | "taktik" | "kime_satilir"; // radar
   finding?: string;
   meaning?: string;
   suggestion?: string;

@@ -10,6 +10,10 @@
       "schedule": "0 5 * * *"
     },
     {
+      "path": "/api/cron/radar",
+      "schedule": "20 5 * * *"
+    },
+    {
       "path": "/api/cron/outbox",
       "schedule": "0 6 * * *"
     }
