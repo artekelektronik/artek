@@ -984,5 +984,22 @@
       "alt": "EE ferrite core group from the catalog",
       "description": "Iron core vs ferrite core: which one at which frequency? Saturation and resistivity, why laminations work and where they stop, the frequency ladder and the 1–20 kHz gap."
     }
+  },
+  {
+    "file": "59-iletilen-yayilan-emisyon.md",
+    "slug": "iletilen-yayilan-emisyon",
+    "category": "EMI / Temel bilgiler",
+    "image": "/products-images/screenshot-2025-10-31-at-10.33.11-am.png",
+    "alt": "Katalogdaki klipsli kablo ferriti",
+    "description": "İletilen ve yayılan emisyon nedir? EMC testinde 150 kHz–30 MHz ve 30 MHz–1 GHz aralıkları, LISN ve anten ölçümü, tepe, yarı tepe ve ortalama dedektörler, ferritin hangi bölgede işe yaradığı.",
+    "publishedAt": "2026-12-29T00:00:00+03:00",
+    "modifiedAt": "2026-12-29T00:00:00+03:00",
+    "en": {
+      "file": "en/conducted-vs-radiated-emissions.md",
+      "slug": "conducted-vs-radiated-emissions",
+      "category": "EMI / Basics",
+      "alt": "Clip-on cable ferrite from the catalog",
+      "description": "Conducted vs radiated emissions: the 150 kHz–30 MHz and 30 MHz–1 GHz EMC test ranges, LISN and antenna measurements, peak, quasi-peak and average detectors, and where ferrite helps."
+    }
   }
 ]
