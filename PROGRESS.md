@@ -91,8 +91,8 @@ Rules the code and database enforce:
 
 See [apps/stok/README.md](apps/stok/README.md).
 
-- As of 28 October 2026, `apps/stok/.env.local` points at the **local** `artek_stok` database, not production. Scripts that should write to production need its Neon connection string in `DATABASE_URL` for that one command.
-- Never run `pnpm db:migrate` locally while `.env.local` points at production: production migrates in its Vercel build.
+- `apps/stok/.env.local` must point at a **local** database; the app and scripts refuse any other. A person running a one-off script on production sets its Neon connection string in `DATABASE_URL` and `ALLOW_LIVE_DB=1` for that one command.
+- Production migrates in its Vercel build; `drizzle-kit` refuses any other database that isn't local.
 - The tests need their own throwaway Postgres in `TEST_DATABASE_URL` (its name must contain "test"); they refuse anything else.
 
 ## Notes

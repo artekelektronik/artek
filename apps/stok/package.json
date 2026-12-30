@@ -10,6 +10,8 @@
     "test": "tsx --env-file-if-exists=.env.local --test --test-concurrency=1 \"lib/*.test.ts\" \"scripts/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:where": "tsx --env-file-if-exists=.env.local scripts/db-where.ts",
+    "db:read": "tsx --env-file-if-exists=.env.local scripts/db-read.ts",
     "create-admin": "tsx --env-file-if-exists=.env.local scripts/create-admin.ts",
     "import-products": "tsx --env-file-if-exists=.env.local scripts/import-site-products.ts",
     "import-crm-contacts": "tsx --env-file-if-exists=.env.local scripts/import-crm-contacts.ts",

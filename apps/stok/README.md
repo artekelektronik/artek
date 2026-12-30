@@ -9,7 +9,8 @@ Names only; never commit values. Locally they live in `apps/stok/.env.local` (gi
 | Name | Used for |
 | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection (Neon in Vercel, a local Postgres in development) |
-| `DATABASE_URL_UNPOOLED` | Direct Neon connection for migrations (from the Neon integration); falls back to `DATABASE_URL` |
+| `DATABASE_URL_UNPOOLED` | Direct Neon connection for migrations (from the Neon integration); falls back to `DATABASE_URL`. Leave it out locally |
+| `LIVE_READONLY_DATABASE_URL` | Optional, local only: the live database through a read-only role, for `db:read` |
 | `BETTER_AUTH_SECRET` | Signs session cookies; generate with `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | The app's own URL, e.g. `http://localhost:3001` |
 | `TEST_DATABASE_URL` | A separate, throwaway database for the integration tests |
@@ -32,6 +33,32 @@ pnpm --filter stok create-admin you@example.com "Ad Soyad"      # first admin; a
 pnpm dev                                                        # http://localhost:3001
 ```
 
+Locally only `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are needed. Leave out the live Resend and Blob values, so nothing you try sends an email or deletes a product image. For sample data, see the usage line at the top of each `scripts/seed-*.ts`.
+
+## Which database am I on?
+
+| | Database |
+| --- | --- |
+| Local | Postgres on your computer. `db/local-only.ts` stops `pnpm dev` and scripts if `DATABASE_URL` points anywhere else |
+| Preview | Being moved to one Neon branch per pull request ([#195](https://github.com/artekelektronik/artek/issues/195)); until then treat its data as live |
+| Production | The Neon branch `main`. Only the deployed app writes to it, and only its Vercel build migrates it (`drizzle.config.ts`) |
+
+- `pnpm --filter stok db:where` prints your git branch and where each database variable points, without connecting.
+- `pnpm --filter stok db:read "select …"` runs one query on the live database for debugging. It refuses a role that can write.
+
+To create the read-only role, an admin runs this once in the Neon SQL Editor on `main`, as the role that owns the tables:
+
+```sql
+create role stok_readonly login password '<a long random password>';
+grant usage on schema public to stok_readonly;
+grant select on all tables in schema public to stok_readonly;
+alter default privileges in schema public grant select on tables to stok_readonly;
+-- Sign-in secrets are never needed for debugging.
+revoke select on "account", "session", "verification" from stok_readonly;
+```
+
+Then put the direct (not pooled) connection string for that role in `LIVE_READONLY_DATABASE_URL`.
+
 ## Database
 
 - Schema: `db/schema.ts`. After changing it run `pnpm --filter stok db:generate` and commit the new file in `drizzle/`.
@@ -41,7 +68,7 @@ pnpm dev                                                        # http://localho
 
 - Vercel project `artek-stok` (Merve's projects), Root Directory `apps/stok`, domain `stok.ferritnuve.com`. Neon and Resend are attached to this project only; the site's `artek` project has no database or email variables (ADR-0002).
 - Production builds run `pnpm db:migrate` before `next build` (`vercel.json`). Preview builds don't migrate, so a pull request can't change the production schema before it merges.
-- The Neon and Resend variables are marked Sensitive, so `vercel env pull` doesn't return them. To run `create-admin` or `import-products` against production, copy the connection string from the Neon console into `DATABASE_URL` for that one command.
+- The Neon and Resend variables are marked Sensitive, so `vercel env pull` doesn't return them. To run `create-admin` or `import-products` against production, copy the connection string from the Neon console into `DATABASE_URL` and set `ALLOW_LIVE_DB=1`, both for that one command.
 
 ## Access
 
