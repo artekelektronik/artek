@@ -7,8 +7,9 @@ import { extractIdFromSlug } from "./utils";
 
 const CATALOG_URL = process.env.CATALOG_URL || "https://stok.ferritnuve.com/api/catalog";
 
+// One hour, not minutes: each refresh wakes the Neon database, which sleeps only after 5 minutes without a query.
 export async function getProducts(): Promise<AirtableProduct[]> {
-  const response = await fetch(CATALOG_URL, { next: { revalidate: 300 } });
+  const response = await fetch(CATALOG_URL, { next: { revalidate: 3600 } });
   if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
   return withSamples(toSiteProducts(catalogResponse.parse(await response.json()).products));
 }

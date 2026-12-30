@@ -113,7 +113,7 @@ Each task has a Notlar box: a note written there goes onto the customer's card a
 
 ## Public catalog
 
-`GET /api/catalog` is public and read-only: every Vitrin reads its products here (ADR-0002). It returns products marked "show on site" and not archived, whatever their stock, with only the fields in the `@artek/catalog` contract (`packages/catalog`) and never quantities, stock codes, Raf kodu or prices. The CDN caches it for 5 minutes and may serve it stale for a day if the app is unreachable.
+`GET /api/catalog` is public and read-only: every Vitrin reads its products here (ADR-0002). It returns products marked "show on site" and not archived, whatever their stock, with only the fields in the `@artek/catalog` contract (`packages/catalog`) and never quantities, stock codes, Raf kodu or prices. The CDN caches it for an hour and may serve it stale for a day while it refreshes. The site also keeps its copy for an hour, so an edit shows there within an hour or two. Don't shorten either to minutes: Neon sleeps only after 5 minutes without a query, so a short cache keeps it awake and uses up the monthly compute allowance.
 
 ## Kritik seviye emails
 

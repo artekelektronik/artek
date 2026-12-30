@@ -128,7 +128,7 @@ docs/                       Plan, ADRs and agent docs
 
 ## Stock app (Artek Stok)
 
-The internal app for stock, products and users: Turkish only, times in Istanbul. The website gets its product list from it, so a product edited here changes on ferritnuve.com within a few minutes.
+The internal app for stock, products and users: Turkish only, times in Istanbul. The website gets its product list from it, so a product edited here changes on ferritnuve.com within an hour or two.
 
 ### Using it (no setup needed)
 
