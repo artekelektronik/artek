@@ -8,7 +8,8 @@ import { extractIdFromSlug } from "./utils";
 const CATALOG_URL = process.env.CATALOG_URL || "https://stok.ferritnuve.com/api/catalog";
 
 export async function getProducts(): Promise<AirtableProduct[]> {
-  const response = await fetch(CATALOG_URL, { next: { revalidate: 300 } });
+  // Hourly, not every five minutes: each fetch past the cache wakes the stok database (ADR-0015).
+  const response = await fetch(CATALOG_URL, { next: { revalidate: 3600 } });
   if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
   return withSamples(toSiteProducts(catalogResponse.parse(await response.json()).products));
 }
