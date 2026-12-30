@@ -161,7 +161,7 @@ cd artek
 pnpm install
 ```
 
-The app needs `apps/stok/.env.local`. **Ask an admin for its values**: they are never committed, and this repository is public. The variable names and what they are for are in [apps/stok/README.md](apps/stok/README.md#environment-variables).
+The app needs `apps/stok/.env.local`. Its values are never committed: this repository is public. The variable names and what they are for are in [apps/stok/README.md](apps/stok/README.md#environment-variables).
 
 ```bash
 pnpm stock                  # the stok app: http://localhost:3001
@@ -169,11 +169,11 @@ pnpm dev                    # the site: http://localhost:3000
 pnpm dev:all                # both together
 ```
 
-Sign in with the same account you use on stok.ferritnuve.com.
+Sign in with the local admin you create during setup.
 
-> **Careful:** for now, `.env.local` points at the **production** database, so company data is entered once. Anything you save while running locally (stock movements, products, images, users) is real. Stock movements can't be deleted, only reversed. Never run `pnpm --filter stok db:migrate` on your computer; production migrates itself when a pull request is merged.
+> **Your computer uses its own database.** Set up a local Postgres with the steps under *Local setup* in [apps/stok/README.md](apps/stok/README.md#local-setup). If `DATABASE_URL` in `.env.local` points at Neon, the app and its scripts stop with an error instead of touching live data. Company data is entered on stok.ferritnuve.com. Production migrates itself when a pull request is merged.
 
-To experiment without touching real data, use your own local Postgres instead. The steps are under *Local setup* in [apps/stok/README.md](apps/stok/README.md#local-setup).
+`pnpm --filter stok db:where` shows which git branch and database you are on.
 
 Tests need their own throwaway database, whose name must contain `test`; they refuse anything else:
 

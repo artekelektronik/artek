@@ -14,13 +14,35 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 ## The live database is off limits
 
-`apps/stok/.env.local` holds `DATABASE_URL` for the **live production database** (Neon, project artek-stok, branch main). On 2026-12-14 an agent emptied it by running the integration tests with a test file that imported `db` before `openTestDatabase`, so the reset ran against production. Never again:
+`apps/stok/.env.local` has held `DATABASE_URL` for the **live production database** (Neon, project artek-stok, branch main). On 2026-12-14 an agent emptied it by running the integration tests with a test file that imported `db` before `openTestDatabase`, so the reset ran against production. Never again:
 
-- Never run tests, migrations (`db:migrate`, `drizzle-kit`), seed or fix-up scripts, or any write against `DATABASE_URL` from `.env.local`.
+- Never delete, change or add data in the live database, and never empty or reset it, whatever the reason. Anything that writes to it, the user does themselves.
+- Never run tests, migrations (`db:migrate`, `drizzle-kit`), or seed or fix-up scripts against any database that isn't on this computer.
+- Never set `ALLOW_LIVE_DB=1`. It exists for a person running a one-off script on purpose. If `DATABASE_URL points at …, not at this computer` or `Refusing to run drizzle-kit` stops you, the guard is working: tell the user. Never weaken or work around `db/local-only.ts`, `drizzle.config.ts` or `scripts/db-read.ts`.
 - Run the integration tests only with `TEST_DATABASE_URL` set to a throwaway **local** Postgres whose database name contains `test` (for example `postgres://postgres@localhost:5433/stok_test`). Never point it at Neon or any shared database.
 - Under the test runner `db/index.ts` connects only to `TEST_DATABASE_URL`, and only if its name contains `test`, never to `DATABASE_URL`. Never weaken that check.
-- Reading the live database is for when the user asks, and only reads. Anything that writes to it, the user does themselves.
+- To debug live data when the user asks: `pnpm --filter stok db:read "select …"`. It uses the read-only role in `LIVE_READONLY_DATABASE_URL` and refuses a role that can write. If that variable isn't set, ask the user; don't use another connection string or connector instead. Select only the columns and rows you need. This repository is public, so customer data never goes into an issue, PR, commit or test.
 - If something touches the live database by mistake, stop at once and tell the user what happened and when, so they can restore it in Neon (history is kept only 6 hours on the Free plan).
+
+## Know which branch and database you are on
+
+Before you edit files, and again before any command that touches a database, run `pnpm --filter stok db:where`. It prints the git branch and where each database variable points, and connects to nothing. Say in your reply which environment you worked in.
+
+| Environment | Code | Database |
+|---|---|---|
+| Local | your git branch | Postgres on this computer |
+| Preview | a pull request's branch | the Neon branch `preview/<git-branch>`, once #195 is set up; until then treat a preview's data as live |
+| Production | `main` | the Neon branch `main` |
+
+- Reproduce a bug locally with sample data first (`scripts/seed-*.ts`). Read live data only when the bug depends on it.
+- Preview builds must not run migrations until #195 confirms that each preview has its own Neon branch.
+
+## Branches: one per task, removed when it is merged
+
+- Start from the latest `main`: `git fetch --prune`, then `git switch -c <name> --no-track origin/main`. Never commit to `main`.
+- Other agents and people may be working in the same folder. Run `git status` first; if there are changes you didn't make, leave them and use a separate worktree.
+- Once your pull request is merged, clean up what you made: switch to `main`, `git pull --ff-only`, remove your worktree, then delete your local branch. Pull requests are squash-merged, so `git branch -d` refuses; use `git branch -D <name>` only after `gh pr view <number> --json state,headRefOid` shows `MERGED` and the same commit as `git rev-parse <name>`.
+- Delete only branches you created for the task. Never delete someone else's branch, a `backup/*` branch, or one with commits that aren't in a merged pull request, unless the user names it.
 
 ## Vercel builds only the app that changed
 

@@ -1,0 +1,28 @@
+# Deletes a pull request's Neon branch when it closes; Vercel would keep it for months, and Neon allows 10 per project.
+# Skipped until the repository has the variable NEON_PROJECT_ID and the secret NEON_API_KEY (issue #195).
+name: Neon preview cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete-branch:
+    if: vars.NEON_PROJECT_ID != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      # Always "preview/…", so this can never name production's branch, main.
+      NEON_BRANCH: preview/${{ github.head_ref }}
+    steps:
+      - name: Delete the preview branch, if there is one
+        run: |
+          branches=$(npx --yes neonctl@2.47.0 branches list --project-id "$NEON_PROJECT_ID" --output json)
+          if jq -e --arg name "$NEON_BRANCH" 'any(.[]; .name == $name)' <<< "$branches" > /dev/null; then
+            npx --yes neonctl@2.47.0 branches delete "$NEON_BRANCH" --project-id "$NEON_PROJECT_ID"
+          else
+            echo "No Neon branch named $NEON_BRANCH"
+          fi
