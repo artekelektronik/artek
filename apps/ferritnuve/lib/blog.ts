@@ -101,7 +101,7 @@ const chapters = [
     slugs: ["ferrit-nedir", "mnzn-nizn-ferrit-farki", "ferrit-demir-tozu-toroid", "26-52-toroid-karsilastirmasi", "toroid-nuve-renkleri", "cf-ferrit-malzeme-kodlari"]},
   {key: "emi", tr: "EMI ve filtreler", en: "EMI and filters",
     trIntro: "Parazitin ne olduğu, onu bastıran ferritler, şok bobinleri ve şebeke girişi filtreleri.", enIntro: "What interference is, and the ferrites, chokes and mains input filters that suppress it.",
-    slugs: ["emi-emc-rfi-nedir", "iletilen-yayilan-emisyon", "ortak-mod-diferansiyel-mod-gurultu", "ferrit-boncuk-sok-bobini-farki", "sok-bobini-nedir", "ferrit-halka-nedir", "kablo-ferriti-secimi", "klipsli-ferrit-olcu-secimi", "yassi-kablo-ferriti-secimi", "ortak-mod-sok-bobini-secimi", "emi-filtre-devresi", "tek-fazli-emi-filtre-secimi", "emi-filtre-baglantisi"]},
+    slugs: ["emi-emc-rfi-nedir", "iletilen-yayilan-emisyon", "ortak-mod-diferansiyel-mod-gurultu", "ferrit-boncuk-sok-bobini-farki", "sok-bobini-nedir", "ferrit-halka-nedir", "kablo-ferriti-secimi", "klipsli-ferrit-olcu-secimi", "yassi-kablo-ferriti-secimi", "ortak-mod-sok-bobini-secimi", "ortak-mod-sok-bobini-sarimi", "emi-filtre-devresi", "tek-fazli-emi-filtre-secimi", "emi-filtre-baglantisi"]},
   {key: "transformers", tr: "Transformatör ve bobin türleri", en: "Transformer and coil types",
     trIntro: "Ferrit trafoda sarım hesabı; şebeke, izolasyon ve akım transformatörleri ile hava nüveli bobinler: ne işe yararlar, nasıl tanımlanırlar.", enIntro: "Turns calculation for a ferrite transformer; mains, isolation and current transformers and air-core coils: what they do and how to specify them.",
     slugs: ["ferrit-trafo-sarim-hesabi", "sac-nuveli-sebeke-trafosu", "toroid-trafo-nedir", "izolasyon-trafosu-nedir", "akim-trafosu-nedir", "gate-surucu-trafosu-nedir", "trafo-neden-ses-yapar", "transformator-neden-isinir", "transformator-ve-bobin-nasil-test-edilir", "pfc-bobini-nedir", "yassi-tel-bobin-nedir", "hava-nuveli-bobin-nedir"]},
@@ -217,6 +217,7 @@ export const guideShapes: Record<string, string[]> = {
   "bobin-teli-secimi": ["EE", "TOROID"],
   "transformator-ve-bobin-nasil-test-edilir": ["EE", "ETD"],
   "sok-bobini-nedir": ["TOROID", "EE"],
+  "ortak-mod-sok-bobini-sarimi": ["TOROID"],
 };
 
 export function relatedProducts(products: AirtableProduct[], guideSlug: string, limit = 4) {

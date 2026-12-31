@@ -1018,5 +1018,22 @@
       "alt": "Coated ferrite toroid core from the catalog",
       "description": "What is a choke and what does it do? How it differs from an inductor, the self-resonant frequency and impedance curve, power, RF and common-mode chokes, and how the core choice changes with each type."
     }
+  },
+  {
+    "file": "61-ortak-mod-sok-bobini-sarimi.md",
+    "slug": "ortak-mod-sok-bobini-sarimi",
+    "category": "EMI / Ortak mod şok bobinleri",
+    "image": "/products-images/ferrite_toroid_green_coated.jpg",
+    "alt": "Katalogdaki kaplamalı ferrit toroid nüve",
+    "description": "Ortak mod şok bobini nasıl sarılır? Bifilar ve sektörel sarım farkı, kaçak endüktansın kuplaj katsayısıyla ilişkisi, kısa devre yöntemiyle ölçümü, tek kat, çok kat ve kademeli sarımda sargı kapasitesi ve dengesiz akımın nüveye etkisi.",
+    "publishedAt": "2026-12-31T00:00:00+03:00",
+    "modifiedAt": "2026-12-31T00:00:00+03:00",
+    "en": {
+      "file": "en/common-mode-choke-winding.md",
+      "slug": "common-mode-choke-winding",
+      "category": "EMI / Common-mode chokes",
+      "alt": "Coated ferrite toroid core from the catalog",
+      "description": "How is a common-mode choke wound? Bifilar vs sectional winding, how leakage inductance follows the coupling factor, measuring it with a shorted winding, winding capacitance in single-layer, multilayer and progressive windings, and what unbalanced current does to the core."
+    }
   }
 ]
